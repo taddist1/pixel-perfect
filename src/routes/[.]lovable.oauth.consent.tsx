@@ -13,7 +13,7 @@ const oauth = () => (supabase.auth as unknown as { oauth: OAuthApi }).oauth;
 export const Route = createFileRoute("/.lovable/oauth/consent")({
   staticData: { sitemap: false },
   ssr: false,
-  head: () => ({ meta: [{ title: "ربط مساعد ذكي — قهوتي" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "ربط مساعد ذكي — قهوتي" }, { name: "description", content: "الموافقة على اتصال مساعد ذكي بمنصة قهوتي ضمن صلاحيات حسابك." }, { property: "og:title", content: "ربط مساعد ذكي — قهوتي" }, { property: "og:description", content: "اتصال محمي لمتابعة المستجدات وإعداد مسودات المدونة للمدير." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   validateSearch: (s: Record<string, unknown>) => ({
     authorization_id: typeof s["authorization_id"] === "string" ? s["authorization_id"] : "",
   }),
@@ -23,7 +23,8 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
     if (!data.session) throw redirect({ to: "/auth", search: { next: location.pathname + location.searchStr } });
   },
   loader: async ({ location }) => {
-    const id = new URLSearchParams(location.search).get("authorization_id")!;
+    const id = new URLSearchParams(location.search).get("authorization_id");
+    if (!id) throw new Error("طلب الربط ناقص أو منتهي.");
     const { data, error } = await oauth().getAuthorizationDetails(id);
     if (error) throw new Error(error.message);
     const immediate = data?.redirect_url ?? data?.redirect_to;
@@ -56,7 +57,7 @@ function Consent() {
     <main className="flex min-h-screen items-center justify-center px-5">
       <div className="w-full max-w-md rounded-2xl border bg-card p-8 shadow-sm">
         <h1 className="text-2xl font-black">ربط <span dir="ltr">{name}</span> بـ <span translate="no" className="notranslate">قهوتي</span></h1>
-        <p className="mt-3 text-muted-foreground">هذا يسمح لـ {name} باستعمال المنصة باسمك: البحث في الوظائف والكفاءات وقراءة إشعاراتك.</p>
+        <p className="mt-3 text-muted-foreground">هذا يسمح لـ {name} باستعمال المنصة باسمك: البحث في الوظائف والكفاءات وقراءة إشعاراتك ومتابعة المستجدات، ومراجعة مسودات المدونة وإعدادها إذا كان حسابك مديراً؛ لا يسمح بنشرها تلقائياً.</p>
         {email && <p className="mt-3 text-sm">الحساب: <span dir="ltr" className="font-bold">{email}</span></p>}
         {details?.client?.redirect_uri && <p className="mt-1 break-all text-xs text-muted-foreground" dir="ltr">{details.client.redirect_uri}</p>}
         <p className="mt-3 text-xs text-muted-foreground">لا يتجاوز هذا الربط صلاحيات حسابك.</p>

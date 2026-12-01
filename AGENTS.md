@@ -17,6 +17,8 @@
 - Keep the shared language switch in a dedicated fixed top toolbar with matching space reserved by the root layout, so it never overlaps page navigation.
 - Render bell notification menus with the shared collision-aware Popover in a portal, so both guest and account menus remain inside the viewport.
 - External AI assistants connect via the MCP server in `src/lib/mcp/` (OAuth, tools query as the caller), because user data must stay behind RLS.
+- Agent article tools validate the caller's admin role and write only unpublished drafts through the caller-scoped client; monitoring reads bounded new-record pages while scheduling remains external, so approval and RLS stay intact.
+- Browser-local article tools are registered in the owning admin screen via useWebMCP and shared fail-open telemetry; they only read visible drafts or open previews, so remote tools and publication remain separate.
 - City lists come from the admin-managed `cities` table via `useCities()` (falls back to `constants.ts`), so admins can edit cities without code changes; admin notification triggers respect toggles in `site_settings`.
 - Phone accounts authenticate as synthetic email `212<9digits>@phone.kahwaty.online` with a password (no SMS OTP, per user's choice); don't switch these to Supabase phone provider — it stays disabled.
 - Email password recovery returns to the public `/reset-password` route; only a validated recovery session enables its form, and successful resets sign out before ordinary login, keeping recovery separate from account navigation.

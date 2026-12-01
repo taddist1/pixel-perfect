@@ -5,6 +5,8 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { generateDraft, getArticleImageUrls, setDraftPublished } from "@/lib/articles.functions";
 import { ArticleContent } from "@/components/ArticleContent";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 
 export const Route = createFileRoute("/_authenticated/admin/articles")({
   staticData: { sitemap: false },
@@ -33,13 +35,47 @@ function AdminArticles() {
   const drafts = useQuery({
     queryKey: ["drafts"],
     enabled: role.data === true,
-    queryFn: async () => (await supabase.from("article_drafts").select("*").order("created_at", { ascending: false })).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("article_drafts").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
   });
   const imagePaths = (drafts.data ?? []).map((d) => d.image_path).filter((p): p is string => !!p);
   const imageUrls = useQuery({
     queryKey: ["article-image-urls", imagePaths.join(",")],
     enabled: imagePaths.length > 0,
     queryFn: async () => (await getArticleImageUrls({ data: { paths: imagePaths } })).urls,
+  });
+
+  useWebMCP({
+    name: "read_visible_article_drafts",
+    description: "Read the article titles and publication status shown on the admin articles page, without changing or publishing them.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    enabled: role.data === true,
+    execute: () => runWebMCPTool("read_visible_article_drafts", () => {
+      if (role.data !== true) throw new Error("هاد الصفحة خاصة بالمسؤولين.");
+      if (drafts.isError) throw new Error("تعذر تحميل المسودات.");
+      if (!drafts.data) return "جاري تحميل المسودات.";
+      return drafts.data.length ? drafts.data.map((d) => `${d.id}: ${d.title} — ${d.is_published ? "منشور" : "مسودة"}`).join("\n") : "ما كاين حتى مسودة.";
+    }),
+  });
+
+  useWebMCP({
+    name: "open_article_preview",
+    description: "Open a draft preview from the articles currently shown on this admin page for human review; never publishes it.",
+    inputSchema: { type: "object", properties: { id: { type: "string", description: "Draft id returned by read_visible_article_drafts." } }, required: ["id"], additionalProperties: false },
+    annotations: { readOnlyHint: false, untrustedContentHint: true },
+    enabled: role.data === true,
+    execute: ({ id }: { id: string }) => runWebMCPTool("open_article_preview", () => {
+      if (role.data !== true) throw new Error("هاد الصفحة خاصة بالمسؤولين.");
+      if (typeof id !== "string" || drafts.isError || !drafts.data) throw new Error("تعذر اختيار المسودة.");
+      const draft = drafts.data.find((d) => d.id === id);
+      if (!draft) throw new Error("المسودة ما كايناش في الصفحة الحالية.");
+      setOpenId(draft.id);
+      return `فُتحت معاينة «${draft.title}» ولم تُنشر.`;
+    }),
   });
 
   if (role.isLoading) return <main dir="rtl" className="p-10 text-center">جاري التحقق...</main>;
