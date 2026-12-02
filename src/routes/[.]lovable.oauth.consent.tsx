@@ -57,7 +57,7 @@ function Consent() {
     <main className="flex min-h-screen items-center justify-center px-5">
       <div className="w-full max-w-md rounded-2xl border bg-card p-8 shadow-sm">
         <h1 className="text-2xl font-black">ربط <span dir="ltr">{name}</span> بـ <span translate="no" className="notranslate">قهوتي</span></h1>
-        <p className="mt-3 text-muted-foreground">هذا يسمح لـ {name} باستعمال المنصة باسمك: البحث في الوظائف والكفاءات وقراءة إشعاراتك ومتابعة المستجدات، ومراجعة مسودات المدونة وإعدادها إذا كان حسابك مديراً؛ لا يسمح بنشرها تلقائياً.</p>
+        <p className="mt-3 text-muted-foreground">هذا يسمح لـ {name} باستعمال المنصة باسمك: البحث في الوظائف والكفاءات وقراءة إشعاراتك ومتابعة المستجدات، وإذا كان حسابك مديراً: مراجعة مسودات المدونة وإعدادها، وكتابة مقالات ونشرها مباشرة في المدونة.</p>
         {email && <p className="mt-3 text-sm">الحساب: <span dir="ltr" className="font-bold">{email}</span></p>}
         {details?.client?.redirect_uri && <p className="mt-1 break-all text-xs text-muted-foreground" dir="ltr">{details.client.redirect_uri}</p>}
         <p className="mt-3 text-xs text-muted-foreground">لا يتجاوز هذا الربط صلاحيات حسابك.</p>

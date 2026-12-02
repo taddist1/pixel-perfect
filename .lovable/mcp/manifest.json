@@ -13,7 +13,7 @@
   "mcp": {
     "server": {
       "name": "pixel-perfect",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "title": "Pixel Perfect"
     },
     "tools": [
@@ -311,6 +311,69 @@
             "seo_title",
             "seo_description",
             "content",
+            "category"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_blog_posts",
+        "title": "مقالات المدونة المنشورة",
+        "description": "List the published blog articles (title, category, publication date, link), newest first, to avoid duplicate topics and continue from the latest article. Read-only.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "limit": {
+              "default": 100,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_blog_post",
+        "title": "نشر مقال في المدونة",
+        "description": "Admin-only: the platform writes an Arabic article from the given title with its own AI and publishes it immediately in the chosen category, with a cover image when possible. Takes one to two minutes. A title that is already published is returned as already_published instead of being written again.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 200,
+              "description": "Arabic article title; the platform writes the article from it."
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "القهوة",
+                "الصيانة",
+                "التسيير",
+                "الخدمة",
+                "التكوين"
+              ]
+            }
+          },
+          "required": [
+            "title",
             "category"
           ],
           "additionalProperties": false
