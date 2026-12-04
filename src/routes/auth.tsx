@@ -4,6 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
 import { trackSignUp } from "@/lib/analytics";
+import { notifyNewSignup } from "@/lib/signup-notify.functions";
+import { isFreshSignup } from "@/lib/signup-notify";
+
+/** Owner alert for a just-created account; never blocks or fails registration. */
+function alertOwner(user: { id: string; created_at?: string } | null | undefined) {
+  if (!user?.id || !isFreshSignup(user.created_at)) return;
+  void notifyNewSignup({ data: { userId: user.id } }).catch(() => {});
+}
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/auth")({
@@ -42,7 +50,10 @@ function AuthPage() {
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => data.user && go());
     const { data } = supabase.auth.onAuthStateChange((e, s) => {
-      if (e === "SIGNED_IN" && s) go();
+      if (e === "SIGNED_IN" && s) {
+        alertOwner(s.user);
+        go();
+      }
     });
     return () => data.subscription.unsubscribe();
   }, [nav, next]);
@@ -88,6 +99,7 @@ function AuthPage() {
         if (!error) {
           if (data.user && data.user.identities?.length !== 0) {
             trackSignUp("phone");
+            alertOwner(data.user);
             window.__lovableEvents?.track?.("project.sign_up", { method: "phone" });
           }
           setMsg("تم إنشاء حسابك ✅ جاري تحويلك لإكمال ملفك...");
@@ -112,6 +124,7 @@ function AuthPage() {
       if (!error) {
         if (data.user && data.user.identities?.length !== 0) {
           trackSignUp("email");
+          alertOwner(data.user);
           window.__lovableEvents?.track?.("project.sign_up", { method: "email" });
         }
         setMsg("تم إنشاء حسابك ✅ جاري تحويلك لإكمال ملفك...");

@@ -17,6 +17,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   } },
 }));
 vi.mock("@/integrations/lovable/index", () => ({ lovable: { auth: {} } }));
+vi.mock("@/lib/signup-notify.functions", () => ({ notifyNewSignup: vi.fn(() => Promise.resolve({ ok: true })) }));
 vi.mock("@/lib/analytics", () => ({ trackSignUp: mocks.track }));
 
 import { Route } from "@/routes/auth";
