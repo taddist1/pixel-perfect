@@ -30,7 +30,7 @@ export function FloatingSignupButton() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(11rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 sm:bottom-24 sm:justify-start sm:px-6">
+    <div className="pointer-events-none fixed left-4 bottom-[calc(11rem+env(safe-area-inset-bottom))] z-40 sm:bottom-24 sm:left-6">
       <Button
         asChild
         className="pointer-events-auto h-12 rounded-full bg-accent px-6 text-base font-black text-accent-foreground shadow-xl transition hover:-translate-y-0.5 hover:bg-accent/90"
