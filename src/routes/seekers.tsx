@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { flushPush } from "@/lib/push.functions";
 import { trustScore } from "@/lib/trust";
+import { getSeekerAvatarUrls } from "@/lib/seeker-avatars.functions";
+import { SeekerAvatar } from "@/components/SeekerAvatar";
 
 const T = "الكفاءات المتاحة — قهوتي";
 const D = "تصفح الباحثين عن عمل في قطاع المقاهي والمطاعم حسب المدينة والخبرة والمهارات: بارستا، ندلاء، تقنيو آلات القهوة ومهن مساندة.";
@@ -47,6 +49,7 @@ function Seekers() {
   const [avail, setAvail] = useState("");
   const [skill, setSkill] = useState("");
   const [rows, setRows] = useState<Seeker[]>([]);
+  const [avatarUrls, setAvatarUrls] = useState<Record<string, string>>({});
   const [ratings, setRatings] = useState<Record<string, { avg: number; n: number }>>({});
   const [adjs, setAdjs] = useState<Record<string, number>>({});
   const [stats, setStats] = useState<Record<string, { total: number; answered: number; accepted: number }>>({});
@@ -82,6 +85,27 @@ function Seekers() {
       setStats(o);
     });
   }, [city]);
+
+  useEffect(() => {
+    let active = true;
+    const loadPhotos = async () => {
+      const ids = rows.filter((row) => row.avatar_url).map((row) => row.id);
+      const urls: Record<string, string> = {};
+      for (let offset = 0; offset < ids.length; offset += 50) {
+        try {
+          const result = await getSeekerAvatarUrls({ data: { ids: ids.slice(offset, offset + 50) } });
+          Object.assign(urls, result.urls);
+        } catch {
+          // Keep initials on failure; retry without breaking the public listing.
+        }
+        if (!active) return;
+      }
+      if (active) setAvatarUrls(urls);
+    };
+    void loadPhotos();
+    const refresh = window.setInterval(() => { void loadPhotos(); }, 30 * 60 * 1000);
+    return () => { active = false; window.clearInterval(refresh); };
+  }, [rows]);
 
   const term = search.trim();
   const filtered = rows.filter((s) => {
@@ -165,13 +189,7 @@ function Seekers() {
             {filtered.map((s) => (
               <div key={s.id} className="rounded-2xl border bg-card p-5">
                 <div className="flex items-center gap-3">
-                  {s.avatar_url ? (
-                    <img src={s.avatar_url} alt={s.full_name ?? ""} className="h-12 w-12 rounded-full object-cover" />
-                  ) : (
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent/30 text-xl font-black text-primary">
-                      {(s.full_name ?? "؟").trim().charAt(0)}
-                    </div>
-                  )}
+                  <SeekerAvatar name={s.full_name} {...(avatarUrls[s.id] ? { url: avatarUrls[s.id] } : {})} />
                   <div>
                     <div className="font-black">{s.full_name ?? "بدون اسم"}</div>
                     <div className="text-sm text-muted-foreground">{s.profession ?? "مهنة غير محددة"}</div>
