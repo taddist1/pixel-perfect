@@ -9,6 +9,7 @@ import { flushPush } from "@/lib/push.functions";
 import { enablePush, pushSupported } from "@/lib/push-client";
 import { trustScore } from "@/lib/trust";
 import { isAbusive } from "@/lib/moderation";
+import { ChangePassword } from "@/components/ChangePassword";
 
 function ReplyBox({ id, onDone }: { id: string; onDone: () => void }) {
   const [t, setT] = useState("");
@@ -89,6 +90,7 @@ function Account() {
         </div>
       </div>
       <h1 className="mt-8 text-3xl font-black">ملفي الشخصي</h1>
+      <ChangePassword />
       {isAdmin && (
         <div className="mt-4 rounded-2xl border-2 border-accent bg-card p-4">
           <p className="text-sm font-black text-accent">لوحة الإدارة</p>
