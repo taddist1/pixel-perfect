@@ -1,6 +1,6 @@
 import { useCities } from "@/lib/use-cities";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +10,7 @@ import { enablePush, pushSupported } from "@/lib/push-client";
 import { trustScore } from "@/lib/trust";
 import { isAbusive } from "@/lib/moderation";
 import { ChangePassword } from "@/components/ChangePassword";
+import { uploadProfileAvatar } from "@/lib/profile-avatar";
 
 function ReplyBox({ id, onDone }: { id: string; onDone: () => void }) {
   const [t, setT] = useState("");
@@ -46,6 +47,9 @@ function Account() {
   const [avatar, setAvatar] = useState<string>();
   const [msg, setMsg] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const uploadPending = useRef(false);
 
   useEffect(() => {
     supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").then(({ data }) => {
@@ -58,17 +62,32 @@ function Account() {
     });
   }, [user.id]);
 
+  useEffect(() => () => {
+    if (avatar?.startsWith("blob:")) URL.revokeObjectURL(avatar);
+  }, [avatar]);
+
   async function upload(f: File) {
-    const path = `${user.id}/avatar-${Date.now()}`;
-    const { error } = await supabase.storage.from("avatars").upload(path, f, { upsert: true });
-    if (error) return setMsg("تعذر رفع الصورة");
-    setP((x) => x && { ...x, avatar_url: path });
-    setAvatar(URL.createObjectURL(f));
+    if (uploadPending.current) return;
+    uploadPending.current = true;
+    setUploading(true);
+    setMsg("");
+    try {
+      const { path, preview } = await uploadProfileAvatar(user.id, f);
+      setP((x) => x && { ...x, avatar_url: path });
+      setAvatar(preview);
+      setMsg("تحفظات الصورة الشخصية ✓");
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "تعذر رفع الصورة. عاود المحاولة.");
+    } finally {
+      uploadPending.current = false;
+      setUploading(false);
+      if (photoInput.current) photoInput.current.value = "";
+    }
   }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!p) return;
+    if (!p || uploadPending.current) return;
     const { error } = await supabase.from("profiles").upsert({ id: user.id, ...p, updated_at: new Date().toISOString() });
     if (error) return setMsg("وقع خطأ، حاول مرة أخرى");
     setMsg("تم الحفظ ✓");
@@ -103,11 +122,13 @@ function Account() {
         </div>
       )}
       <form onSubmit={save} className="mt-6 space-y-4 rounded-3xl border bg-card p-6">
-        <label className="flex items-center gap-4">
+        <div className="flex items-center gap-4">
           <div className="h-20 w-20 overflow-hidden rounded-full bg-muted">{avatar && <img src={avatar} alt="الصورة الشخصية" className="h-full w-full object-cover" />}</div>
-          <span className="rounded-full border px-4 py-2 text-sm font-bold">تغيير الصورة</span>
-          <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-        </label>
+          <Button type="button" variant="outline" disabled={uploading} onClick={() => photoInput.current?.click()}>
+            {uploading ? "جاري رفع الصورة…" : "تغيير الصورة"}
+          </Button>
+          <input ref={photoInput} type="file" accept="image/*" aria-label="اختيار الصورة الشخصية" hidden disabled={uploading} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+        </div>
         <div className="grid grid-cols-2 gap-3">
           {(["owner", "seeker"] as const).map((t) => (
             <button type="button" key={t} onClick={() => set("account_type", t)}
@@ -156,7 +177,7 @@ function Account() {
             </div>
           </>
         )}
-        <button className="w-full rounded-xl bg-primary py-3 font-black text-primary-foreground">{p.account_type === "owner" ? "حفظ ونشر وظيفة ←" : "حفظ وتصفح الوظائف ←"}</button>
+        <button disabled={uploading} className="w-full rounded-xl bg-primary py-3 font-black text-primary-foreground disabled:opacity-50">{p.account_type === "owner" ? "حفظ ونشر وظيفة ←" : "حفظ وتصفح الوظائف ←"}</button>
         {msg && <p className="text-center text-sm">{msg}</p>}
       </form>
       <PushToggle />
