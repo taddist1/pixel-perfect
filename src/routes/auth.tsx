@@ -16,7 +16,10 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
-  validateSearch: (s: Record<string, unknown>): { next?: string } => (typeof s["next"] === "string" ? { next: s["next"] } : {}),
+  validateSearch: (s: Record<string, unknown>): { next?: string; mode?: "up" } => ({
+    ...(typeof s["next"] === "string" ? { next: s["next"] } : {}),
+    ...(s["mode"] === "up" ? { mode: "up" as const } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "تسجيل الدخول — قهوتي" },
@@ -32,11 +35,11 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const nav = useNavigate();
-  const { next: rawNext } = Route.useSearch();
+  const { next: rawNext, mode: requestedMode } = Route.useSearch();
   const next = rawNext ? oauthReturnPath(rawNext) : null;
   const go = () => (next ? window.location.assign(next) : nav({ to: "/account" }));
   const back = () => (next ? new URL(next, window.location.origin).href : window.location.origin + "/auth");
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const [mode, setMode] = useState<"in" | "up">(requestedMode === "up" ? "up" : "in");
   const [method, setMethod] = useState<"email" | "phone">("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
