@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { criteria, trustScore, type CriterionKey } from "@/lib/trust";
+import { ProfileFollowup } from "@/components/ProfileFollowup";
 
 const T = "إدارة التقييمات والثقة — قهوتي";
 const D = "مراجعة التقييمات والردود ومؤشرات الثقة ديال الكفاءات.";
@@ -177,6 +178,7 @@ function TrustEditor({ s, avg, stats, current, onSaved }: { s: Seeker; avg: numb
         </span>
       )}
       {msg && <span className="text-xs">{msg}</span>}
+      <ProfileFollowup profile={s} />
     </div>
   );
 }
