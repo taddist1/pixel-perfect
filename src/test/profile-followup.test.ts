@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { missingProfileFields, profileFollowupUrl } from "@/lib/profile-followup";
+import { missingProfileFields, profileFollowupUrl, registrationSupportUrl } from "@/lib/profile-followup";
 
 const profile = { full_name: "عامل تجريبي", phone: "0612345678", city: "الرباط", profession: "باريستا", experience_years: 0, skills: ["القهوة"], avatar_url: "sample/avatar.jpg" };
 
 describe("manual profile followup", () => {
+  it("opens registration support at the owner's confirmed number", () => {
+    const url = new URL(registrationSupportUrl());
+    expect(url.origin + url.pathname).toBe("https://wa.me/212699768078");
+    expect(url.searchParams.get("text")).toBeTruthy();
+  });
   it("opens the participant's Moroccan WhatsApp number", () => {
     const url = profileFollowupUrl(profile);
     expect(url?.split("?")[0]).toBe("https://wa.me/212612345678");

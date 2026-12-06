@@ -11,6 +11,8 @@ import { trustScore } from "@/lib/trust";
 import { isAbusive } from "@/lib/moderation";
 import { ChangePassword } from "@/components/ChangePassword";
 import { uploadProfileAvatar } from "@/lib/profile-avatar";
+import { registrationSupportUrl } from "@/lib/profile-followup";
+import { MessageCircle } from "lucide-react";
 
 function ReplyBox({ id, onDone }: { id: string; onDone: () => void }) {
   const [t, setT] = useState("");
@@ -110,6 +112,11 @@ function Account() {
       </div>
       <h1 className="mt-8 text-3xl font-black">ملفي الشخصي</h1>
       <ChangePassword />
+      <Button asChild variant="outline" className="mt-3 max-w-full whitespace-normal text-start">
+        <a href={registrationSupportUrl()} target="_blank" rel="noopener noreferrer">
+          <MessageCircle aria-hidden="true" /> مساعدة في إكمال التسجيل عبر واتساب
+        </a>
+      </Button>
       {isAdmin && (
         <div className="mt-4 rounded-2xl border-2 border-accent bg-card p-4">
           <p className="text-sm font-black text-accent">لوحة الإدارة</p>

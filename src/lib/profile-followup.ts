@@ -8,6 +8,11 @@ type FollowupProfile = {
   avatar_url: string | null;
 };
 
+export function registrationSupportUrl(): string {
+  const message = "سلام، بغيت المساعدة باش نكمل معلومات التسجيل ديالي فـ kahwaty.online.";
+  return `https://wa.me/212699768078?text=${encodeURIComponent(message)}`;
+}
+
 export function missingProfileFields(profile: FollowupProfile): string[] {
   const missing: string[] = [];
   if (!profile.full_name?.trim()) missing.push("الاسم");
