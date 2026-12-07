@@ -31,6 +31,7 @@ import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.
 import { Route as AuthenticatedAdminAiVideosRouteImport } from './routes/_authenticated/admin.ai-videos'
 import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authenticated/admin.articles'
 import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_authenticated/admin.moderation'
+import { Route as AuthenticatedAdminRegistrationsRouteImport } from './routes/_authenticated/admin.registrations'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminVideosRouteImport } from './routes/_authenticated/admin.videos'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -148,6 +149,12 @@ const AuthenticatedAdminModerationRoute =
     path: '/admin/moderation',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminRegistrationsRoute =
+  AuthenticatedAdminRegistrationsRouteImport.update({
+    id: '/admin/registrations',
+    path: '/admin/registrations',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminSettingsRoute =
   AuthenticatedAdminSettingsRouteImport.update({
     id: '/admin/settings',
@@ -189,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/admin/ai-videos': typeof AuthenticatedAdminAiVideosRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRoute
   '/admin/moderation': typeof AuthenticatedAdminModerationRoute
+  '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -215,6 +223,7 @@ export interface FileRoutesByTo {
   '/admin/ai-videos': typeof AuthenticatedAdminAiVideosRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRoute
   '/admin/moderation': typeof AuthenticatedAdminModerationRoute
+  '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -243,6 +252,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/ai-videos': typeof AuthenticatedAdminAiVideosRoute
   '/_authenticated/admin/articles': typeof AuthenticatedAdminArticlesRoute
   '/_authenticated/admin/moderation': typeof AuthenticatedAdminModerationRoute
+  '/_authenticated/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -271,6 +281,7 @@ export interface FileRouteTypes {
     | '/admin/ai-videos'
     | '/admin/articles'
     | '/admin/moderation'
+    | '/admin/registrations'
     | '/admin/settings'
     | '/admin/videos'
     | '/lovable/email/transactional/preview'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/admin/ai-videos'
     | '/admin/articles'
     | '/admin/moderation'
+    | '/admin/registrations'
     | '/admin/settings'
     | '/admin/videos'
     | '/lovable/email/transactional/preview'
@@ -324,6 +336,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/ai-videos'
     | '/_authenticated/admin/articles'
     | '/_authenticated/admin/moderation'
+    | '/_authenticated/admin/registrations'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/videos'
     | '/lovable/email/transactional/preview'
@@ -506,6 +519,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminModerationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/registrations': {
+      id: '/_authenticated/admin/registrations'
+      path: '/admin/registrations'
+      fullPath: '/admin/registrations'
+      preLoaderRoute: typeof AuthenticatedAdminRegistrationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/settings': {
       id: '/_authenticated/admin/settings'
       path: '/admin/settings'
@@ -536,6 +556,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminAiVideosRoute: typeof AuthenticatedAdminAiVideosRoute
   AuthenticatedAdminArticlesRoute: typeof AuthenticatedAdminArticlesRoute
   AuthenticatedAdminModerationRoute: typeof AuthenticatedAdminModerationRoute
+  AuthenticatedAdminRegistrationsRoute: typeof AuthenticatedAdminRegistrationsRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminVideosRoute: typeof AuthenticatedAdminVideosRoute
 }
@@ -546,6 +567,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminAiVideosRoute: AuthenticatedAdminAiVideosRoute,
   AuthenticatedAdminArticlesRoute: AuthenticatedAdminArticlesRoute,
   AuthenticatedAdminModerationRoute: AuthenticatedAdminModerationRoute,
+  AuthenticatedAdminRegistrationsRoute: AuthenticatedAdminRegistrationsRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminVideosRoute: AuthenticatedAdminVideosRoute,
 }

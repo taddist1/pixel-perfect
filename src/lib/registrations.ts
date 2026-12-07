@@ -1,0 +1,53 @@
+export type Registration = {
+  id: string;
+  created_at: string;
+  email: string | null;
+  login_phone: string | null;
+  full_name: string | null;
+  city: string | null;
+  phone: string | null;
+  account_type: "owner" | "seeker" | null;
+  profession: string | null;
+  experience_years: number | null;
+  avatar_url: string | null;
+  is_available: boolean;
+  skills: string[];
+};
+
+/** Phone accounts sign in with a synthetic email; recover the local number from it. */
+export function loginPhoneFromEmail(email: string | null | undefined): string | null {
+  const match = /^212(\d{9})@phone\.kahwaty\.online$/i.exec(email?.trim() ?? "");
+  return match ? `0${match[1]}` : null;
+}
+
+function phoneKey(value: string): string {
+  let digits = value.replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("212")) digits = digits.slice(3);
+  return digits.replace(/^0/, "");
+}
+
+/** Matches by name, email, or phone in any common Moroccan format. */
+export function matchesRegistration(row: Registration, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  if (row.full_name?.toLowerCase().includes(q) || row.email?.toLowerCase().includes(q)) return true;
+  const digits = phoneKey(q);
+  if (digits.length < 3 || /[^\d\s+().-]/.test(q)) return false;
+  return [row.phone, row.login_phone].some((phone) => !!phone && phoneKey(phone).includes(digits));
+}
+
+/** What an incomplete registration still lacks, by account type. */
+export function missingRegistrationFields(row: Registration): string[] {
+  const missing: string[] = [];
+  if (!row.account_type) missing.push("نوع الحساب");
+  if (!row.full_name?.trim()) missing.push("الاسم");
+  if (!row.phone?.trim()) missing.push("رقم الهاتف");
+  if (!row.city?.trim()) missing.push("المدينة");
+  if (row.account_type === "owner") return missing;
+  if (!row.profession?.trim()) missing.push("المهنة");
+  if (row.experience_years === null) missing.push("سنوات الخبرة");
+  if (!row.skills.some((skill) => skill.trim())) missing.push("المهارات");
+  if (!row.avatar_url?.trim()) missing.push("الصورة الشخصية");
+  return missing;
+}

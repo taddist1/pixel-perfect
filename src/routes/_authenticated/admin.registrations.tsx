@@ -1,0 +1,198 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { MessageCircle, Pencil, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { professions } from "@/lib/constants";
+import { useCities } from "@/lib/use-cities";
+import { profileFollowupUrl } from "@/lib/profile-followup";
+import { matchesRegistration, missingRegistrationFields, type Registration } from "@/lib/registrations";
+import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
+
+const T = "متابعة التسجيلات — قهوتي";
+const D = "جميع المسجلين في المنصة، مع البحث وتعديل الملفات الناقصة.";
+const SKILLS = ["لاتيه آرت", "V60", "كيمكس", "كولد برو", "قهوة مختصة", "صيانة الآلات", "خدمة الطاولات"];
+const registrationsKey = ["admin", "registrations"] as const;
+
+export const Route = createFileRoute("/_authenticated/admin/registrations")({
+  staticData: { sitemap: false },
+  head: () => ({ meta: [
+    { title: T }, { name: "description", content: D }, { name: "robots", content: "noindex" },
+    { property: "og:title", content: T }, { property: "og:description", content: D },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
+  component: Registrations,
+});
+
+function Registrations() {
+  const list = useServerFn(listRegistrations);
+  const { data, error, isPending } = useQuery({ queryKey: registrationsKey, queryFn: () => list(), retry: false });
+  const [query, setQuery] = useState("");
+  const [onlyIncomplete, setOnlyIncomplete] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const all = data?.registrations ?? [];
+  const incomplete = useMemo(() => all.filter((row) => missingRegistrationFields(row).length).length, [all]);
+  const shown = all.filter((row) => matchesRegistration(row, query) && (!onlyIncomplete || missingRegistrationFields(row).length));
+
+  return (
+    <div className="min-h-screen">
+      <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
+        <Link to="/" translate="no" className="notranslate text-2xl font-black text-primary">قهوتي</Link>
+        <Link to="/account" className="rounded-full border px-4 py-1.5 text-sm font-bold">حسابي</Link>
+      </header>
+      <main className="mx-auto max-w-5xl px-5 pb-16">
+        <h1 className="text-3xl font-black">متابعة التسجيلات</h1>
+        <p className="mt-1 text-sm text-muted-foreground">جميع المسجلين، حتى اللي ملفاتهم باقية ناقصة.</p>
+        {isPending && <p className="mt-10 text-center">جاري تحميل التسجيلات…</p>}
+        {error && <p role="alert" className="mt-10 rounded-2xl border p-6 text-center">{error.message || "تعذر تحميل التسجيلات."}</p>}
+        {data && (
+          <>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <label className="relative min-w-56 flex-1">
+                <span className="sr-only">البحث بالاسم أو الهاتف</span>
+                <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground ltr:left-3 rtl:right-3" />
+                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="قلّب بالاسم أو رقم الهاتف"
+                  className="w-full rounded-xl border bg-card py-3 ps-10 pe-4" />
+              </label>
+              <label className="flex items-center gap-2 text-sm font-bold">
+                <input type="checkbox" checked={onlyIncomplete} onChange={(e) => setOnlyIncomplete(e.target.checked)} className="h-4 w-4" />
+                الملفات الناقصة فقط ({incomplete})
+              </label>
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">{shown.length} من {all.length} مسجل</p>
+            <div className="mt-4 space-y-3">
+              {shown.length === 0 && <p className="rounded-2xl border p-10 text-center text-muted-foreground">ما لقينا حتى مسجل بهاد البحث.</p>}
+              {shown.map((row) => (
+                <RegistrationCard key={row.id} row={row} open={editing === row.id}
+                  onToggle={() => setEditing(editing === row.id ? null : row.id)} onSaved={() => setEditing(null)} />
+              ))}
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function RegistrationCard({ row, open, onToggle, onSaved }: { row: Registration; open: boolean; onToggle: () => void; onSaved: () => void }) {
+  const missing = missingRegistrationFields(row);
+  const contactPhone = row.phone?.trim() || row.login_phone;
+  const whatsapp = profileFollowupUrl({ ...row, phone: contactPhone });
+  const type = row.account_type === "owner" ? "صاحب مشروع" : row.account_type === "seeker" ? "باحث عن عمل" : "نوع الحساب غير محدد";
+  return (
+    <article className="rounded-2xl border bg-card p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-black">{row.full_name?.trim() || "بدون اسم"}</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {type} · {row.profession ?? "—"} · {row.city ?? "—"} · تسجل {new Date(row.created_at).toLocaleDateString("ar-MA")}
+          </p>
+          <p className="mt-1 text-sm">
+            {contactPhone ? <span dir="ltr">{contactPhone}</span> : <span className="text-muted-foreground">بلا رقم هاتف</span>}
+            {row.email && <span dir="ltr" className="ms-3 break-all text-muted-foreground">{row.email}</span>}
+          </p>
+          <p className={`mt-2 text-sm ${missing.length ? "text-destructive" : "text-primary"}`}>
+            {missing.length ? `ناقص: ${missing.join("، ")}` : "الملف مكتمل ✓"}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {whatsapp && (
+            <Button asChild size="sm" variant="outline">
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`تواصل عبر واتساب مع ${row.full_name || "صاحب الملف"}`}>
+                <MessageCircle aria-hidden="true" /> واتساب
+              </a>
+            </Button>
+          )}
+          <Button size="sm" onClick={onToggle} aria-expanded={open}>
+            <Pencil aria-hidden="true" /> {open ? "إغلاق" : "فتح الملف وتعديله"}
+          </Button>
+        </div>
+      </div>
+      {open && <RegistrationEditor row={row} onSaved={onSaved} />}
+    </article>
+  );
+}
+
+function RegistrationEditor({ row, onSaved }: { row: Registration; onSaved: () => void }) {
+  const cities = useCities();
+  const queryClient = useQueryClient();
+  const update = useServerFn(updateRegistration);
+  const [form, setForm] = useState({
+    full_name: row.full_name ?? "", city: row.city ?? "", phone: row.phone ?? row.login_phone ?? "",
+    account_type: row.account_type, profession: row.profession ?? "",
+    experience_years: row.experience_years, is_available: row.is_available, skills: row.skills,
+  });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const input = "w-full rounded-xl border bg-background px-4 py-3";
+  const cityOptions = form.city && !cities.includes(form.city) ? [form.city, ...cities] : cities;
+  const professionOptions = form.profession && !professions.includes(form.profession) ? [form.profession, ...professions] : professions;
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg("");
+    try {
+      await update({ data: { id: row.id, ...form } });
+      await queryClient.invalidateQueries({ queryKey: registrationsKey });
+      onSaved();
+    } catch {
+      setMsg("ما تحفظش التعديل. تأكد من المعلومات وعاود المحاولة.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={save} className="mt-4 space-y-3 border-t pt-4">
+      <div className="grid grid-cols-2 gap-3">
+        {(["owner", "seeker"] as const).map((t) => (
+          <button type="button" key={t} onClick={() => setForm({ ...form, account_type: t })} aria-pressed={form.account_type === t}
+            className={`rounded-xl border-2 p-3 font-bold ${form.account_type === t ? "border-primary bg-primary text-primary-foreground" : ""}`}>
+            {t === "owner" ? "صاحب مشروع" : "أبحث عن عمل"}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input className={input} aria-label="الاسم الكامل" placeholder="الاسم الكامل" maxLength={100} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+        <input className={input} dir="ltr" aria-label="رقم الهاتف" placeholder="06XXXXXXXX" maxLength={20} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        <select className={input} aria-label="المدينة" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
+          <option value="">اختر المدينة</option>{cityOptions.map((c) => <option key={c}>{c}</option>)}
+        </select>
+        {form.account_type === "seeker" && (
+          <>
+            <select className={input} aria-label="المهنة" value={form.profession} onChange={(e) => setForm({ ...form, profession: e.target.value })}>
+              <option value="">المهنة</option>{professionOptions.map((c) => <option key={c}>{c}</option>)}
+            </select>
+            <input className={input} type="number" min={0} max={60} aria-label="سنوات الخبرة" placeholder="سنوات الخبرة" value={form.experience_years ?? ""}
+              onChange={(e) => setForm({ ...form, experience_years: e.target.value ? Math.trunc(Number(e.target.value)) : null })} />
+            <label className="flex items-center gap-2 rounded-xl border bg-background px-4 py-3 font-bold">
+              <input type="checkbox" checked={form.is_available} onChange={(e) => setForm({ ...form, is_available: e.target.checked })} className="h-4 w-4" />
+              متاح الآن
+            </label>
+          </>
+        )}
+      </div>
+      {form.account_type === "seeker" && (
+        <div className="flex flex-wrap gap-2">
+          {[...SKILLS, ...form.skills.filter((s) => !SKILLS.includes(s))].map((s) => {
+            const on = form.skills.includes(s);
+            return (
+              <button type="button" key={s} aria-pressed={on}
+                onClick={() => setForm({ ...form, skills: on ? form.skills.filter((x) => x !== s) : [...form.skills, s] })}
+                className={`rounded-full border px-3 py-1 text-sm font-bold ${on ? "border-primary bg-primary text-primary-foreground" : "bg-background"}`}>
+                {s}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <p className="text-xs text-muted-foreground">الصورة الشخصية كيبدلها صاحب الحساب بنفسو من صفحة حسابه.</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={busy}>{busy ? "جاري الحفظ…" : "حفظ التعديلات"}</Button>
+        {msg && <span role="alert" className="text-sm text-destructive">{msg}</span>}
+      </div>
+    </form>
+  );
+}

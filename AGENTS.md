@@ -34,4 +34,5 @@
 - App emails send only from server code through the scaffolded template helper with a fixed owner recipient per template; the public signup alert verifies a just-created account server-side and dedupes per account, because unconfirmed signups have no session and the endpoint must not be usable to send arbitrary mail.
 - Profile avatars use browser-side image resizing and caller-scoped storage/profile writes in profile-avatar; persist the path before preview success and block form saves during upload, so camera photos fit storage limits and survive reload without overwriting pending uploads.
 - Public seeker avatars use getSeekerAvatarUrls with bounded ID batches; verify current paths through public_seekers before signing owner-prefixed files for one hour, so private storage never exposes arbitrary account photos.
-- Profile followup centralizes manual WhatsApp links for admin reminders and account registration support; no automatic sends, keeping users in control.
+- Profile followup centralizes manual WhatsApp links for admin reminders and account registration support; no automatic sends.
+- Admin registration server functions verify the caller's admin role before using the privileged client; profile RLS stays owner-only.

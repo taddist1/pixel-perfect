@@ -1,0 +1,60 @@
+import { beforeEach, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), listUsers: vi.fn(), getUserById: vi.fn(), select: vi.fn(), upsert: vi.fn() }));
+vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
+  const run = (validate: (input: unknown) => unknown) => (handler: (input: unknown) => unknown) =>
+    (input?: { data: unknown }) => handler({ data: validate(input?.data), context: { userId: "admin-id", supabase: { rpc: mocks.rpc } } });
+  return { middleware: () => ({ handler: run((x) => x), inputValidator: (validate: (input: unknown) => unknown) => ({ handler: run(validate) }) }) };
+} }));
+vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {
+  auth: { admin: { listUsers: mocks.listUsers, getUserById: mocks.getUserById } },
+  from: () => ({ select: () => ({ limit: mocks.select }), upsert: mocks.upsert }),
+} }));
+import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
+import { loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, type Registration } from "@/lib/registrations";
+
+const id = "d409995c-64bc-49b8-84cc-83020fbc6da9";
+const incomplete: Registration = { id, created_at: "2026-12-07T11:00:00Z", email: null, login_phone: "0695316024", full_name: "سعيد بوكام",
+  city: null, phone: null, account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [] };
+const edit = { id, full_name: "سعيد بوكام", city: "فاس", phone: "0695316024", account_type: "seeker" as const, profession: "بارستا", experience_years: 2, is_available: true, skills: [] };
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.rpc.mockResolvedValue({ data: true });
+  mocks.listUsers.mockResolvedValue({ data: { users: [{ id, email: "212695316024@phone.kahwaty.online", created_at: "2026-12-07T11:00:00Z" }] }, error: null });
+  mocks.select.mockResolvedValue({ data: [], error: null });
+  mocks.getUserById.mockResolvedValue({ data: { user: { id } }, error: null });
+  mocks.upsert.mockResolvedValue({ error: null });
+});
+
+it("lists an account even when its profile was never filled in", async () => {
+  const { registrations } = await listRegistrations();
+  expect(registrations).toHaveLength(1);
+  expect(registrations[0]).toMatchObject({ id, login_phone: "0695316024", email: null, account_type: null });
+});
+it("refuses to list or edit registrations for a non-admin", async () => {
+  mocks.rpc.mockResolvedValue({ data: false });
+  await expect(listRegistrations()).rejects.toThrow();
+  await expect(updateRegistration({ data: edit })).rejects.toThrow();
+  expect(mocks.listUsers).not.toHaveBeenCalled();
+  expect(mocks.upsert).not.toHaveBeenCalled();
+});
+it("saves an admin's edit to that participant's profile only", async () => {
+  await updateRegistration({ data: edit });
+  expect(mocks.upsert.mock.calls[0]?.[0]).toMatchObject({ id, city: "فاس", account_type: "seeker" });
+  expect(mocks.upsert.mock.calls[0]?.[0]).not.toHaveProperty("avatar_url");
+});
+it("finds a participant by name or by phone in any format", () => {
+  expect(loginPhoneFromEmail("212695316024@phone.kahwaty.online")).toBe("0695316024");
+  expect(loginPhoneFromEmail("someone@gmail.com")).toBeNull();
+  expect(matchesRegistration(incomplete, "0695316024")).toBe(true);
+  expect(matchesRegistration(incomplete, "+212 695-316024")).toBe(true);
+  expect(matchesRegistration(incomplete, "بوكام")).toBe(true);
+  expect(matchesRegistration(incomplete, "0611111111")).toBe(false);
+  expect(matchesRegistration(incomplete, "كريم")).toBe(false);
+});
+it("reports what an incomplete file lacks, without asking owners for worker details", () => {
+  expect(missingRegistrationFields(incomplete)).toContain("نوع الحساب");
+  expect(missingRegistrationFields({ ...incomplete, account_type: "owner", city: "فاس", phone: "0695316024" })).toEqual([]);
+});

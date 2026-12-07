@@ -123,6 +123,7 @@ function Account() {
           <div className="mt-3 flex flex-wrap gap-2">
             <Link to="/admin/articles" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">مولّد المقالات</Link>
             <Link to="/admin/videos" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">إدارة الفيديوهات</Link>
+            <Link to="/admin/registrations" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">متابعة التسجيلات</Link>
             <Link to="/admin/moderation" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">التقييمات والثقة</Link>
             <Link to="/admin/settings" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">⚙️ الإعدادات</Link>
           </div>
