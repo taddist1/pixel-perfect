@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CookieConsent } from "@/components/CookieConsent";
 import { FloatingSignupButton } from "@/components/FloatingSignupButton";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -131,6 +132,7 @@ function RootComponent() {
       </div>
       <LanguageSwitch />
       <FloatingSignupButton />
+      <Toaster position="top-center" dir="rtl" />
       <CookieConsent />
     </QueryClientProvider>
   );

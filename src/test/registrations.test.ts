@@ -12,7 +12,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {
   from: () => ({ select: () => ({ limit: mocks.select }), upsert: mocks.upsert }),
 } }));
 import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
-import { loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, type Registration } from "@/lib/registrations";
+import { loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationStatus, type Registration } from "@/lib/registrations";
 
 const id = "d409995c-64bc-49b8-84cc-83020fbc6da9";
 const incomplete: Registration = { id, created_at: "2026-12-07T11:00:00Z", email: null, login_phone: "0695316024", full_name: "سعيد بوكام",
@@ -57,4 +57,14 @@ it("finds a participant by name or by phone in any format", () => {
 it("reports what an incomplete file lacks, without asking owners for worker details", () => {
   expect(missingRegistrationFields(incomplete)).toContain("نوع الحساب");
   expect(missingRegistrationFields({ ...incomplete, account_type: "owner", city: "فاس", phone: "0695316024" })).toEqual([]);
+});
+
+it("tells a registrant instantly whether registration succeeded or what is missing", () => {
+  const partial = registrationStatus({ ...incomplete, account_type: "seeker", city: "فاس", phone: "0695316024" });
+  expect(partial.complete).toBe(false);
+  expect(partial.missing).toEqual(["المهنة", "سنوات الخبرة", "المهارات", "الصورة الشخصية"]);
+  expect(partial.message).toContain("المهنة، سنوات الخبرة، المهارات، الصورة الشخصية");
+  const done = registrationStatus({ ...incomplete, account_type: "seeker", city: "فاس", phone: "0695316024", profession: "بارستا", experience_years: 2, skills: ["لاتيه آرت"], avatar_url: "a/b.jpg" });
+  expect(done).toMatchObject({ complete: true, missing: [] });
+  expect(done.message).toContain("تمت عملية التسجيل بنجاح");
 });

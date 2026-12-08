@@ -38,7 +38,17 @@ export function matchesRegistration(row: Registration, query: string): boolean {
 }
 
 /** What an incomplete registration still lacks, by account type. */
-export function missingRegistrationFields(row: Registration): string[] {
+export type RegistrationFields = Pick<Registration, "full_name" | "city" | "phone" | "account_type" | "profession" | "experience_years" | "avatar_url" | "skills">;
+
+/** The instant message a registrant sees: success when complete, otherwise what is still missing. */
+export function registrationStatus(row: RegistrationFields): { complete: boolean; missing: string[]; message: string } {
+  const missing = missingRegistrationFields(row);
+  return missing.length
+    ? { complete: false, missing, message: `التسجيل ديالك باقي ناقص. خاصك تزيد: ${missing.join("، ")}.` }
+    : { complete: true, missing, message: "تمت عملية التسجيل بنجاح ✓ الملف ديالك مكتمل." };
+}
+
+export function missingRegistrationFields(row: RegistrationFields): string[] {
   const missing: string[] = [];
   if (!row.account_type) missing.push("نوع الحساب");
   if (!row.full_name?.trim()) missing.push("الاسم");
@@ -47,7 +57,7 @@ export function missingRegistrationFields(row: Registration): string[] {
   if (row.account_type === "owner") return missing;
   if (!row.profession?.trim()) missing.push("المهنة");
   if (row.experience_years === null) missing.push("سنوات الخبرة");
-  if (!row.skills.some((skill) => skill.trim())) missing.push("المهارات");
+  if (!(row.skills ?? []).some((skill) => skill.trim())) missing.push("المهارات");
   if (!row.avatar_url?.trim()) missing.push("الصورة الشخصية");
   return missing;
 }
