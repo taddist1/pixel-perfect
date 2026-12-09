@@ -12,12 +12,21 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {
   from: () => ({ select: () => ({ limit: mocks.select }), upsert: mocks.upsert }),
 } }));
 import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
-import { loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationStatus, type Registration } from "@/lib/registrations";
+import { loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationStatus, shouldShowRegistrationStatus, type Registration } from "@/lib/registrations";
 
 const id = "d409995c-64bc-49b8-84cc-83020fbc6da9";
 const incomplete: Registration = { id, created_at: "2026-12-07T11:00:00Z", email: null, login_phone: "0695316024", full_name: "سعيد بوكام",
   city: null, phone: null, account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [] };
 const edit = { id, full_name: "سعيد بوكام", city: "فاس", phone: "0695316024", account_type: "seeker" as const, profession: "بارستا", experience_years: 2, is_available: true, skills: [] };
+
+it("hides incomplete registration reminders for admins, without hiding them for participants", () => {
+  const { complete } = registrationStatus(incomplete);
+  expect(complete).toBe(false);
+  expect(shouldShowRegistrationStatus(true, complete)).toBe(false);
+  expect(shouldShowRegistrationStatus(false, complete)).toBe(true);
+  expect(shouldShowRegistrationStatus(null, complete)).toBe(false);
+  expect(shouldShowRegistrationStatus(true, true)).toBe(true);
+});
 
 beforeEach(() => {
   vi.clearAllMocks();

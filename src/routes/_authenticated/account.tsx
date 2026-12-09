@@ -12,7 +12,7 @@ import { isAbusive } from "@/lib/moderation";
 import { ChangePassword } from "@/components/ChangePassword";
 import { uploadProfileAvatar } from "@/lib/profile-avatar";
 import { registrationSupportUrl } from "@/lib/profile-followup";
-import { registrationStatus } from "@/lib/registrations";
+import { registrationStatus, shouldShowRegistrationStatus } from "@/lib/registrations";
 import { toast } from "sonner";
 import { MessageCircle } from "lucide-react";
 
@@ -51,7 +51,7 @@ function Account() {
   const [avatar, setAvatar] = useState<string>();
   const [msg, setMsg] = useState("");
   const [saved, setSaved] = useState<P | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [uploading, setUploading] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const uploadPending = useRef(false);
@@ -101,7 +101,7 @@ function Account() {
     setSaved(p);
     const result = registrationStatus(p);
     if (result.complete) toast.success(result.message, { duration: 10000 });
-    else toast.warning(result.message, { duration: 15000 });
+    else if (shouldShowRegistrationStatus(isAdmin, result.complete)) toast.warning(result.message, { duration: 15000 });
     nav({ to: p.account_type === "owner" ? "/post-job" : "/jobs" });
   }
 
@@ -121,7 +121,7 @@ function Account() {
         </div>
       </div>
       <h1 className="mt-8 text-3xl font-black">ملفي الشخصي</h1>
-      <div role="status" className={`mt-4 rounded-2xl border-2 p-4 ${status.complete ? "border-primary" : "border-accent"} bg-card`}>
+      {shouldShowRegistrationStatus(isAdmin, status.complete) && <div role="status" className={`mt-4 rounded-2xl border-2 p-4 ${status.complete ? "border-primary" : "border-accent"} bg-card`}>
         <p className="font-black">{status.complete ? "تمت عملية التسجيل بنجاح ✓" : "التسجيل ديالك باقي ناقص"}</p>
         {status.complete
           ? <p className="mt-1 text-sm text-muted-foreground">الملف ديالك مكتمل وجاهز.</p>
@@ -129,7 +129,7 @@ function Account() {
               <p className="mt-1 text-sm text-muted-foreground">كمّل هاد المعلومات ومن بعد اضغط «حفظ»:</p>
               <ul className="mt-2 list-inside list-disc text-sm font-bold">{status.missing.map((field) => <li key={field}>{field}</li>)}</ul>
             </>}
-      </div>
+      </div>}
       <ChangePassword />
       <Button asChild variant="outline" className="mt-3 max-w-full whitespace-normal text-start">
         <a href={registrationSupportUrl()} target="_blank" rel="noopener noreferrer">

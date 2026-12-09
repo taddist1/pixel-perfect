@@ -40,6 +40,11 @@ export function matchesRegistration(row: Registration, query: string): boolean {
 /** What an incomplete registration still lacks, by account type. */
 export type RegistrationFields = Pick<Registration, "full_name" | "city" | "phone" | "account_type" | "profession" | "experience_years" | "avatar_url" | "skills">;
 
+/** Wait for the role check; admins do not need incomplete-profile reminders. */
+export function shouldShowRegistrationStatus(isAdmin: boolean | null, complete: boolean): boolean {
+  return isAdmin === false || (isAdmin === true && complete);
+}
+
 /** The instant message a registrant sees: success when complete, otherwise what is still missing. */
 export function registrationStatus(row: RegistrationFields): { complete: boolean; missing: string[]; message: string } {
   const missing = missingRegistrationFields(row);
