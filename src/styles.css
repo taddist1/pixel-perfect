@@ -158,6 +158,22 @@
 }
 
 /* Hide Google Translate banner */
+.toaster [data-sonner-toast].registration-incomplete-toast {
+  background: var(--destructive) !important;
+  color: var(--destructive-foreground) !important;
+  border: 2px solid var(--destructive) !important;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.8;
+  padding: 1.25rem;
+}
+
+.toaster [data-sonner-toast].registration-incomplete-toast [data-title] {
+  color: inherit;
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+}
+
 .goog-te-banner-frame, .skiptranslate iframe, #goog-gt-tt { display: none !important; }
 body { top: 0 !important; }
 

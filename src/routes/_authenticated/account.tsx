@@ -101,7 +101,7 @@ function Account() {
     setSaved(p);
     const result = registrationStatus(p);
     if (result.complete) toast.success(result.message, { duration: 10000 });
-    else if (shouldShowRegistrationStatus(isAdmin, result.complete)) toast.warning(result.message, { duration: 15000 });
+    else if (shouldShowRegistrationStatus(isAdmin, result.complete)) toast.warning(result.message, { duration: 15000, className: "registration-incomplete-toast" });
     nav({ to: p.account_type === "owner" ? "/post-job" : "/jobs" });
   }
 
