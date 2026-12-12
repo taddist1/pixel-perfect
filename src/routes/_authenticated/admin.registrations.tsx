@@ -2,14 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fragment, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { MessageCircle, Pencil, Search } from "lucide-react";
+import { Mail, MessageCircle, Pencil, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { professions } from "@/lib/constants";
 import { useCities } from "@/lib/use-cities";
 import { profileFollowupUrl } from "@/lib/profile-followup";
-import { matchesRegistration, missingRegistrationFields, registrationCounts, type Registration } from "@/lib/registrations";
+import { matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, type Registration } from "@/lib/registrations";
 import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
 import { TechnicianSkills } from "@/components/TechnicianSkills";
 import { isMachineSkill, isTechnician } from "@/lib/technician-skills";
@@ -118,6 +118,7 @@ function RegistrationRow({ row, number, open, onToggle, onSaved }: { row: Regist
   const missing = missingRegistrationFields(row);
   const contactPhone = row.phone?.trim() || row.login_phone;
   const whatsapp = profileFollowupUrl({ ...row, phone: contactPhone });
+  const email = registrationFollowupEmailUrl(row);
   const type = row.account_type === "owner" ? "صاحب مشروع" : row.account_type === "seeker" ? "باحث عن عمل" : "غير محدد";
   return (
     <Fragment>
@@ -141,6 +142,9 @@ function RegistrationRow({ row, number, open, onToggle, onSaved }: { row: Regist
             </Button>
             {whatsapp && <Button asChild size="sm" variant="outline">
               <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`تواصل عبر واتساب مع ${row.full_name || "صاحب الملف"}`}><MessageCircle aria-hidden="true" /> واتساب</a>
+            </Button>}
+            {email && <Button asChild size="sm" variant="outline">
+              <a href={email} aria-label={`طلب إكمال الملف بالإيميل — ${row.full_name || "صاحب الملف"}`}><Mail aria-hidden="true" /> إيميل لإكمال الملف</a>
             </Button>}
           </div>
         </TableCell>

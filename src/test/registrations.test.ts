@@ -12,13 +12,35 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {
   from: () => ({ select: () => ({ limit: mocks.select }), upsert: mocks.upsert }),
 } }));
 import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
-import { loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationCounts, registrationStatus, shouldShowRegistrationStatus, type Registration } from "@/lib/registrations";
+import { loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, registrationStatus, shouldShowRegistrationStatus, type Registration } from "@/lib/registrations";
 import { machineSkills } from "@/lib/technician-skills";
 
 const id = "d409995c-64bc-49b8-84cc-83020fbc6da9";
 const incomplete: Registration = { id, created_at: "2026-12-07T11:00:00Z", email: null, login_phone: "0695316024", full_name: "سعيد بوكام",
   city: null, phone: null, account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [] };
 const edit = { id, full_name: "سعيد بوكام", city: "فاس", phone: "0695316024", account_type: "seeker" as const, profession: "بارستا", experience_years: 2, is_available: true, skills: [] };
+
+it("prepares a manual email reminder addressed to an incomplete email registrant", () => {
+  const row = { ...incomplete, email: "participant+test@example.com", account_type: "owner" as const, phone: "0695316024" };
+  const url = registrationFollowupEmailUrl(row);
+  if (!url) throw new Error("Expected email reminder");
+  const parsed = new URL(url);
+  expect(decodeURIComponent(parsed.pathname)).toBe("participant+test@example.com");
+  const body = parsed.searchParams.get("body") ?? "";
+  expect(body).toContain("https://kahwaty.online/account");
+  expect(body).toContain("المدينة");
+  expect(body).not.toContain("المهنة");
+  expect(body).not.toContain("رقم الهاتف");
+  expect([...parsed.searchParams.keys()].sort()).toEqual(["body", "subject"]);
+});
+
+it("does not offer reminders for complete files or unusable and synthetic email addresses", () => {
+  expect(registrationFollowupEmailUrl(incomplete)).toBeNull();
+  expect(registrationFollowupEmailUrl({ ...incomplete, email: "212695316024@phone.kahwaty.online" })).toBeNull();
+  expect(registrationFollowupEmailUrl({ ...incomplete, email: "a@example.com\r\nBcc:other@example.com" })).toBeNull();
+  expect(registrationFollowupEmailUrl({ ...incomplete, email: "a@example.com?bcc=other@example.com" })).toBeNull();
+  expect(registrationFollowupEmailUrl({ ...incomplete, email: "a@example.com", account_type: "owner", city: "فاس", phone: "0695316024" })).toBeNull();
+});
 
 it("counts owners, seekers and unspecified accounts including incomplete profiles", () => {
   const rows: Registration[] = [incomplete, { ...incomplete, account_type: "owner", city: "فاس", phone: "0695316024" }, { ...incomplete, account_type: "owner" }, { ...incomplete, account_type: "seeker" }];

@@ -28,6 +28,17 @@ export function loginPhoneFromEmail(email: string | null | undefined): string | 
   return match ? `0${match[1]}` : null;
 }
 
+/** Open the admin's email app with a manual, participant-specific reminder. */
+export function registrationFollowupEmailUrl(row: Registration): string | null {
+  const email = row.email?.trim();
+  if (!email || !/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email) || /@phone\.kahwaty\.online$/i.test(email)) return null;
+  const missing = missingRegistrationFields(row);
+  if (!missing.length) return null;
+  const greeting = row.full_name?.trim() ? `سلام ${row.full_name.trim()}،` : "سلام،";
+  const body = `${greeting}\n\nمعك إدارة منصة قهوتي. لاحظنا أن الملف ديالك باقي فيه معلومات ناقصة: ${missing.join("، ")}.\n\nدخل لحسابك من هنا https://kahwaty.online/account، كمّل المعلومات وعدّلها بنفسك، ومن بعد اضغط على «حفظ».\n\nإلا احتجتي مساعدة جاوبنا على هاد الإيميل. شكراً ليك.`;
+  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("إكمال الملف ديالك في منصة قهوتي")}&body=${encodeURIComponent(body)}`;
+}
+
 function phoneKey(value: string): string {
   let digits = value.replace(/\D/g, "");
   if (digits.startsWith("00")) digits = digits.slice(2);
