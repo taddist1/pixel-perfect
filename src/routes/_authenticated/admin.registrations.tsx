@@ -1,13 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { MessageCircle, Pencil, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { professions } from "@/lib/constants";
 import { useCities } from "@/lib/use-cities";
 import { profileFollowupUrl } from "@/lib/profile-followup";
-import { matchesRegistration, missingRegistrationFields, type Registration } from "@/lib/registrations";
+import { matchesRegistration, missingRegistrationFields, registrationCounts, type Registration } from "@/lib/registrations";
 import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
 import { TechnicianSkills } from "@/components/TechnicianSkills";
 import { isMachineSkill, isTechnician } from "@/lib/technician-skills";
@@ -32,24 +34,39 @@ function Registrations() {
   const { data, error, isPending } = useQuery({ queryKey: registrationsKey, queryFn: () => list(), retry: false });
   const [query, setQuery] = useState("");
   const [onlyIncomplete, setOnlyIncomplete] = useState(false);
+  const [accountType, setAccountType] = useState("all");
   const [editing, setEditing] = useState<string | null>(null);
   const all = data?.registrations ?? [];
-  const incomplete = useMemo(() => all.filter((row) => missingRegistrationFields(row).length).length, [all]);
-  const shown = all.filter((row) => matchesRegistration(row, query) && (!onlyIncomplete || missingRegistrationFields(row).length));
+  const counts = useMemo(() => registrationCounts(all), [all]);
+  const shown = all.filter((row) => matchesRegistration(row, query)
+    && (accountType === "all" || (accountType === "unspecified" ? row.account_type === null : row.account_type === accountType))
+    && (!onlyIncomplete || missingRegistrationFields(row).length));
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
+      <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
         <Link to="/" translate="no" className="notranslate text-2xl font-black text-primary">قهوتي</Link>
         <Link to="/account" className="rounded-full border px-4 py-1.5 text-sm font-bold">حسابي</Link>
       </header>
-      <main className="mx-auto max-w-5xl px-5 pb-16">
+      <main className="mx-auto max-w-7xl px-5 pb-16">
         <h1 className="text-3xl font-black">متابعة التسجيلات</h1>
         <p className="mt-1 text-sm text-muted-foreground">جميع المسجلين، حتى اللي ملفاتهم باقية ناقصة.</p>
         {isPending && <p className="mt-10 text-center">جاري تحميل التسجيلات…</p>}
         {error && <p role="alert" className="mt-10 rounded-2xl border p-6 text-center">{error.message || "تعذر تحميل التسجيلات."}</p>}
         {data && (
           <>
+            <dl className="mt-6 grid grid-cols-2 gap-y-5 border-y py-5 sm:grid-cols-3 lg:grid-cols-6">
+              {[
+                ["جميع الحسابات", counts.total], ["أصحاب المشاريع", counts.owners],
+                ["الباحثون عن عمل", counts.seekers], ["نوع الحساب غير محدد", counts.unspecified],
+                ["ملفات مكتملة", counts.complete], ["ملفات ناقصة", counts.incomplete],
+              ].map(([label, value]) => (
+                <div key={label} className="px-2 text-center">
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <dd className={`mt-2 text-3xl font-black ${label === "ملفات ناقصة" ? "text-destructive" : "text-primary"}`}>{value}</dd>
+                </div>
+              ))}
+            </dl>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <label className="relative min-w-56 flex-1">
                 <span className="sr-only">البحث بالاسم أو الهاتف</span>
@@ -57,18 +74,38 @@ function Registrations() {
                 <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="قلّب بالاسم أو رقم الهاتف"
                   className="w-full rounded-xl border bg-card py-3 ps-10 pe-4" />
               </label>
+              <Select value={accountType} onValueChange={setAccountType}>
+                <SelectTrigger aria-label="نوع الحساب" className="w-full sm:w-52"><SelectValue /></SelectTrigger>
+                <SelectContent dir="rtl">
+                  <SelectItem value="all">جميع أنواع الحسابات</SelectItem>
+                  <SelectItem value="owner">أصحاب المشاريع</SelectItem>
+                  <SelectItem value="seeker">الباحثون عن عمل</SelectItem>
+                  <SelectItem value="unspecified">نوع الحساب غير محدد</SelectItem>
+                </SelectContent>
+              </Select>
               <label className="flex items-center gap-2 text-sm font-bold">
                 <input type="checkbox" checked={onlyIncomplete} onChange={(e) => setOnlyIncomplete(e.target.checked)} className="h-4 w-4" />
-                الملفات الناقصة فقط ({incomplete})
+                الملفات الناقصة فقط ({counts.incomplete})
               </label>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">{shown.length} من {all.length} مسجل</p>
-            <div className="mt-4 space-y-3">
-              {shown.length === 0 && <p className="rounded-2xl border p-10 text-center text-muted-foreground">ما لقينا حتى مسجل بهاد البحث.</p>}
-              {shown.map((row) => (
-                <RegistrationCard key={row.id} row={row} open={editing === row.id}
-                  onToggle={() => setEditing(editing === row.id ? null : row.id)} onSaved={() => setEditing(null)} />
-              ))}
+            <div className="mt-4 rounded-lg border bg-card">
+              <Table aria-label="جميع الحسابات المسجلة" className="min-w-[1050px]">
+                <TableHeader>
+                  <TableRow>
+                    {["#", "الاسم", "نوع الحساب", "رقم الهاتف", "البريد الإلكتروني", "المدينة", "المهنة", "تاريخ التسجيل", "حالة الملف", "الإجراءات"].map((label) => (
+                      <TableHead key={label} className="whitespace-nowrap text-start font-bold">{label}</TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {shown.length === 0 && <TableRow><TableCell colSpan={10} className="p-8 text-center">ما لقينا حتى مسجل بهاد البحث.</TableCell></TableRow>}
+                  {shown.map((row, index) => (
+                    <RegistrationRow key={row.id} row={row} number={index + 1} open={editing === row.id}
+                      onToggle={() => setEditing(editing === row.id ? null : row.id)} onSaved={() => setEditing(null)} />
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           </>
         )}
@@ -77,42 +114,39 @@ function Registrations() {
   );
 }
 
-function RegistrationCard({ row, open, onToggle, onSaved }: { row: Registration; open: boolean; onToggle: () => void; onSaved: () => void }) {
+function RegistrationRow({ row, number, open, onToggle, onSaved }: { row: Registration; number: number; open: boolean; onToggle: () => void; onSaved: () => void }) {
   const missing = missingRegistrationFields(row);
   const contactPhone = row.phone?.trim() || row.login_phone;
   const whatsapp = profileFollowupUrl({ ...row, phone: contactPhone });
-  const type = row.account_type === "owner" ? "صاحب مشروع" : row.account_type === "seeker" ? "باحث عن عمل" : "نوع الحساب غير محدد";
+  const type = row.account_type === "owner" ? "صاحب مشروع" : row.account_type === "seeker" ? "باحث عن عمل" : "غير محدد";
   return (
-    <article className="rounded-2xl border bg-card p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <h2 className="font-black">{row.full_name?.trim() || "بدون اسم"}</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {type} · {row.profession ?? "—"} · {row.city ?? "—"} · تسجل {new Date(row.created_at).toLocaleDateString("ar-MA")}
-          </p>
-          <p className="mt-1 text-sm">
-            {contactPhone ? <span dir="ltr">{contactPhone}</span> : <span className="text-muted-foreground">بلا رقم هاتف</span>}
-            {row.email && <span dir="ltr" className="ms-3 break-all text-muted-foreground">{row.email}</span>}
-          </p>
-          <p className={`mt-2 text-sm ${missing.length ? "text-destructive" : "text-primary"}`}>
-            {missing.length ? `ناقص: ${missing.join("، ")}` : "الملف مكتمل ✓"}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {whatsapp && (
-            <Button asChild size="sm" variant="outline">
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`تواصل عبر واتساب مع ${row.full_name || "صاحب الملف"}`}>
-                <MessageCircle aria-hidden="true" /> واتساب
-              </a>
+    <Fragment>
+      <TableRow data-state={open ? "selected" : undefined}>
+        <TableCell className="text-muted-foreground">{number}</TableCell>
+        <TableCell className="min-w-36 max-w-48 break-words font-bold">{row.full_name?.trim() || "بدون اسم"}</TableCell>
+        <TableCell className="whitespace-nowrap">{type}</TableCell>
+        <TableCell className="whitespace-nowrap">{contactPhone ? <span dir="ltr">{contactPhone}</span> : <span className="text-muted-foreground">بلا رقم هاتف</span>}</TableCell>
+        <TableCell className="max-w-52 break-all"><span dir="ltr">{row.email || "—"}</span></TableCell>
+        <TableCell className="min-w-24">{row.city || "—"}</TableCell>
+        <TableCell className="min-w-28">{row.account_type === "seeker" ? row.profession || "—" : "—"}</TableCell>
+        <TableCell className="whitespace-nowrap">{new Date(row.created_at).toLocaleDateString("ar-MA")}</TableCell>
+        <TableCell className="min-w-48 max-w-64">
+          <p className={`font-bold ${missing.length ? "text-destructive" : "text-primary"}`}>{missing.length ? "ملف ناقص" : "مكتمل ✓"}</p>
+          {missing.length > 0 && <p className="mt-1 text-xs leading-5 text-destructive">{missing.join("، ")}</p>}
+        </TableCell>
+        <TableCell>
+          <div className="flex flex-col items-start gap-2">
+            <Button size="sm" onClick={onToggle} aria-expanded={open} aria-label={`${open ? "إغلاق" : "فتح الملف وتعديله"} — ${row.full_name || "بدون اسم"}`}>
+              <Pencil aria-hidden="true" /> {open ? "إغلاق" : "فتح الملف وتعديله"}
             </Button>
-          )}
-          <Button size="sm" onClick={onToggle} aria-expanded={open}>
-            <Pencil aria-hidden="true" /> {open ? "إغلاق" : "فتح الملف وتعديله"}
-          </Button>
-        </div>
-      </div>
-      {open && <RegistrationEditor row={row} onSaved={onSaved} />}
-    </article>
+            {whatsapp && <Button asChild size="sm" variant="outline">
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`تواصل عبر واتساب مع ${row.full_name || "صاحب الملف"}`}><MessageCircle aria-hidden="true" /> واتساب</a>
+            </Button>}
+          </div>
+        </TableCell>
+      </TableRow>
+      {open && <TableRow><TableCell colSpan={10} className="p-4"><div className="max-w-3xl"><RegistrationEditor row={row} onSaved={onSaved} /></div></TableCell></TableRow>}
+    </Fragment>
   );
 }
 

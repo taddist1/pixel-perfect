@@ -14,6 +14,14 @@ export type Registration = {
   skills: string[];
 };
 
+/** Count all registered accounts independently from table search and filters. */
+export function registrationCounts(rows: Registration[]) {
+  const owners = rows.filter((row) => row.account_type === "owner").length;
+  const seekers = rows.filter((row) => row.account_type === "seeker").length;
+  const incomplete = rows.filter((row) => missingRegistrationFields(row).length > 0).length;
+  return { total: rows.length, owners, seekers, unspecified: rows.length - owners - seekers, incomplete, complete: rows.length - incomplete };
+}
+
 /** Phone accounts sign in with a synthetic email; recover the local number from it. */
 export function loginPhoneFromEmail(email: string | null | undefined): string | null {
   const match = /^212(\d{9})@phone\.kahwaty\.online$/i.exec(email?.trim() ?? "");

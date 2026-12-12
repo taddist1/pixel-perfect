@@ -12,13 +12,19 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {
   from: () => ({ select: () => ({ limit: mocks.select }), upsert: mocks.upsert }),
 } }));
 import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
-import { loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationStatus, shouldShowRegistrationStatus, type Registration } from "@/lib/registrations";
+import { loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationCounts, registrationStatus, shouldShowRegistrationStatus, type Registration } from "@/lib/registrations";
 import { machineSkills } from "@/lib/technician-skills";
 
 const id = "d409995c-64bc-49b8-84cc-83020fbc6da9";
 const incomplete: Registration = { id, created_at: "2026-12-07T11:00:00Z", email: null, login_phone: "0695316024", full_name: "سعيد بوكام",
   city: null, phone: null, account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [] };
 const edit = { id, full_name: "سعيد بوكام", city: "فاس", phone: "0695316024", account_type: "seeker" as const, profession: "بارستا", experience_years: 2, is_available: true, skills: [] };
+
+it("counts owners, seekers and unspecified accounts including incomplete profiles", () => {
+  const rows: Registration[] = [incomplete, { ...incomplete, account_type: "owner", city: "فاس", phone: "0695316024" }, { ...incomplete, account_type: "owner" }, { ...incomplete, account_type: "seeker" }];
+  expect(registrationCounts(rows)).toEqual({ total: 4, owners: 2, seekers: 1, unspecified: 1, complete: 1, incomplete: 3 });
+  expect(registrationCounts([])).toEqual({ total: 0, owners: 0, seekers: 0, unspecified: 0, complete: 0, incomplete: 0 });
+});
 
 it("hides incomplete registration reminders for admins, without hiding them for participants", () => {
   const { complete } = registrationStatus(incomplete);
