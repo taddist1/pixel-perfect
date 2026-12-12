@@ -13,6 +13,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {
 } }));
 import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
 import { loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationStatus, shouldShowRegistrationStatus, type Registration } from "@/lib/registrations";
+import { machineSkills } from "@/lib/technician-skills";
 
 const id = "d409995c-64bc-49b8-84cc-83020fbc6da9";
 const incomplete: Registration = { id, created_at: "2026-12-07T11:00:00Z", email: null, login_phone: "0695316024", full_name: "سعيد بوكام",
@@ -53,6 +54,12 @@ it("saves an admin's edit to that participant's profile only", async () => {
   await updateRegistration({ data: edit });
   expect(mocks.upsert.mock.calls[0]?.[0]).toMatchObject({ id, city: "فاس", account_type: "seeker" });
   expect(mocks.upsert.mock.calls[0]?.[0]).not.toHaveProperty("avatar_url");
+});
+it("saves all 22 technician brands alongside existing skills in admin editing", async () => {
+  const skills = ["صيانة الآلات", ...machineSkills];
+  await updateRegistration({ data: { ...edit, profession: "تقني آلات القهوة", skills } });
+  expect(mocks.upsert.mock.calls[0]?.[0]).toMatchObject({ skills });
+  expect(skills).toHaveLength(23);
 });
 it("finds a participant by name or by phone in any format", () => {
   expect(loginPhoneFromEmail("212695316024@phone.kahwaty.online")).toBe("0695316024");

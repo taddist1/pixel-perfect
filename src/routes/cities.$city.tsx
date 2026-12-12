@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { criteria, type CriterionKey } from "@/lib/trust";
 import { isAbusive } from "@/lib/moderation";
+import { MachineFilter, MachineSkillsSummary } from "@/components/TechnicianSkills";
+import { isMachineSkill, isTechnician, matchesMachine } from "@/lib/technician-skills";
 
 export const Route = createFileRoute("/cities/$city")({
   staticData: { sitemap: true },
@@ -37,6 +39,8 @@ function CityPage() {
   const jobs = jobsQuery.data?.jobs ?? [];
   const jobsCount = jobsQuery.data?.count ?? (jobsQuery.isError ? "—" : "…");
   const [seekers, setSeekers] = useState<Seeker[]>([]);
+  const [machineGroup, setMachineGroup] = useState("");
+  const [machineBrand, setMachineBrand] = useState("");
   const [reviews, setReviews] = useState<Review[]>([]);
   const [user, setUser] = useState<{ id: string } | null>(null);
   const [myName, setMyName] = useState("");
@@ -95,6 +99,7 @@ function CityPage() {
     setReviews((data ?? []) as unknown as Review[]);
   }
 
+  const filteredSeekers = seekers.filter((seeker) => matchesMachine(seeker.skills, seeker.profession, machineGroup, machineBrand));
   const tabs: [typeof tab, string, number | string][] = [
     ["seekers", "الكفاءات", seekers.length],
     ["jobs", "الوظائف", jobsCount],
@@ -133,12 +138,13 @@ function CityPage() {
       </div>
 
       <main className="mx-auto max-w-6xl px-5 py-8 pb-16">
+        {tab === "seekers" && <div className="mb-5 flex flex-wrap gap-3"><MachineFilter group={machineGroup} brand={machineBrand} onChange={(group, brand) => { setMachineGroup(group); setMachineBrand(brand); }} /></div>}
         {tab === "seekers" && (
-          seekers.length === 0 ? (
-            <p className="rounded-2xl border p-10 text-center text-muted-foreground">لا توجد كفاءات مسجلة في {city} بعد.</p>
+          filteredSeekers.length === 0 ? (
+            <p className="rounded-2xl border p-10 text-center text-muted-foreground">لا توجد كفاءات مطابقة في {city} حالياً.</p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {seekers.map((s) => (
+              {filteredSeekers.map((s) => (
                 <div key={s.id} className="rounded-2xl border bg-card p-5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="font-black">{s.full_name ?? "بدون اسم"}</div>
@@ -147,8 +153,9 @@ function CityPage() {
                   <div className="mt-1 text-sm text-muted-foreground">{s.profession ?? "مهنة غير محددة"}</div>
                   <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
                     {s.experience_years != null && <span className="rounded-full bg-accent/20 px-3 py-1">خبرة {s.experience_years} سنة</span>}
-                    {(s.skills ?? []).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}
+                    {(s.skills ?? []).filter((sk) => !isMachineSkill(sk)).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}
                   </div>
+                  {isTechnician(s.profession) && <MachineSkillsSummary skills={s.skills} />}
                   {s.phone && (
                     <a href={whatsappUrl(s.phone, `سلام ${s.full_name ?? ""}، شفت ملفك في منصة قهوتي وعندي فرصة عمل ليك.`)}
                       target="_blank" rel="noopener noreferrer"

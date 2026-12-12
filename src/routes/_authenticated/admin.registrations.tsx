@@ -9,6 +9,8 @@ import { useCities } from "@/lib/use-cities";
 import { profileFollowupUrl } from "@/lib/profile-followup";
 import { matchesRegistration, missingRegistrationFields, type Registration } from "@/lib/registrations";
 import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
+import { TechnicianSkills } from "@/components/TechnicianSkills";
+import { isMachineSkill, isTechnician } from "@/lib/technician-skills";
 
 const T = "متابعة التسجيلات — قهوتي";
 const D = "جميع المسجلين في المنصة، مع البحث وتعديل الملفات الناقصة.";
@@ -176,7 +178,7 @@ function RegistrationEditor({ row, onSaved }: { row: Registration; onSaved: () =
       </div>
       {form.account_type === "seeker" && (
         <div className="flex flex-wrap gap-2">
-          {[...SKILLS, ...form.skills.filter((s) => !SKILLS.includes(s))].map((s) => {
+          {[...SKILLS, ...form.skills.filter((s) => !SKILLS.includes(s) && !isMachineSkill(s))].map((s) => {
             const on = form.skills.includes(s);
             return (
               <button type="button" key={s} aria-pressed={on}
@@ -188,6 +190,7 @@ function RegistrationEditor({ row, onSaved }: { row: Registration; onSaved: () =
           })}
         </div>
       )}
+      {form.account_type === "seeker" && isTechnician(form.profession) && <TechnicianSkills skills={form.skills} onChange={(skills) => setForm({ ...form, skills })} />}
       <p className="text-xs text-muted-foreground">الصورة الشخصية كيبدلها صاحب الحساب بنفسو من صفحة حسابه.</p>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={busy}>{busy ? "جاري الحفظ…" : "حفظ التعديلات"}</Button>

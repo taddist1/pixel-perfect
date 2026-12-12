@@ -59,7 +59,7 @@ const updateSchema = z.object({
   profession: text(60),
   experience_years: z.number().int().min(0).max(60).nullable(),
   is_available: z.boolean(),
-  skills: z.array(z.string().trim().min(1).max(40)).max(20),
+  skills: z.array(z.string().trim().min(1).max(80)).max(50),
 });
 
 /** Admin correction of a participant's own profile fields; the photo stays the participant's. */

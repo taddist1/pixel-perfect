@@ -15,6 +15,8 @@ import { registrationSupportUrl } from "@/lib/profile-followup";
 import { registrationStatus, shouldShowRegistrationStatus } from "@/lib/registrations";
 import { toast } from "sonner";
 import { MessageCircle } from "lucide-react";
+import { TechnicianSkills, MachineSkillsSummary } from "@/components/TechnicianSkills";
+import { isTechnician, isMachineSkill } from "@/lib/technician-skills";
 
 function ReplyBox({ id, onDone }: { id: string; onDone: () => void }) {
   const [t, setT] = useState("");
@@ -202,6 +204,7 @@ function Account() {
                 })}
               </div>
             </div>
+            {isTechnician(p.profession) && <TechnicianSkills skills={p.skills ?? []} onChange={(skills) => set("skills", skills)} />}
           </>
         )}
         <button disabled={uploading} className="w-full rounded-xl bg-primary py-3 font-black text-primary-foreground disabled:opacity-50">{p.account_type === "owner" ? "حفظ ونشر وظيفة ←" : "حفظ وتصفح الوظائف ←"}</button>
@@ -270,8 +273,9 @@ function SeekerExtras({ userId, p, avatar }: { userId: string; p: P; avatar: str
             <div className="mt-1 flex flex-wrap gap-1">
               {p.is_available && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">🟢 متاح الآن</span>}
               {avg && <span className="rounded-full border px-2 py-0.5 text-xs font-bold">★ {avg}</span>}
-              {p.skills.map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-xs">{s}</span>)}
+              {p.skills.filter((s) => !isMachineSkill(s)).map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-xs">{s}</span>)}
             </div>
+            {isTechnician(p.profession) && <MachineSkillsSummary skills={p.skills} />}
           </div>
         </div>
         <Link to="/seekers" className="mt-3 inline-block text-sm font-bold text-primary underline">شوفها فصفحة الكفاءات ←</Link>

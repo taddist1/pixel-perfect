@@ -7,6 +7,8 @@ import { flushPush } from "@/lib/push.functions";
 import { trustScore } from "@/lib/trust";
 import { getSeekerAvatarUrls } from "@/lib/seeker-avatars.functions";
 import { SeekerAvatar } from "@/components/SeekerAvatar";
+import { MachineFilter, MachineSkillsSummary } from "@/components/TechnicianSkills";
+import { isMachineSkill, isTechnician, matchesMachine } from "@/lib/technician-skills";
 
 const T = "الكفاءات المتاحة — قهوتي";
 const D = "تصفح الباحثين عن عمل في قطاع المقاهي والمطاعم حسب المدينة والخبرة والمهارات: بارستا، ندلاء، تقنيو آلات القهوة ومهن مساندة.";
@@ -48,6 +50,8 @@ function Seekers() {
   const [exp, setExp] = useState("");
   const [avail, setAvail] = useState("");
   const [skill, setSkill] = useState("");
+  const [machineGroup, setMachineGroup] = useState("");
+  const [machineBrand, setMachineBrand] = useState("");
   const [rows, setRows] = useState<Seeker[]>([]);
   const [avatarUrls, setAvatarUrls] = useState<Record<string, string>>({});
   const [ratings, setRatings] = useState<Record<string, { avg: number; n: number }>>({});
@@ -109,6 +113,7 @@ function Seekers() {
 
   const term = search.trim();
   const filtered = rows.filter((s) => {
+    if (!matchesMachine(s.skills, s.profession, machineGroup, machineBrand)) return false;
     if (term && ![s.full_name ?? "", s.profession ?? "", s.city ?? "", (s.skills ?? []).join(" ")].join(" ").replace(/ي/g, "").includes(term.replace(/ي/g, ""))) return false;
     if (avail === "yes" && !s.is_available) return false;
     if (skill && !(s.skills ?? []).includes(skill)) return false;
@@ -171,6 +176,7 @@ function Seekers() {
             placeholder="🔍 ابحث بالاسم أو المهنة…"
             className="min-w-48 flex-1 rounded-full border bg-card px-5 py-2 text-sm"
           />
+          <MachineFilter group={machineGroup} brand={machineBrand} onChange={(group, brand) => { setMachineGroup(group); setMachineBrand(brand); }} />
         </div>
 
         {loading ? (
@@ -207,8 +213,9 @@ function Seekers() {
                   {(() => { const t = trustScore({ profile: s, ratingAvg: ratings[s.id]?.avg, stats: stats[s.id], adjustment: adjs[s.id] }); return (
                     <span className="rounded-full border border-primary/40 px-3 py-1 text-primary" title="مؤشر الثقة">{t.icon} {t.label} · {t.score}</span>
                   ); })()}
-                  {(s.skills ?? []).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}
+                  {(s.skills ?? []).filter((sk) => !isMachineSkill(sk)).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}
                 </div>
+                {isTechnician(s.profession) && <MachineSkillsSummary skills={s.skills} />}
                 <RequestButton seeker={s} />
                 {s.phone && (
                   <a
