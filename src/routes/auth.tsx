@@ -10,7 +10,7 @@ import { isFreshSignup } from "@/lib/signup-notify";
 /** Owner alert for a just-created account; never blocks or fails registration. */
 function alertOwner(user: { id: string; created_at?: string } | null | undefined) {
   if (!user?.id || !isFreshSignup(user.created_at)) return;
-  void notifyNewSignup({ data: { userId: user.id } }).catch(() => {});
+  void notifyNewSignup().catch(() => {});
 }
 import { Button } from "@/components/ui/button";
 

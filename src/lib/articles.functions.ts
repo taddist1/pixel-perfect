@@ -36,21 +36,27 @@ export const generateDraft = createServerFn({ method: "POST" })
     return { ...row, image_path: imagePath };
   });
 
-/** Public: temporary links for article cover images (private bucket). */
+/** Public: temporary links, only for cover images of articles that are currently published. */
 export const getArticleImageUrls = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({ paths: z.array(z.string().min(1).max(300).regex(/^[\w./-]+$/)).max(50) }).parse(d),
   )
   .handler(async ({ data }) => {
-    if (!data.paths.length) return { urls: {} as Record<string, string> };
+    const urls: Record<string, string> = {};
+    if (!data.paths.length) return { urls };
+    const { createPublicClient, MEDIA_LINK_SECONDS } = await import("./supabase-public.server");
+    const { data: rows, error: readError } = await createPublicClient()
+      .from("article_drafts").select("image_path").eq("is_published", true).in("image_path", data.paths).limit(50);
+    if (readError) throw new Error("تعذر تجهيز روابط الصور.");
+    const allowed = [...new Set((rows ?? []).map((r) => r.image_path).filter((p): p is string => !!p && data.paths.includes(p)))];
+    if (!allowed.length) return { urls };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: signed, error } = await supabaseAdmin.storage
       .from("article-images")
-      .createSignedUrls(data.paths, 60 * 60 * 24);
+      .createSignedUrls(allowed, MEDIA_LINK_SECONDS);
     if (error) throw new Error("تعذر تجهيز روابط الصور.");
-    const urls: Record<string, string> = {};
     (signed ?? []).forEach((s, i) => {
-      if (s?.signedUrl) urls[data.paths[i]!] = s.signedUrl;
+      if (s?.signedUrl) urls[allowed[i]!] = s.signedUrl;
     });
     return { urls };
   });

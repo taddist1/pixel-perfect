@@ -141,6 +141,13 @@
       "when": 1795381171198,
       "tag": "0019_article_draft_images",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797164288081,
+      "tag": "0020_security_hardening_roles_trust_calls",
+      "breakpoints": true
     }
   ]
 }

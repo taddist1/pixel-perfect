@@ -5,6 +5,7 @@ import { aiVideoCategories, AI_VIDEO_SCENE_SECONDS, timedNarration } from "./ai-
 import type { Json } from "@/integrations/supabase/types";
 import { generationConsent, MAX_REFERENCE_BYTES, type ReferenceImage } from "./ai-video-continuity";
 
+type StoredJson = NonNullable<Json>;
 type Scene = { prompt: string; narration: string; job_id: string | null; path: string | null; status: string; reference_image?: ReferenceImage; no_video_ref?: boolean };
 
 async function assertAdmin(context: { supabase: any; userId: string }) {
@@ -16,7 +17,7 @@ async function signScenes(scenes: Scene[]) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const paths = scenes.map((s) => s.path).filter((p): p is string => Boolean(p));
   if (!paths.length) return [];
-  const { data } = await supabaseAdmin.storage.from("ai-videos").createSignedUrls(paths, 60 * 60 * 24);
+  const { data } = await supabaseAdmin.storage.from("ai-videos").createSignedUrls(paths, 60 * 60);
   return (data ?? []).map((d) => d.signedUrl).filter(Boolean) as string[];
 }
 
@@ -48,7 +49,7 @@ export const createAiVideo = createServerFn({ method: "POST" })
       .insert({
         topic: data.topic, category: data.category, duration_seconds: script.scenes.length * AI_VIDEO_SCENE_SECONDS,
         title: script.title, description: script.description,
-        scenes: script.scenes as unknown as Json, status: "generating", created_by: context.userId,
+        scenes: script.scenes as unknown as StoredJson, status: "generating", created_by: context.userId,
       })
       .select("id")
       .single();
@@ -68,7 +69,7 @@ export const advanceAiVideo = createServerFn({ method: "POST" })
     const scenes = row.scenes as unknown as Scene[];
     const total = scenes.length;
     const idx = scenes.findIndex((s) => s.status !== "done");
-    const save = (patch: { scenes?: Scene[]; status?: string; error?: string }) => context.supabase.from("ai_videos").update(patch as unknown as { scenes?: Json; status?: string; error?: string }).eq("id", data.id);
+    const save = (patch: { scenes?: Scene[]; status?: string; error?: string }) => context.supabase.from("ai_videos").update(patch as unknown as { scenes?: StoredJson; status?: string; error?: string }).eq("id", data.id);
     if (idx === -1) {
       await save({ status: "ready" });
       return { status: "ready", done: total, total };
@@ -130,7 +131,7 @@ export const retryAiVideo = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { data: row } = await context.supabase.from("ai_videos").select("scenes").eq("id", data.id).single();
     const scenes = ((row?.scenes ?? []) as unknown as Scene[]).map((s) => (s.status === "done" ? s : { ...s, job_id: null, status: "pending" }));
-    await context.supabase.from("ai_videos").update({ scenes: scenes as unknown as Json, status: "generating", error: null }).eq("id", data.id);
+    await context.supabase.from("ai_videos").update({ scenes: scenes as unknown as StoredJson, status: "generating", error: null }).eq("id", data.id);
     return { ok: true };
   });
 

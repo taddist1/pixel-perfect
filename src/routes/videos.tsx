@@ -44,7 +44,7 @@ function VideosPage() {
   const uploadedUrls = useQuery({
     queryKey: ["educational-video-urls", uploadedPaths],
     enabled: uploadedPaths.length > 0,
-    staleTime: 60 * 60 * 1000,
+    staleTime: 30 * 60 * 1000,
     queryFn: async () => (await getEducationalVideoUrls({ data: { paths: uploadedPaths } })).urls,
   });
   const term = (q: string) => q.trim().toLowerCase();

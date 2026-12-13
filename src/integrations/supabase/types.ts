@@ -24,11 +24,12 @@ export type Database = {
           error: string | null
           id: string
           is_published: boolean
-          scenes: Json
+          scenes: NonNullable<Json>
           status: string
           title: string
           topic: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -38,7 +39,7 @@ export type Database = {
           error?: string | null
           id?: string
           is_published?: boolean
-          scenes?: Json
+          scenes?: NonNullable<Json>
           status?: string
           title?: string
           topic: string
@@ -52,7 +53,7 @@ export type Database = {
           error?: string | null
           id?: string
           is_published?: boolean
-          scenes?: Json
+          scenes?: NonNullable<Json>
           status?: string
           title?: string
           topic?: string
@@ -75,6 +76,7 @@ export type Database = {
           title: string
           topic: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           category?: string
@@ -113,6 +115,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           name: string
@@ -138,6 +141,7 @@ export type Database = {
           youtube_id: string | null
           youtube_url: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -176,6 +180,7 @@ export type Database = {
           seeker_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -244,6 +249,7 @@ export type Database = {
           schedule: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           business_name: string
           city: string
@@ -285,6 +291,7 @@ export type Database = {
           url: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -322,6 +329,7 @@ export type Database = {
           skills: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_type?: Database["public"]["Enums"]["account_type"] | null
           avatar_url?: string | null
@@ -361,6 +369,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -397,6 +406,7 @@ export type Database = {
           reply: string | null
           seeker_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           author_name: string
@@ -463,6 +473,7 @@ export type Database = {
           taker_name: string | null
           taker_phone: string | null
         }
+        ComputedFields: never
         Insert: {
           city: string
           created_at?: string
@@ -501,6 +512,7 @@ export type Database = {
           notify_new_review: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           notify_new_job?: boolean
@@ -524,6 +536,7 @@ export type Database = {
           seeker_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           adjustment?: number
           note?: string
@@ -559,6 +572,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -586,6 +600,7 @@ export type Database = {
           profession: string | null
           skills: string[] | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           city?: string | null
@@ -617,6 +632,7 @@ export type Database = {
           adjustment: number | null
           seeker_id: string | null
         }
+        ComputedFields: never
         Insert: {
           adjustment?: number | null
           seeker_id?: string | null
@@ -653,7 +669,7 @@ export type Database = {
         Returns: boolean
       }
       seeker_trust_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           accepted: number
           answered: number

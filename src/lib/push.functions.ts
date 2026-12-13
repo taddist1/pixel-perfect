@@ -11,11 +11,12 @@ export const flushPush = createServerFn({ method: "POST" })
     const { buildPushHTTPRequest } = await import("@pushforge/builder");
 
     const since = new Date(Date.now() - 864e5).toISOString();
+    // Claim atomically: a notification is taken by exactly one call, so parallel calls never send it twice.
     const { data: queued } = await supabaseAdmin
-      .from("notifications").select("id,user_id,title,body,url")
-      .is("pushed_at", null).gt("created_at", since).limit(300);
+      .from("notifications").update({ pushed_at: new Date().toISOString() })
+      .is("pushed_at", null).gt("created_at", since)
+      .select("id,user_id,title,body,url");
     if (!queued?.length) return { sent: 0 };
-    await supabaseAdmin.from("notifications").update({ pushed_at: new Date().toISOString() }).in("id", queued.map((n) => n.id));
 
     const userIds = [...new Set(queued.map((n) => n.user_id))];
     const { data: subs } = await supabaseAdmin.from("push_subscriptions").select("id,user_id,endpoint,p256dh,auth").in("user_id", userIds);
