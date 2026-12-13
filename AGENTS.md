@@ -36,4 +36,4 @@
 - Public seeker avatars use getSeekerAvatarUrls with bounded ID batches; verify current paths through public_seekers before signing owner-prefixed files for one hour, so private storage never exposes arbitrary account photos.
 - Profile followup centralizes manual WhatsApp links for admin reminders and account registration support; no automatic sends.
 - Admin registration server functions verify the caller's admin role before using the privileged client; profile RLS stays owner-only.
-- Public media links: one hour, published rows only; admins sign drafts themselves.
+- Public media links: one hour, published rows only.
