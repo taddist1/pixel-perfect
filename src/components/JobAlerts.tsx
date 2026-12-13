@@ -5,16 +5,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { openJobsQueryOptions } from "@/lib/jobs-query";
+import { readLocalPreference, writeLocalPreference } from "@/lib/browser-storage";
 
 const CITY_KEY = "qahwati_city";
 const SEEN_KEY = "qahwati_jobs_seen_at";
 
 export function rememberCity(city: string) {
-  if (typeof window !== "undefined") localStorage.setItem(CITY_KEY, city);
+  writeLocalPreference(CITY_KEY, city);
 }
 
 export function markJobsSeen() {
-  if (typeof window !== "undefined") localStorage.setItem(SEEN_KEY, new Date().toISOString());
+  writeLocalPreference(SEEN_KEY, new Date().toISOString());
 }
 
 /** User's city: profile city when signed in, otherwise the last city picked on the site. */
@@ -22,7 +23,7 @@ export function useUserCity() {
   const [city, setCity] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
-    const fallback = localStorage.getItem(CITY_KEY);
+    const fallback = readLocalPreference(CITY_KEY);
     supabase.auth.getUser().then(async ({ data }) => {
       let c = fallback;
       if (data.user) {
@@ -49,7 +50,7 @@ function GuestBell() {
   const [seenAt, setSeenAt] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    setSeenAt(localStorage.getItem(SEEN_KEY) ?? new Date(Date.now() - 7 * 864e5).toISOString());
+    setSeenAt(readLocalPreference(SEEN_KEY) ?? new Date(Date.now() - 7 * 864e5).toISOString());
   }, []);
 
   const { data: result, isLoading, isError } = useQuery({

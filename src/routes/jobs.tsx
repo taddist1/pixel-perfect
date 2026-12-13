@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { openJobsQueryOptions } from "@/lib/jobs-query";
+import { readLocalPreference } from "@/lib/browser-storage";
 
 import { whatsappUrl } from "@/lib/whatsapp";
 import { JobAlertsBell } from "@/components/JobAlerts";
@@ -25,7 +26,7 @@ function Jobs() {
 
   // مدينة الزائر كتكون هي الأولى
   useEffect(() => {
-    const saved = localStorage.getItem("qahwati_city");
+    const saved = readLocalPreference("qahwati_city");
     if (saved && cities.includes(saved)) setCity(saved);
   }, []);
   const { data, isLoading, isError } = useQuery(openJobsQueryOptions(city));

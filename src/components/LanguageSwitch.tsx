@@ -1,15 +1,21 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { readLocalPreference, writeLocalPreference } from "@/lib/browser-storage";
 
 type Lang = "ar" | "fr";
 const KEY = "qahwati_lang";
 
 function setCookie(lang: Lang) {
+  try {
   const host = window.location.hostname;
   const v = lang === "fr" ? "/ar/fr" : "";
   const exp = lang === "fr" ? "" : ";expires=Thu, 01 Jan 1970 00:00:00 GMT";
   document.cookie = `googtrans=${v};path=/${exp}`;
   document.cookie = `googtrans=${v};path=/;domain=.${host}${exp}`;
+  return true;
+  } catch {
+    return false;
+  }
 }
 
 function applyDir(lang: Lang) {
@@ -47,7 +53,7 @@ export function LanguageSwitch() {
   const [lang, setLang] = useState<Lang>("ar");
 
   useEffect(() => {
-    const saved = (localStorage.getItem(KEY) as Lang) || "ar";
+    const saved: Lang = readLocalPreference(KEY) === "fr" ? "fr" : "ar";
     setLang(saved);
     if (saved === "fr") {
       setCookie("fr");
@@ -58,8 +64,7 @@ export function LanguageSwitch() {
 
   const toggle = () => {
     const next: Lang = lang === "ar" ? "fr" : "ar";
-    localStorage.setItem(KEY, next);
-    setCookie(next);
+    if (!writeLocalPreference(KEY, next) || !setCookie(next)) return;
     window.location.reload();
   };
 

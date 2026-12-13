@@ -1,4 +1,5 @@
 import { useCities } from "@/lib/use-cities";
+import { writeLocalPreference } from "@/lib/browser-storage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -93,7 +94,7 @@ function Index() {
           )}
           </nav>
           <div className="hidden items-center gap-2 lg:flex">
-            <select aria-label="اختر المدينة" value={city} onChange={(e) => { setCity(e.target.value); localStorage.setItem("qahwati_city", e.target.value); }}
+            <select aria-label="اختر المدينة" value={city} onChange={(e) => { setCity(e.target.value); writeLocalPreference("qahwati_city", e.target.value); }}
               className="h-10 rounded-md border bg-card px-3 text-sm font-semibold">
             {cities.map((c) => <option key={c}>{c}</option>)}
             </select>
@@ -111,7 +112,7 @@ function Index() {
               <Link to="/videos" onClick={() => setMenuOpen(false)} className="rounded-md px-4 py-3 font-bold hover:bg-secondary">الفيديوهات</Link>
               <Link to="/blog" onClick={() => setMenuOpen(false)} className="rounded-md px-4 py-3 font-bold hover:bg-secondary">المدونة</Link>
               <Link to="/account" onClick={() => setMenuOpen(false)} className="rounded-md px-4 py-3 font-bold hover:bg-secondary">حسابي</Link>
-              <select aria-label="اختر المدينة" value={city} onChange={(e) => { setCity(e.target.value); localStorage.setItem("qahwati_city", e.target.value); }} className="mt-2 h-11 rounded-md border bg-card px-3 text-sm font-semibold">
+              <select aria-label="اختر المدينة" value={city} onChange={(e) => { setCity(e.target.value); writeLocalPreference("qahwati_city", e.target.value); }} className="mt-2 h-11 rounded-md border bg-card px-3 text-sm font-semibold">
                 {cities.map((c) => <option key={c}>{c}</option>)}
               </select>
             </div>

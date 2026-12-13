@@ -1,4 +1,5 @@
 import { useCities } from "@/lib/use-cities";
+import { readLocalPreference } from "@/lib/browser-storage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,7 +62,7 @@ function Seekers() {
 
   // المدينة المحفوظة ديال الزائر كتكون هي الأولى
   useEffect(() => {
-    const saved = localStorage.getItem("qahwati_city");
+    const saved = readLocalPreference("qahwati_city");
     if (saved && cities.includes(saved)) setCity(saved);
   }, []);
 
