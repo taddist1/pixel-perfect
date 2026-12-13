@@ -31,9 +31,9 @@
 - Derive new AI video durations from narration using the shared twenty-word-per-ten-second estimator, reject oversized scripts before prompt generation, and store duration from actual scene count; this keeps preview estimates and server enforcement aligned without truncating narration.
 - Display uploaded educational videos with the shared ClipPlayer alongside generated videos using existing signed URLs, so playback, branding and sharing stay consistent without changing storage permissions.
 - Render draft article bodies and admin previews through shared ArticleContent using react-markdown without raw HTML; permit image data URLs only on image sources, because encoded illustrations must render without enabling executable content.
-- App emails send only from server code through the scaffolded template helper with a fixed owner recipient per template; the public signup alert takes no input and finds just-created accounts server-side, deduped per account, because unconfirmed signups have no session.
+- App emails send only from server code through the scaffolded template helper with a fixed owner recipient per template; the public signup alert takes no input and finds just-created accounts server-side, deduped per account, as unconfirmed signups have no session.
 - Profile avatars use browser-side image resizing and caller-scoped storage/profile writes in profile-avatar; persist the path before preview success and block form saves during upload, so camera photos fit storage limits and survive reload without overwriting pending uploads.
 - Public seeker avatars use getSeekerAvatarUrls with bounded ID batches; verify current paths through public_seekers before signing owner-prefixed files for one hour, so private storage never exposes arbitrary account photos.
 - Profile followup centralizes manual WhatsApp links for admin reminders and account registration support; no automatic sends.
 - Admin registration server functions verify the caller's admin role before using the privileged client; profile RLS stays owner-only.
-- Public media links are signed for one hour and only for published rows read as a visitor; admins sign drafts with their own session.
+- Public media links: one hour, published rows only; admins sign drafts themselves.
