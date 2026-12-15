@@ -14,6 +14,8 @@ import { isProfessionGroup, matchesProfessionGroup, professionGroups, type Profe
 import { isCoffeeDistributor, type DistributorProfile } from "@/lib/distributor-profile";
 import { DistributorProfileSummary } from "@/components/DistributorProfile";
 import { QuoteRequestButton } from "@/components/QuoteRequest";
+import { professions } from "@/lib/constants";
+import { keepProfessionSkills, skillsForProfession } from "@/lib/profession-skills";
 
 const T = "الكفاءات المتاحة — قهوتي";
 const D = "تصفح الباحثين عن عمل في قطاع المقاهي والمطاعم حسب المدينة والخبرة والمهارات: بارستا، ندلاء، تقنيو آلات القهوة ومهن مساندة.";
@@ -37,7 +39,6 @@ export const Route = createFileRoute("/seekers")({
 });
 
 
-const skillOptions = ["لاتيه آرت", "V60", "كيمكس", "كولد برو", "قهوة مختصة", "صيانة الآلات", "خدمة الطاولات"];
 
 type Seeker = DistributorProfile & {
   id: string;
@@ -53,6 +54,7 @@ type Seeker = DistributorProfile & {
 
 function Seekers() {
   const { group } = Route.useSearch();
+  const skillOptions = [...new Set(professions.filter((profession) => !group || matchesProfessionGroup(profession, group)).flatMap(skillsForProfession))];
   const cities = ["الكل", ...useCities()];
   const [city, setCity] = useState("الكل");
   const [search, setSearch] = useState("");
@@ -116,11 +118,12 @@ function Seekers() {
 
   const term = search.trim();
   const filtered = rows.filter((s) => {
+    const visibleSkills = keepProfessionSkills(s.skills ?? [], s.profession);
     if (group && !matchesProfessionGroup(s.profession, group)) return false;
     if (!matchesMachine(s.skills, s.profession, machineGroup, machineBrand)) return false;
-    if (term && ![s.full_name ?? "", s.profession ?? "", s.city ?? "", (s.skills ?? []).join(" ")].join(" ").replace(/ي/g, "").includes(term.replace(/ي/g, ""))) return false;
+    if (term && ![s.full_name ?? "", s.profession ?? "", s.city ?? "", visibleSkills.join(" ")].join(" ").replace(/ي/g, "").includes(term.replace(/ي/g, ""))) return false;
     if (avail === "yes" && !s.is_available) return false;
-    if (skill && !(s.skills ?? []).includes(skill)) return false;
+    if (skill && !visibleSkills.includes(skill)) return false;
     if (exp) {
       const y = s.experience_years ?? 0;
       if (exp === "1" && y >= 1) return false;
@@ -226,7 +229,7 @@ function Seekers() {
                   {(() => { const t = publicTrustScore({ profile: s, ratingAvg: ratings[s.id]?.avg, adjustment: adjs[s.id] }); return (
                     <span className="rounded-full border border-primary/40 px-3 py-1 text-primary" title="مؤشر الثقة">{t.icon} {t.label} · {t.score}</span>
                   ); })()}
-                  {(s.skills ?? []).filter((sk) => !isMachineSkill(sk)).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}
+                  {keepProfessionSkills(s.skills ?? [], s.profession).filter((sk) => !isMachineSkill(sk)).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}
                 </div>
                 {isTechnician(s.profession) && <MachineSkillsSummary skills={s.skills} />}
                 {isCoffeeDistributor(s.profession) && <DistributorProfileSummary profile={s} profileId={s.id} />}

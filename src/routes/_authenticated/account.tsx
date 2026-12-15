@@ -20,6 +20,7 @@ import { isTechnician, isMachineSkill } from "@/lib/technician-skills";
 import { isCoffeeDistributor, normalizeDistributorProfile, type DistributorProfile } from "@/lib/distributor-profile";
 import { DistributorProfileFields, DistributorProfileSummary } from "@/components/DistributorProfile";
 import { ProductPhotosEditor } from "@/components/QuoteRequest";
+import { keepProfessionSkills, skillsForProfession } from "@/lib/profession-skills";
 
 function ReplyBox({ id, onDone }: { id: string; onDone: () => void }) {
   const [t, setT] = useState("");
@@ -100,7 +101,7 @@ function Account() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!p || uploadPending.current) return;
-    const profile = { ...p, ...normalizeDistributorProfile(p), product_photos: p.product_photos ?? [] };
+    const profile = { ...p, ...normalizeDistributorProfile(p), skills: keepProfessionSkills(p.skills ?? [], p.profession), product_photos: p.product_photos ?? [] };
     const { error } = await supabase.from("profiles").upsert({ id: user.id, ...profile, updated_at: new Date().toISOString() });
     if (error) return setMsg("وقع خطأ، حاول مرة أخرى");
     setMsg("تم الحفظ ✓");
@@ -179,7 +180,10 @@ function Account() {
         {p.account_type === "seeker" && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <select className={input} value={p.profession ?? ""} onChange={(e) => set("profession", e.target.value)}>
+              <select className={input} aria-label="المهنة" value={p.profession ?? ""} onChange={(e) => {
+                const profession = e.target.value;
+                setP({ ...p, profession, skills: keepProfessionSkills(p.skills ?? [], profession) });
+              }}>
                 <option value="">المهنة</option>{professions.map((c) => <option key={c}>{c}</option>)}
               </select>
               <input className={input} type="number" min={0} placeholder="سنوات الخبرة" value={p.experience_years ?? ""} onChange={(e) => set("experience_years", e.target.value ? Number(e.target.value) : null)} />
@@ -195,12 +199,13 @@ function Account() {
               </button>
             </div>
             <div className="rounded-xl border bg-muted/50 p-3">
-              <p className="mb-2 text-sm font-bold">مهاراتك (اختياري)</p>
+              <p className="mb-2 text-sm font-bold">{p.profession ? `مهارات ${p.profession} (اختياري)` : "مهاراتك (اختياري)"}</p>
+              {!p.profession && <p className="text-sm text-muted-foreground">اختار المهنة أولاً باش تبان المهارات الخاصة بها.</p>}
               <div className="flex flex-wrap gap-2">
-                {["لاتيه آرت", "V60", "كيمكس", "كولد برو", "قهوة مختصة", "صيانة الآلات", "خدمة الطاولات"].map((s) => {
+                {skillsForProfession(p.profession).map((s) => {
                   const on = (p.skills ?? []).includes(s);
                   return (
-                    <button type="button" key={s}
+                    <button type="button" key={s} aria-pressed={on}
                       onClick={() => set("skills", on ? (p.skills ?? []).filter((x) => x !== s) : [...(p.skills ?? []), s])}
                       className={`rounded-full border px-3 py-1 text-sm font-bold ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>
                       {s}
@@ -280,7 +285,7 @@ function SeekerExtras({ userId, p, avatar }: { userId: string; p: P; avatar: str
             <div className="mt-1 flex flex-wrap gap-1">
               {p.is_available && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">🟢 متاح الآن</span>}
               {avg && <span className="rounded-full border px-2 py-0.5 text-xs font-bold">★ {avg}</span>}
-              {p.skills.filter((s) => !isMachineSkill(s)).map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-xs">{s}</span>)}
+              {keepProfessionSkills(p.skills, p.profession).filter((s) => !isMachineSkill(s)).map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-xs">{s}</span>)}
             </div>
             {isTechnician(p.profession) && <MachineSkillsSummary skills={p.skills} />}
             {isCoffeeDistributor(p.profession) && <DistributorProfileSummary profile={p} profileId={userId} />}

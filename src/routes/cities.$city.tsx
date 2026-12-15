@@ -11,6 +11,7 @@ import { isMachineSkill, isTechnician, matchesMachine } from "@/lib/technician-s
 import { isCoffeeDistributor, type DistributorProfile } from "@/lib/distributor-profile";
 import { DistributorProfileSummary } from "@/components/DistributorProfile";
 import { QuoteRequestButton } from "@/components/QuoteRequest";
+import { keepProfessionSkills } from "@/lib/profession-skills";
 
 export const Route = createFileRoute("/cities/$city")({
   staticData: { sitemap: true },
@@ -156,7 +157,7 @@ function CityPage() {
                   <div className="mt-1 text-sm text-muted-foreground">{s.profession ?? "مهنة غير محددة"}</div>
                   <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
                     {s.experience_years != null && <span className="rounded-full bg-accent/20 px-3 py-1">خبرة {s.experience_years} سنة</span>}
-                    {(s.skills ?? []).filter((sk) => !isMachineSkill(sk)).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}
+                    {keepProfessionSkills(s.skills ?? [], s.profession).filter((sk) => !isMachineSkill(sk)).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}
                   </div>
                   {isTechnician(s.profession) && <MachineSkillsSummary skills={s.skills} />}
                   {isCoffeeDistributor(s.profession) && <DistributorProfileSummary profile={s} profileId={s.id} />}

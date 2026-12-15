@@ -13,10 +13,10 @@ import { matchesRegistration, missingRegistrationFields, registrationCounts, reg
 import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
 import { TechnicianSkills } from "@/components/TechnicianSkills";
 import { isMachineSkill, isTechnician } from "@/lib/technician-skills";
+import { isKnownProfessionSkill, keepProfessionSkills, skillsForProfession } from "@/lib/profession-skills";
 
 const T = "متابعة التسجيلات — قهوتي";
 const D = "جميع المسجلين في المنصة، مع البحث وتعديل الملفات الناقصة.";
-const SKILLS = ["لاتيه آرت", "V60", "كيمكس", "كولد برو", "قهوة مختصة", "صيانة الآلات", "خدمة الطاولات"];
 const registrationsKey = ["admin", "registrations"] as const;
 
 export const Route = createFileRoute("/_authenticated/admin/registrations")({
@@ -174,7 +174,7 @@ function RegistrationEditor({ row, onSaved }: { row: Registration; onSaved: () =
     setBusy(true);
     setMsg("");
     try {
-      await update({ data: { id: row.id, ...form } });
+      await update({ data: { id: row.id, ...form, skills: keepProfessionSkills(form.skills, form.profession) } });
       await queryClient.invalidateQueries({ queryKey: registrationsKey });
       onSaved();
     } catch {
@@ -202,7 +202,10 @@ function RegistrationEditor({ row, onSaved }: { row: Registration; onSaved: () =
         </select>
         {form.account_type === "seeker" && (
           <>
-            <select className={input} aria-label="المهنة" value={form.profession} onChange={(e) => setForm({ ...form, profession: e.target.value })}>
+            <select className={input} aria-label="المهنة" value={form.profession} onChange={(e) => {
+              const profession = e.target.value;
+              setForm({ ...form, profession, skills: keepProfessionSkills(form.skills, profession) });
+            }}>
               <option value="">المهنة</option>{professionOptions.map((c) => <option key={c}>{c}</option>)}
             </select>
             <input className={input} type="number" min={0} max={60} aria-label="سنوات الخبرة" placeholder="سنوات الخبرة" value={form.experience_years ?? ""}
@@ -215,17 +218,21 @@ function RegistrationEditor({ row, onSaved }: { row: Registration; onSaved: () =
         )}
       </div>
       {form.account_type === "seeker" && (
-        <div className="flex flex-wrap gap-2">
-          {[...SKILLS, ...form.skills.filter((s) => !SKILLS.includes(s) && !isMachineSkill(s))].map((s) => {
-            const on = form.skills.includes(s);
-            return (
-              <button type="button" key={s} aria-pressed={on}
-                onClick={() => setForm({ ...form, skills: on ? form.skills.filter((x) => x !== s) : [...form.skills, s] })}
-                className={`rounded-full border px-3 py-1 text-sm font-bold ${on ? "border-primary bg-primary text-primary-foreground" : "bg-background"}`}>
-                {s}
-              </button>
-            );
-          })}
+        <div>
+          <p className="mb-2 text-sm font-bold">{form.profession ? `مهارات ${form.profession}` : "المهارات"}</p>
+          {!form.profession && <p className="mb-2 text-sm text-muted-foreground">اختار المهنة أولاً باش تبان المهارات الخاصة بها.</p>}
+          <div className="flex flex-wrap gap-2">
+            {[...skillsForProfession(form.profession), ...form.skills.filter((s) => !isKnownProfessionSkill(s) && !isMachineSkill(s))].map((s) => {
+              const on = form.skills.includes(s);
+              return (
+                <button type="button" key={s} aria-pressed={on}
+                  onClick={() => setForm({ ...form, skills: on ? form.skills.filter((x) => x !== s) : [...form.skills, s] })}
+                  className={`rounded-full border px-3 py-1 text-sm font-bold ${on ? "border-primary bg-primary text-primary-foreground" : "bg-background"}`}>
+                  {s}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
       {form.account_type === "seeker" && isTechnician(form.profession) && <TechnicianSkills skills={form.skills} onChange={(skills) => setForm({ ...form, skills })} />}
