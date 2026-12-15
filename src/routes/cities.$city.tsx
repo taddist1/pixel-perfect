@@ -8,6 +8,8 @@ import { criteria, type CriterionKey } from "@/lib/trust";
 import { isAbusive } from "@/lib/moderation";
 import { MachineFilter, MachineSkillsSummary } from "@/components/TechnicianSkills";
 import { isMachineSkill, isTechnician, matchesMachine } from "@/lib/technician-skills";
+import { isCoffeeDistributor, type DistributorProfile } from "@/lib/distributor-profile";
+import { DistributorProfileSummary } from "@/components/DistributorProfile";
 
 export const Route = createFileRoute("/cities/$city")({
   staticData: { sitemap: true },
@@ -29,7 +31,7 @@ export const Route = createFileRoute("/cities/$city")({
   component: CityPage,
 });
 
-type Seeker = { id: string; full_name: string | null; profession: string | null; experience_years: number | null; phone: string | null; is_available: boolean | null; skills: string[] | null };
+type Seeker = DistributorProfile & { id: string; full_name: string | null; profession: string | null; experience_years: number | null; phone: string | null; is_available: boolean | null; skills: string[] | null };
 type Review = { id: string; author_name: string; author_type: "owner" | "seeker" | null; rating: number; comment: string; created_at: string; reply: string | null; quality: number | null; commitment: number | null; communication: number | null; professionalism: number | null; profiles: { full_name: string | null; profession: string | null } | null };
 const REVIEW_SELECT = "id,author_name,author_type,rating,comment,created_at,reply,quality,commitment,communication,professionalism,profiles!inner(full_name,profession,city)";
 
@@ -53,7 +55,7 @@ function CityPage() {
   const [tab, setTab] = useState<"jobs" | "seekers" | "reviews">("seekers");
 
   useEffect(() => {
-    supabase.from("public_seekers").select("id,full_name,profession,experience_years,phone,is_available,skills").eq("city", city).then(({ data }) => {
+    supabase.from("public_seekers").select("id,full_name,profession,experience_years,phone,is_available,skills,company_name,distribution_products,distribution_brands,distribution_areas,order_terms").eq("city", city).then(({ data }) => {
       const rows = (data ?? []) as Seeker[];
       setSeekers(rows);
       if (rows.length) setRvSeeker(rows[0]?.id ?? "");
@@ -156,6 +158,7 @@ function CityPage() {
                     {(s.skills ?? []).filter((sk) => !isMachineSkill(sk)).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}
                   </div>
                   {isTechnician(s.profession) && <MachineSkillsSummary skills={s.skills} />}
+                  {isCoffeeDistributor(s.profession) && <DistributorProfileSummary profile={s} />}
                   {s.phone && (
                     <a href={whatsappUrl(s.phone, `سلام ${s.full_name ?? ""}، شفت ملفك في منصة قهوتي وعندي فرصة عمل ليك.`)}
                       target="_blank" rel="noopener noreferrer"

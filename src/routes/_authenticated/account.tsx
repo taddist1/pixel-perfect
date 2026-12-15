@@ -17,6 +17,8 @@ import { toast } from "sonner";
 import { MessageCircle } from "lucide-react";
 import { TechnicianSkills, MachineSkillsSummary } from "@/components/TechnicianSkills";
 import { isTechnician, isMachineSkill } from "@/lib/technician-skills";
+import { isCoffeeDistributor, normalizeDistributorProfile, type DistributorProfile } from "@/lib/distributor-profile";
+import { DistributorProfileFields, DistributorProfileSummary } from "@/components/DistributorProfile";
 
 function ReplyBox({ id, onDone }: { id: string; onDone: () => void }) {
   const [t, setT] = useState("");
@@ -43,7 +45,7 @@ export const Route = createFileRoute("/_authenticated/account")({
   component: Account,
 });
 
-type P = { full_name: string | null; city: string | null; phone: string | null; account_type: "owner" | "seeker" | null; profession: string | null; experience_years: number | null; avatar_url: string | null; is_available: boolean; skills: string[] };
+type P = DistributorProfile & { full_name: string | null; city: string | null; phone: string | null; account_type: "owner" | "seeker" | null; profession: string | null; experience_years: number | null; avatar_url: string | null; is_available: boolean; skills: string[] };
 
 function Account() {
   const cities = useCities();
@@ -97,10 +99,12 @@ function Account() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!p || uploadPending.current) return;
-    const { error } = await supabase.from("profiles").upsert({ id: user.id, ...p, updated_at: new Date().toISOString() });
+    const profile = { ...p, ...normalizeDistributorProfile(p) };
+    const { error } = await supabase.from("profiles").upsert({ id: user.id, ...profile, updated_at: new Date().toISOString() });
     if (error) return setMsg("وقع خطأ، حاول مرة أخرى");
     setMsg("تم الحفظ ✓");
-    setSaved(p);
+    setP(profile);
+    setSaved(profile);
     const result = registrationStatus(p);
     if (result.complete) toast.success(result.message, { duration: 10000 });
     else if (shouldShowRegistrationStatus(isAdmin, result.complete)) toast.warning(result.message, { duration: 15000, className: "registration-incomplete-toast" });
@@ -205,9 +209,10 @@ function Account() {
               </div>
             </div>
             {isTechnician(p.profession) && <TechnicianSkills skills={p.skills ?? []} onChange={(skills) => set("skills", skills)} />}
+            {isCoffeeDistributor(p.profession) && <DistributorProfileFields value={p} onChange={(key, value) => set(key, value)} />}
           </>
         )}
-        <button disabled={uploading} className="w-full rounded-xl bg-primary py-3 font-black text-primary-foreground disabled:opacity-50">{p.account_type === "owner" ? "حفظ ونشر وظيفة ←" : "حفظ وتصفح الوظائف ←"}</button>
+        <Button type="submit" disabled={uploading} className="h-auto w-full whitespace-normal rounded-xl py-3 font-black">{p.account_type === "owner" ? "حفظ ونشر وظيفة ←" : "حفظ وتصفح الوظائف ←"}</Button>
         {msg && <p className="text-center text-sm">{msg}</p>}
       </form>
       <PushToggle />
@@ -276,6 +281,7 @@ function SeekerExtras({ userId, p, avatar }: { userId: string; p: P; avatar: str
               {p.skills.filter((s) => !isMachineSkill(s)).map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-xs">{s}</span>)}
             </div>
             {isTechnician(p.profession) && <MachineSkillsSummary skills={p.skills} />}
+            {isCoffeeDistributor(p.profession) && <DistributorProfileSummary profile={p} />}
           </div>
         </div>
         <Link to="/seekers" className="mt-3 inline-block text-sm font-bold text-primary underline">شوفها فصفحة الكفاءات ←</Link>

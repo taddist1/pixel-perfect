@@ -155,6 +155,13 @@
       "when": 1797373816346,
       "tag": "0021_restrict_role_checks_and_trust_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797375160161,
+      "tag": "0022_coffee_distributor_profile",
+      "breakpoints": true
     }
   ]
 }

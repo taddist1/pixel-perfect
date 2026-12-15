@@ -11,6 +11,8 @@ import { SeekerAvatar } from "@/components/SeekerAvatar";
 import { MachineFilter, MachineSkillsSummary } from "@/components/TechnicianSkills";
 import { isMachineSkill, isTechnician, matchesMachine } from "@/lib/technician-skills";
 import { isProfessionGroup, matchesProfessionGroup, professionGroups, type ProfessionGroup } from "@/lib/profession-groups";
+import { isCoffeeDistributor, type DistributorProfile } from "@/lib/distributor-profile";
+import { DistributorProfileSummary } from "@/components/DistributorProfile";
 
 const T = "الكفاءات المتاحة — قهوتي";
 const D = "تصفح الباحثين عن عمل في قطاع المقاهي والمطاعم حسب المدينة والخبرة والمهارات: بارستا، ندلاء، تقنيو آلات القهوة ومهن مساندة.";
@@ -36,7 +38,7 @@ export const Route = createFileRoute("/seekers")({
 
 const skillOptions = ["لاتيه آرت", "V60", "كيمكس", "كولد برو", "قهوة مختصة", "صيانة الآلات", "خدمة الطاولات"];
 
-type Seeker = {
+type Seeker = DistributorProfile & {
   id: string;
   full_name: string | null;
   city: string | null;
@@ -226,6 +228,7 @@ function Seekers() {
                   {(s.skills ?? []).filter((sk) => !isMachineSkill(sk)).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}
                 </div>
                 {isTechnician(s.profession) && <MachineSkillsSummary skills={s.skills} />}
+                {isCoffeeDistributor(s.profession) && <DistributorProfileSummary profile={s} />}
                 <RequestButton seeker={s} />
                 {s.phone && (
                   <a

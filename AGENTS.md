@@ -37,3 +37,4 @@
 - Profile followup centralizes manual WhatsApp links for admin reminders and account registration support; no automatic sends.
 - Admin registration server functions verify the caller's admin role before using the privileged client; profile RLS stays owner-only.
 - Public media routes recheck publication on every request and stream with no-store; never expose reusable storage links.
+- Distributor details use profile columns and shared form/summary; preserve owner-only writes and existing public visibility.

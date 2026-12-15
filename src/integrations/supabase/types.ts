@@ -319,11 +319,16 @@ export type Database = {
           account_type: Database["public"]["Enums"]["account_type"] | null
           avatar_url: string | null
           city: string | null
+          company_name: string | null
           created_at: string
+          distribution_areas: string | null
+          distribution_brands: string | null
+          distribution_products: string | null
           experience_years: number | null
           full_name: string | null
           id: string
           is_available: boolean
+          order_terms: string | null
           phone: string | null
           profession: string | null
           skills: string[]
@@ -334,11 +339,16 @@ export type Database = {
           account_type?: Database["public"]["Enums"]["account_type"] | null
           avatar_url?: string | null
           city?: string | null
+          company_name?: string | null
           created_at?: string
+          distribution_areas?: string | null
+          distribution_brands?: string | null
+          distribution_products?: string | null
           experience_years?: number | null
           full_name?: string | null
           id: string
           is_available?: boolean
+          order_terms?: string | null
           phone?: string | null
           profession?: string | null
           skills?: string[]
@@ -348,11 +358,16 @@ export type Database = {
           account_type?: Database["public"]["Enums"]["account_type"] | null
           avatar_url?: string | null
           city?: string | null
+          company_name?: string | null
           created_at?: string
+          distribution_areas?: string | null
+          distribution_brands?: string | null
+          distribution_products?: string | null
           experience_years?: number | null
           full_name?: string | null
           id?: string
           is_available?: boolean
+          order_terms?: string | null
           phone?: string | null
           profession?: string | null
           skills?: string[]
@@ -591,11 +606,16 @@ export type Database = {
         Row: {
           avatar_url: string | null
           city: string | null
+          company_name: string | null
           created_at: string | null
+          distribution_areas: string | null
+          distribution_brands: string | null
+          distribution_products: string | null
           experience_years: number | null
           full_name: string | null
           id: string | null
           is_available: boolean | null
+          order_terms: string | null
           phone: string | null
           profession: string | null
           skills: string[] | null
@@ -604,11 +624,16 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           city?: string | null
+          company_name?: string | null
           created_at?: string | null
+          distribution_areas?: string | null
+          distribution_brands?: string | null
+          distribution_products?: string | null
           experience_years?: number | null
           full_name?: string | null
           id?: string | null
           is_available?: boolean | null
+          order_terms?: string | null
           phone?: string | null
           profession?: string | null
           skills?: string[] | null
@@ -616,11 +641,16 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           city?: string | null
+          company_name?: string | null
           created_at?: string | null
+          distribution_areas?: string | null
+          distribution_brands?: string | null
+          distribution_products?: string | null
           experience_years?: number | null
           full_name?: string | null
           id?: string | null
           is_available?: boolean | null
+          order_terms?: string | null
           phone?: string | null
           profession?: string | null
           skills?: string[] | null
