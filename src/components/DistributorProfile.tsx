@@ -1,3 +1,4 @@
+import { ProductPhotos } from "@/components/QuoteRequest";
 import { distributorFields, type DistributorProfile } from "@/lib/distributor-profile";
 
 export function DistributorProfileFields({ value, onChange }: {
@@ -21,8 +22,9 @@ export function DistributorProfileFields({ value, onChange }: {
   );
 }
 
-export function DistributorProfileSummary({ profile }: { profile: DistributorProfile }) {
+export function DistributorProfileSummary({ profile, profileId }: { profile: DistributorProfile; profileId?: string }) {
   return (
+    <>
     <dl className="mt-4 min-w-0 space-y-3 border-t pt-3 text-sm">
       {distributorFields.map(({ key, label }) => (
         <div key={key}>
@@ -31,5 +33,7 @@ export function DistributorProfileSummary({ profile }: { profile: DistributorPro
         </div>
       ))}
     </dl>
+    <ProductPhotos profileId={profileId} photos={profile.product_photos} />
+    </>
   );
 }

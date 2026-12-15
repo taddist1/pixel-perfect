@@ -4,6 +4,7 @@ export type DistributorProfile = {
   distribution_brands?: string | null;
   distribution_areas?: string | null;
   order_terms?: string | null;
+  product_photos?: string[] | null;
 };
 
 export const distributorFields = [

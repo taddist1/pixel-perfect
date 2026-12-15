@@ -10,6 +10,7 @@ import { MachineFilter, MachineSkillsSummary } from "@/components/TechnicianSkil
 import { isMachineSkill, isTechnician, matchesMachine } from "@/lib/technician-skills";
 import { isCoffeeDistributor, type DistributorProfile } from "@/lib/distributor-profile";
 import { DistributorProfileSummary } from "@/components/DistributorProfile";
+import { QuoteRequestButton } from "@/components/QuoteRequest";
 
 export const Route = createFileRoute("/cities/$city")({
   staticData: { sitemap: true },
@@ -55,7 +56,7 @@ function CityPage() {
   const [tab, setTab] = useState<"jobs" | "seekers" | "reviews">("seekers");
 
   useEffect(() => {
-    supabase.from("public_seekers").select("id,full_name,profession,experience_years,phone,is_available,skills,company_name,distribution_products,distribution_brands,distribution_areas,order_terms").eq("city", city).then(({ data }) => {
+    supabase.from("public_seekers").select("id,full_name,profession,experience_years,phone,is_available,skills,company_name,distribution_products,distribution_brands,distribution_areas,order_terms,product_photos").eq("city", city).then(({ data }) => {
       const rows = (data ?? []) as Seeker[];
       setSeekers(rows);
       if (rows.length) setRvSeeker(rows[0]?.id ?? "");
@@ -158,7 +159,8 @@ function CityPage() {
                     {(s.skills ?? []).filter((sk) => !isMachineSkill(sk)).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}
                   </div>
                   {isTechnician(s.profession) && <MachineSkillsSummary skills={s.skills} />}
-                  {isCoffeeDistributor(s.profession) && <DistributorProfileSummary profile={s} />}
+                  {isCoffeeDistributor(s.profession) && <DistributorProfileSummary profile={s} profileId={s.id} />}
+                  {isCoffeeDistributor(s.profession) && <QuoteRequestButton distributor={s} />}
                   {s.phone && (
                     <a href={whatsappUrl(s.phone, `سلام ${s.full_name ?? ""}، شفت ملفك في منصة قهوتي وعندي فرصة عمل ليك.`)}
                       target="_blank" rel="noopener noreferrer"

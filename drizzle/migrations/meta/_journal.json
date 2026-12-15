@@ -162,6 +162,20 @@
       "when": 1797375160161,
       "tag": "0022_coffee_distributor_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797375760934,
+      "tag": "0023_distributor_quote_requests_product_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797375902841,
+      "tag": "0024_retire_quote_requests_whatsapp_only",
+      "breakpoints": true
     }
   ]
 }

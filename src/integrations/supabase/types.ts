@@ -330,6 +330,7 @@ export type Database = {
           is_available: boolean
           order_terms: string | null
           phone: string | null
+          product_photos: string[]
           profession: string | null
           skills: string[]
           updated_at: string
@@ -350,6 +351,7 @@ export type Database = {
           is_available?: boolean
           order_terms?: string | null
           phone?: string | null
+          product_photos?: string[]
           profession?: string | null
           skills?: string[]
           updated_at?: string
@@ -369,6 +371,7 @@ export type Database = {
           is_available?: boolean
           order_terms?: string | null
           phone?: string | null
+          product_photos?: string[]
           profession?: string | null
           skills?: string[]
           updated_at?: string
@@ -402,6 +405,87 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      quote_requests: {
+        Row: {
+          business_name: string
+          city: string
+          created_at: string
+          distributor_id: string
+          id: string
+          notes: string
+          owner_id: string
+          owner_name: string
+          phone: string
+          products: string
+          quantity: string
+          replied_at: string | null
+          reply: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_name: string
+          city: string
+          created_at?: string
+          distributor_id: string
+          id?: string
+          notes?: string
+          owner_id?: string
+          owner_name?: string
+          phone: string
+          products: string
+          quantity: string
+          replied_at?: string | null
+          reply?: string | null
+          status?: string
+        }
+        Update: {
+          business_name?: string
+          city?: string
+          created_at?: string
+          distributor_id?: string
+          id?: string
+          notes?: string
+          owner_id?: string
+          owner_name?: string
+          phone?: string
+          products?: string
+          quantity?: string
+          replied_at?: string | null
+          reply?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_requests_distributor_id_fkey"
+            columns: ["distributor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_requests_distributor_id_fkey"
+            columns: ["distributor_id"]
+            isOneToOne: false
+            referencedRelation: "public_seekers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_requests_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_requests_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "public_seekers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reviews: {
         Row: {
@@ -617,6 +701,7 @@ export type Database = {
           is_available: boolean | null
           order_terms: string | null
           phone: string | null
+          product_photos: string[] | null
           profession: string | null
           skills: string[] | null
         }
@@ -635,6 +720,7 @@ export type Database = {
           is_available?: boolean | null
           order_terms?: string | null
           phone?: string | null
+          product_photos?: string[] | null
           profession?: string | null
           skills?: string[] | null
         }
@@ -652,6 +738,7 @@ export type Database = {
           is_available?: boolean | null
           order_terms?: string | null
           phone?: string | null
+          product_photos?: string[] | null
           profession?: string | null
           skills?: string[] | null
         }

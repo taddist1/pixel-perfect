@@ -37,6 +37,7 @@ import { Route as AuthenticatedAdminVideosRouteImport } from './routes/_authenti
 import { Route as ApiPublicMediaAiVideoRouteImport } from './routes/api/public/media/ai-video'
 import { Route as ApiPublicMediaArticleImageRouteImport } from './routes/api/public/media/article-image'
 import { Route as ApiPublicMediaEducationalVideoRouteImport } from './routes/api/public/media/educational-video'
+import { Route as ApiPublicMediaProductPhotoRouteImport } from './routes/api/public/media/product-photo'
 import { Route as ApiPublicMediaSeekerAvatarRouteImport } from './routes/api/public/media/seeker-avatar'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -188,6 +189,12 @@ const ApiPublicMediaEducationalVideoRoute =
     path: '/api/public/media/educational-video',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicMediaProductPhotoRoute =
+  ApiPublicMediaProductPhotoRouteImport.update({
+    id: '/api/public/media/product-photo',
+    path: '/api/public/media/product-photo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMediaSeekerAvatarRoute =
   ApiPublicMediaSeekerAvatarRouteImport.update({
     id: '/api/public/media/seeker-avatar',
@@ -229,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
   '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
+  '/api/public/media/product-photo': typeof ApiPublicMediaProductPhotoRoute
   '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -260,6 +268,7 @@ export interface FileRoutesByTo {
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
   '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
+  '/api/public/media/product-photo': typeof ApiPublicMediaProductPhotoRoute
   '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -293,6 +302,7 @@ export interface FileRoutesById {
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
   '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
+  '/api/public/media/product-photo': typeof ApiPublicMediaProductPhotoRoute
   '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -326,6 +336,7 @@ export interface FileRouteTypes {
     | '/api/public/media/ai-video'
     | '/api/public/media/article-image'
     | '/api/public/media/educational-video'
+    | '/api/public/media/product-photo'
     | '/api/public/media/seeker-avatar'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/api/public/media/ai-video'
     | '/api/public/media/article-image'
     | '/api/public/media/educational-video'
+    | '/api/public/media/product-photo'
     | '/api/public/media/seeker-avatar'
     | '/lovable/email/transactional/preview'
   id:
@@ -389,6 +401,7 @@ export interface FileRouteTypes {
     | '/api/public/media/ai-video'
     | '/api/public/media/article-image'
     | '/api/public/media/educational-video'
+    | '/api/public/media/product-photo'
     | '/api/public/media/seeker-avatar'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -414,6 +427,7 @@ export interface RootRouteChildren {
   ApiPublicMediaAiVideoRoute: typeof ApiPublicMediaAiVideoRoute
   ApiPublicMediaArticleImageRoute: typeof ApiPublicMediaArticleImageRoute
   ApiPublicMediaEducationalVideoRoute: typeof ApiPublicMediaEducationalVideoRoute
+  ApiPublicMediaProductPhotoRoute: typeof ApiPublicMediaProductPhotoRoute
   ApiPublicMediaSeekerAvatarRoute: typeof ApiPublicMediaSeekerAvatarRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -616,6 +630,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMediaEducationalVideoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/media/product-photo': {
+      id: '/api/public/media/product-photo'
+      path: '/api/public/media/product-photo'
+      fullPath: '/api/public/media/product-photo'
+      preLoaderRoute: typeof ApiPublicMediaProductPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/media/seeker-avatar': {
       id: '/api/public/media/seeker-avatar'
       path: '/api/public/media/seeker-avatar'
@@ -680,6 +701,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMediaAiVideoRoute: ApiPublicMediaAiVideoRoute,
   ApiPublicMediaArticleImageRoute: ApiPublicMediaArticleImageRoute,
   ApiPublicMediaEducationalVideoRoute: ApiPublicMediaEducationalVideoRoute,
+  ApiPublicMediaProductPhotoRoute: ApiPublicMediaProductPhotoRoute,
   ApiPublicMediaSeekerAvatarRoute: ApiPublicMediaSeekerAvatarRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }

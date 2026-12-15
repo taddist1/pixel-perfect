@@ -19,6 +19,7 @@ import { TechnicianSkills, MachineSkillsSummary } from "@/components/TechnicianS
 import { isTechnician, isMachineSkill } from "@/lib/technician-skills";
 import { isCoffeeDistributor, normalizeDistributorProfile, type DistributorProfile } from "@/lib/distributor-profile";
 import { DistributorProfileFields, DistributorProfileSummary } from "@/components/DistributorProfile";
+import { ProductPhotosEditor } from "@/components/QuoteRequest";
 
 function ReplyBox({ id, onDone }: { id: string; onDone: () => void }) {
   const [t, setT] = useState("");
@@ -65,7 +66,7 @@ function Account() {
       setIsAdmin((data?.length ?? 0) > 0);
     });
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle().then(({ data }) => {
-      const v = (data ?? { full_name: null, city: null, phone: null, account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [] }) as P;
+      const v = (data ?? { full_name: null, city: null, phone: null, account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [], product_photos: [] }) as P;
       setP(v);
       setSaved(v);
       if (v.avatar_url) supabase.storage.from("avatars").createSignedUrl(v.avatar_url, 3600).then(({ data }) => setAvatar(data?.signedUrl));
@@ -99,7 +100,7 @@ function Account() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!p || uploadPending.current) return;
-    const profile = { ...p, ...normalizeDistributorProfile(p) };
+    const profile = { ...p, ...normalizeDistributorProfile(p), product_photos: p.product_photos ?? [] };
     const { error } = await supabase.from("profiles").upsert({ id: user.id, ...profile, updated_at: new Date().toISOString() });
     if (error) return setMsg("وقع خطأ، حاول مرة أخرى");
     setMsg("تم الحفظ ✓");
@@ -210,6 +211,7 @@ function Account() {
             </div>
             {isTechnician(p.profession) && <TechnicianSkills skills={p.skills ?? []} onChange={(skills) => set("skills", skills)} />}
             {isCoffeeDistributor(p.profession) && <DistributorProfileFields value={p} onChange={(key, value) => set(key, value)} />}
+            {isCoffeeDistributor(p.profession) && <ProductPhotosEditor userId={user.id} photos={p.product_photos ?? []} onChange={(photos) => { setP((x) => x && { ...x, product_photos: photos }); setSaved((x) => x && { ...x, product_photos: photos }); }} />}
           </>
         )}
         <Button type="submit" disabled={uploading} className="h-auto w-full whitespace-normal rounded-xl py-3 font-black">{p.account_type === "owner" ? "حفظ ونشر وظيفة ←" : "حفظ وتصفح الوظائف ←"}</Button>
@@ -281,7 +283,7 @@ function SeekerExtras({ userId, p, avatar }: { userId: string; p: P; avatar: str
               {p.skills.filter((s) => !isMachineSkill(s)).map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-xs">{s}</span>)}
             </div>
             {isTechnician(p.profession) && <MachineSkillsSummary skills={p.skills} />}
-            {isCoffeeDistributor(p.profession) && <DistributorProfileSummary profile={p} />}
+            {isCoffeeDistributor(p.profession) && <DistributorProfileSummary profile={p} profileId={userId} />}
           </div>
         </div>
         <Link to="/seekers" className="mt-3 inline-block text-sm font-bold text-primary underline">شوفها فصفحة الكفاءات ←</Link>
