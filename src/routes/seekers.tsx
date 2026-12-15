@@ -10,12 +10,16 @@ import { getSeekerAvatarUrls } from "@/lib/seeker-avatars.functions";
 import { SeekerAvatar } from "@/components/SeekerAvatar";
 import { MachineFilter, MachineSkillsSummary } from "@/components/TechnicianSkills";
 import { isMachineSkill, isTechnician, matchesMachine } from "@/lib/technician-skills";
+import { isProfessionGroup, matchesProfessionGroup, professionGroups, type ProfessionGroup } from "@/lib/profession-groups";
 
 const T = "الكفاءات المتاحة — قهوتي";
 const D = "تصفح الباحثين عن عمل في قطاع المقاهي والمطاعم حسب المدينة والخبرة والمهارات: بارستا، ندلاء، تقنيو آلات القهوة ومهن مساندة.";
 
 export const Route = createFileRoute("/seekers")({
   staticData: { sitemap: true },
+  validateSearch: (search: Record<string, unknown>): { group?: ProfessionGroup } => (
+    isProfessionGroup(search["group"]) ? { group: search["group"] } : {}
+  ),
   head: () => ({
     meta: [
       { title: T },
@@ -45,6 +49,7 @@ type Seeker = {
 };
 
 function Seekers() {
+  const { group } = Route.useSearch();
   const cities = ["الكل", ...useCities()];
   const [city, setCity] = useState("الكل");
   const [search, setSearch] = useState("");
@@ -114,6 +119,7 @@ function Seekers() {
 
   const term = search.trim();
   const filtered = rows.filter((s) => {
+    if (group && !matchesProfessionGroup(s.profession, group)) return false;
     if (!matchesMachine(s.skills, s.profession, machineGroup, machineBrand)) return false;
     if (term && ![s.full_name ?? "", s.profession ?? "", s.city ?? "", (s.skills ?? []).join(" ")].join(" ").replace(/ي/g, "").includes(term.replace(/ي/g, ""))) return false;
     if (avail === "yes" && !s.is_available) return false;
@@ -138,6 +144,15 @@ function Seekers() {
       <main className="mx-auto max-w-6xl px-5 pb-16 pt-6">
         <h1 className="text-3xl font-black md:text-4xl">الكفاءات المتاحة</h1>
         <p className="mt-2 text-muted-foreground">باحثون عن عمل في قطاع المقاهي والمطاعم. تواصل معهم مباشرة عبر واتساب.</p>
+
+        {group && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-secondary/60 px-5 py-3">
+            <p className="text-sm font-bold">المهنة المختارة: {professionGroups.find((item) => item.id === group)?.label}</p>
+            <Link to="/seekers" search={{}} className="rounded-full bg-primary px-4 py-1.5 text-sm font-bold text-primary-foreground">
+              عرض كل المهن
+            </Link>
+          </div>
+        )}
 
         {city !== "الكل" && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-secondary/60 px-5 py-3">

@@ -7,6 +7,7 @@ import { openJobsQueryOptions } from "@/lib/jobs-query";
 import { BookOpen, BriefcaseBusiness, ChevronLeft, Coffee, MapPin, Menu, Play, UserRoundSearch, Wrench, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { youtubeThumbnail } from "@/lib/youtube";
+import { matchesProfessionGroup, type ProfessionGroup } from "@/lib/profession-groups";
 import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import heroImage from "@/assets/qahwati-barista-hero.jpg";
@@ -30,11 +31,11 @@ export const Route = createFileRoute("/")({
 });
 
 
-const roles = [
-  { t: "تقني آلات القهوة", d: "إصلاح وصيانة عاجلة قريبة منك", match: "تقني" },
-  { t: "بارستا", d: "دوام كامل، جزئي أو ورديات", match: "بارستا" },
-  { t: "سرباي / نادل", d: "عمّال خدمة بسمعة موثّقة", match: "نادل" },
-  { t: "مهن مساندة", d: "تحميص، نظافة، توصيل، توزيع القهوة، حراسة", match: "" },
+const roles: { t: string; d: string; group: ProfessionGroup }[] = [
+  { t: "تقني آلات القهوة", d: "إصلاح وصيانة عاجلة قريبة منك", group: "technician" },
+  { t: "بارستا", d: "دوام كامل، جزئي أو ورديات", group: "barista" },
+  { t: "سرباي / نادل", d: "عمّال خدمة بسمعة موثّقة", group: "waiter" },
+  { t: "مهن مساندة", d: "تحميص، نظافة، توصيل، توزيع القهوة، حراسة", group: "support" },
 ];
 
 function Index() {
@@ -68,10 +69,11 @@ function Index() {
   }, []);
 
   const totalSeekers = Object.values(counts).reduce((a, b) => a + b, 0);
-  const countFor = (match: string): number => {
-    if (!match) return Math.max(0, totalSeekers - roles.slice(0, 3).reduce((a, r) => a + countFor(r.match), 0));
-    return Object.entries(counts).filter(([p]) => p.replace(/ي/g, "").includes(match.replace(/ي/g, ""))).reduce((a, [, n]) => a + n, 0);
-  };
+  const countFor = (group: ProfessionGroup): number => (
+    Object.entries(counts)
+      .filter(([profession]) => matchesProfessionGroup(profession, group))
+      .reduce((total, [, count]) => total + count, 0)
+  );
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
@@ -178,11 +180,18 @@ function Index() {
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {roles.map((r) => (
-              <div key={r.t} className="rounded-lg border border-primary-foreground/20 bg-primary-foreground/5 p-5">
-                <div className="text-4xl font-black text-primary-foreground">{countFor(r.match)}</div>
+              <Link
+                key={r.t}
+                to="/seekers"
+                search={{ group: r.group }}
+                aria-label={`تصفح مجموعة ${r.t}`}
+                className="group rounded-lg border border-primary-foreground/20 bg-primary-foreground/5 p-5 transition hover:border-primary-foreground/50 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground"
+              >
+                <div className="text-4xl font-black text-primary-foreground underline decoration-primary-foreground/30 underline-offset-8 group-hover:decoration-primary-foreground">{countFor(r.group)}</div>
                 <div className="mt-3 text-lg font-bold">{r.t}</div>
                 <div className="text-sm opacity-75">{r.d}</div>
-              </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold">شوف المجموعة <ChevronLeft className="size-4 transition group-hover:-translate-x-1" /></span>
+              </Link>
             ))}
           </div>
         </div>
