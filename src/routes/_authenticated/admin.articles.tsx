@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { generateDraft, setDraftPublished } from "@/lib/articles.functions";
+import { generateDraft, getAdminArticleImageUrls, setDraftPublished } from "@/lib/articles.functions";
 import { ArticleContent } from "@/components/ArticleContent";
 import { useWebMCP } from "use-webmcp-tool";
 import { runWebMCPTool } from "@/lib/webmcp-telemetry";
@@ -45,14 +45,8 @@ function AdminArticles() {
   const imageUrls = useQuery({
     queryKey: ["article-image-urls", imagePaths.join(",")],
     enabled: imagePaths.length > 0,
-    // Drafts are private: the signed-in admin signs them directly, enforced by storage rules.
-    queryFn: async () => {
-      const { data, error } = await supabase.storage.from("article-images").createSignedUrls(imagePaths, 60 * 60);
-      if (error) throw error;
-      const urls: Record<string, string> = {};
-      (data ?? []).forEach((s, i) => { if (s?.signedUrl) urls[imagePaths[i]!] = s.signedUrl; });
-      return urls;
-    },
+    // Every image response rechecks the current admin role; no reusable storage link is issued.
+    queryFn: async () => (await getAdminArticleImageUrls({ data: { paths: imagePaths } })).urls,
   });
 
   useWebMCP({

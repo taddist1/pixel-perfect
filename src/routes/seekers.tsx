@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { flushPush } from "@/lib/push.functions";
-import { trustScore } from "@/lib/trust";
+import { publicTrustScore } from "@/lib/trust";
 import { getSeekerAvatarUrls } from "@/lib/seeker-avatars.functions";
 import { SeekerAvatar } from "@/components/SeekerAvatar";
 import { MachineFilter, MachineSkillsSummary } from "@/components/TechnicianSkills";
@@ -62,7 +62,6 @@ function Seekers() {
   const [avatarUrls, setAvatarUrls] = useState<Record<string, string>>({});
   const [ratings, setRatings] = useState<Record<string, { avg: number; n: number }>>({});
   const [adjs, setAdjs] = useState<Record<string, number>>({});
-  const [stats, setStats] = useState<Record<string, { total: number; answered: number; accepted: number }>>({});
   const [loading, setLoading] = useState(true);
 
   // المدينة المحفوظة ديال الزائر كتكون هي الأولى
@@ -89,11 +88,6 @@ function Seekers() {
       setRatings(out);
     });
     supabase.from("public_trust_adjustments" as never).select("seeker_id,adjustment").then(({ data }) => setAdjs(Object.fromEntries(((data ?? []) as { seeker_id: string; adjustment: number }[]).map((x) => [x.seeker_id, x.adjustment]))));
-    supabase.rpc("seeker_trust_stats").then(({ data }) => {
-      const o: Record<string, { total: number; answered: number; accepted: number }> = {};
-      for (const r of data ?? []) o[r.seeker_id] = r;
-      setStats(o);
-    });
   }, [city]);
 
   useEffect(() => {
@@ -226,7 +220,7 @@ function Seekers() {
                   {ratings[s.id] != null && (
                     <span className="rounded-full bg-accent/20 px-3 py-1">★ {ratings[s.id]!.avg} ({ratings[s.id]!.n})</span>
                   )}
-                  {(() => { const t = trustScore({ profile: s, ratingAvg: ratings[s.id]?.avg, stats: stats[s.id], adjustment: adjs[s.id] }); return (
+                  {(() => { const t = publicTrustScore({ profile: s, ratingAvg: ratings[s.id]?.avg, adjustment: adjs[s.id] }); return (
                     <span className="rounded-full border border-primary/40 px-3 py-1 text-primary" title="مؤشر الثقة">{t.icon} {t.label} · {t.score}</span>
                   ); })()}
                   {(s.skills ?? []).filter((sk) => !isMachineSkill(sk)).map((sk) => <span key={sk} className="rounded-full bg-secondary px-3 py-1">{sk}</span>)}

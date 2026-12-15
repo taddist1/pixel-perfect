@@ -29,11 +29,11 @@
 - Generate AI clips with the typed Gateway SDK using reference-to-video input from the previous stored clip and an optional shared image stored on the first scene; preserve a common continuity prompt, because independent text-only clips drift in identity, setting and voice. Do not use extend outputs as new playlist clips, as they may include previous footage; exact endpoint frames and separate audio references are not supported by the current Omni contract.
 - Require explicit generation confirmation and per-page in-memory consent before advancing AI jobs, because opening the admin page must not trigger paid clips automatically.
 - Derive new AI video durations from narration using the shared twenty-word-per-ten-second estimator, reject oversized scripts before prompt generation, and store duration from actual scene count; this keeps preview estimates and server enforcement aligned without truncating narration.
-- Display uploaded educational videos with the shared ClipPlayer alongside generated videos using existing signed URLs, so playback, branding and sharing stay consistent without changing storage permissions.
+- Display uploaded and generated educational videos with shared ClipPlayer; public media routes recheck publication per request and stream files without exposing storage links.
 - Render draft article bodies and admin previews through shared ArticleContent using react-markdown without raw HTML; permit image data URLs only on image sources, because encoded illustrations must render without enabling executable content.
-- App emails send only from server code through the scaffolded template helper with a fixed owner recipient per template; the public signup alert takes no input and finds just-created accounts server-side, deduped per account, as unconfirmed signups have no session.
+- Signup alerts use authenticated server code and a fixed owner template; only the caller's fresh account can trigger its deduped email, after confirmation when needed.
 - Profile avatars use browser-side image resizing and caller-scoped storage/profile writes in profile-avatar; persist the path before preview success and block form saves during upload, so camera photos fit storage limits and survive reload without overwriting pending uploads.
-- Public seeker avatars use getSeekerAvatarUrls with bounded ID batches; verify current paths through public_seekers before signing owner-prefixed files for one hour, so private storage never exposes arbitrary account photos.
+- Public seeker avatars use bounded ID batches and owner-prefixed paths; the media route rechecks public visibility before streaming.
 - Profile followup centralizes manual WhatsApp links for admin reminders and account registration support; no automatic sends.
 - Admin registration server functions verify the caller's admin role before using the privileged client; profile RLS stays owner-only.
-- Public media links: one hour, published rows only.
+- Public media routes recheck publication on every request and stream with no-store; never expose reusable storage links.

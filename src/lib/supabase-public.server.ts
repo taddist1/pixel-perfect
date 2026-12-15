@@ -18,6 +18,3 @@ export function createPublicClient() {
     },
   });
 }
-
-/** Media links stay short-lived so a link kept after content is hidden stops working soon. */
-export const MEDIA_LINK_SECONDS = 60 * 60;

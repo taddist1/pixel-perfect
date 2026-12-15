@@ -144,7 +144,7 @@ export const getAiVideoClips = createServerFn({ method: "POST" })
     return { urls: await signScenes((row?.scenes ?? []) as unknown as Scene[]) };
   });
 
-/** Public: published, finished videos with temporary playback links. */
+/** Public: published, finished videos; each playback request rechecks publication. */
 export const listPublishedAiVideos = createServerFn({ method: "GET" }).handler(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
@@ -154,6 +154,8 @@ export const listPublishedAiVideos = createServerFn({ method: "GET" }).handler(a
     .order("created_at", { ascending: false }).limit(30);
   return Promise.all((data ?? []).map(async (v) => ({
     id: v.id, title: v.title, description: v.description, category: v.category, duration_seconds: v.duration_seconds,
-    urls: await signScenes(v.scenes as unknown as Scene[]),
+    urls: (v.scenes as unknown as Scene[])
+      .map((scene, index) => scene.path ? `/api/public/media/ai-video?id=${encodeURIComponent(v.id)}&index=${index}` : null)
+      .filter((url): url is string => Boolean(url)),
   })));
 });

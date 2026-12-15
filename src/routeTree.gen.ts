@@ -34,6 +34,10 @@ import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminRegistrationsRouteImport } from './routes/_authenticated/admin.registrations'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminVideosRouteImport } from './routes/_authenticated/admin.videos'
+import { Route as ApiPublicMediaAiVideoRouteImport } from './routes/api/public/media/ai-video'
+import { Route as ApiPublicMediaArticleImageRouteImport } from './routes/api/public/media/article-image'
+import { Route as ApiPublicMediaEducationalVideoRouteImport } from './routes/api/public/media/educational-video'
+import { Route as ApiPublicMediaSeekerAvatarRouteImport } from './routes/api/public/media/seeker-avatar'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
@@ -167,6 +171,29 @@ const AuthenticatedAdminVideosRoute =
     path: '/admin/videos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicMediaAiVideoRoute = ApiPublicMediaAiVideoRouteImport.update({
+  id: '/api/public/media/ai-video',
+  path: '/api/public/media/ai-video',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMediaArticleImageRoute =
+  ApiPublicMediaArticleImageRouteImport.update({
+    id: '/api/public/media/article-image',
+    path: '/api/public/media/article-image',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicMediaEducationalVideoRoute =
+  ApiPublicMediaEducationalVideoRouteImport.update({
+    id: '/api/public/media/educational-video',
+    path: '/api/public/media/educational-video',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicMediaSeekerAvatarRoute =
+  ApiPublicMediaSeekerAvatarRouteImport.update({
+    id: '/api/public/media/seeker-avatar',
+    path: '/api/public/media/seeker-avatar',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -199,6 +226,10 @@ export interface FileRoutesByFullPath {
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
+  '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
+  '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
+  '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
+  '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
@@ -226,6 +257,10 @@ export interface FileRoutesByTo {
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
+  '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
+  '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
+  '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
+  '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
@@ -255,6 +290,10 @@ export interface FileRoutesById {
   '/_authenticated/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/videos': typeof AuthenticatedAdminVideosRoute
+  '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
+  '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
+  '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
+  '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
@@ -284,6 +323,10 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/videos'
+    | '/api/public/media/ai-video'
+    | '/api/public/media/article-image'
+    | '/api/public/media/educational-video'
+    | '/api/public/media/seeker-avatar'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -311,6 +354,10 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/videos'
+    | '/api/public/media/ai-video'
+    | '/api/public/media/article-image'
+    | '/api/public/media/educational-video'
+    | '/api/public/media/seeker-avatar'
     | '/lovable/email/transactional/preview'
   id:
     | '__root__'
@@ -339,6 +386,10 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/registrations'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/videos'
+    | '/api/public/media/ai-video'
+    | '/api/public/media/article-image'
+    | '/api/public/media/educational-video'
+    | '/api/public/media/seeker-avatar'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
@@ -360,6 +411,10 @@ export interface RootRouteChildren {
   CitiesCityRoute: typeof CitiesCityRoute
   BlogIndexRoute: typeof BlogIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicMediaAiVideoRoute: typeof ApiPublicMediaAiVideoRoute
+  ApiPublicMediaArticleImageRoute: typeof ApiPublicMediaArticleImageRoute
+  ApiPublicMediaEducationalVideoRoute: typeof ApiPublicMediaEducationalVideoRoute
+  ApiPublicMediaSeekerAvatarRoute: typeof ApiPublicMediaSeekerAvatarRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
@@ -540,6 +595,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVideosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/media/ai-video': {
+      id: '/api/public/media/ai-video'
+      path: '/api/public/media/ai-video'
+      fullPath: '/api/public/media/ai-video'
+      preLoaderRoute: typeof ApiPublicMediaAiVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/media/article-image': {
+      id: '/api/public/media/article-image'
+      path: '/api/public/media/article-image'
+      fullPath: '/api/public/media/article-image'
+      preLoaderRoute: typeof ApiPublicMediaArticleImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/media/educational-video': {
+      id: '/api/public/media/educational-video'
+      path: '/api/public/media/educational-video'
+      fullPath: '/api/public/media/educational-video'
+      preLoaderRoute: typeof ApiPublicMediaEducationalVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/media/seeker-avatar': {
+      id: '/api/public/media/seeker-avatar'
+      path: '/api/public/media/seeker-avatar'
+      fullPath: '/api/public/media/seeker-avatar'
+      preLoaderRoute: typeof ApiPublicMediaSeekerAvatarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
@@ -594,6 +677,10 @@ const rootRouteChildren: RootRouteChildren = {
   CitiesCityRoute: CitiesCityRoute,
   BlogIndexRoute: BlogIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicMediaAiVideoRoute: ApiPublicMediaAiVideoRoute,
+  ApiPublicMediaArticleImageRoute: ApiPublicMediaArticleImageRoute,
+  ApiPublicMediaEducationalVideoRoute: ApiPublicMediaEducationalVideoRoute,
+  ApiPublicMediaSeekerAvatarRoute: ApiPublicMediaSeekerAvatarRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport

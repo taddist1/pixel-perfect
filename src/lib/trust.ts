@@ -17,6 +17,13 @@ export function trustScore({ profile: p, ratingAvg, stats, adjustment }: TrustIn
   return { score, ...trustBadge(score) };
 }
 
+export type PublicTrustInput = Omit<TrustInput, "stats">;
+
+/** Public scores never use private request activity or self-reported completions. */
+export function publicTrustScore({ profile, ratingAvg, adjustment }: PublicTrustInput) {
+  return trustScore({ profile, ratingAvg, adjustment });
+}
+
 export function trustBadge(score: number) {
   if (score >= 80) return { icon: "🏆", label: "موثوق" };
   if (score >= 60) return { icon: "🥈", label: "جيد" };

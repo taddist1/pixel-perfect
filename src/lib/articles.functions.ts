@@ -36,7 +36,7 @@ export const generateDraft = createServerFn({ method: "POST" })
     return { ...row, image_path: imagePath };
   });
 
-/** Public: temporary links, only for cover images of articles that are currently published. */
+/** Public: image routes recheck publication again on every media request. */
 export const getArticleImageUrls = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({ paths: z.array(z.string().min(1).max(300).regex(/^[\w./-]+$/)).max(50) }).parse(d),
@@ -44,20 +44,40 @@ export const getArticleImageUrls = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const urls: Record<string, string> = {};
     if (!data.paths.length) return { urls };
-    const { createPublicClient, MEDIA_LINK_SECONDS } = await import("./supabase-public.server");
+    const { createPublicClient } = await import("./supabase-public.server");
     const { data: rows, error: readError } = await createPublicClient()
       .from("article_drafts").select("image_path").eq("is_published", true).in("image_path", data.paths).limit(50);
     if (readError) throw new Error("تعذر تجهيز روابط الصور.");
     const allowed = [...new Set((rows ?? []).map((r) => r.image_path).filter((p): p is string => !!p && data.paths.includes(p)))];
     if (!allowed.length) return { urls };
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: signed, error } = await supabaseAdmin.storage
-      .from("article-images")
-      .createSignedUrls(allowed, MEDIA_LINK_SECONDS);
-    if (error) throw new Error("تعذر تجهيز روابط الصور.");
-    (signed ?? []).forEach((s, i) => {
-      if (s?.signedUrl) urls[allowed[i]!] = s.signedUrl;
-    });
+    for (const path of allowed) {
+      urls[path] = `/api/public/media/article-image?path=${encodeURIComponent(path)}`;
+    }
+    return { urls };
+  });
+
+/** Admin draft images are returned as data, never as reusable storage links. */
+export const getAdminArticleImageUrls = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ paths: z.array(z.string().min(1).max(300).regex(/^[\w./-]+$/)).max(50) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (!isAdmin) throw new Error("هاد الميزة خاصة بالمسؤولين.");
+    const urls: Record<string, string> = {};
+    if (!data.paths.length) return { urls };
+    const { data: rows, error: readError } = await context.supabase
+      .from("article_drafts").select("image_path").in("image_path", data.paths).limit(50);
+    if (readError) throw new Error("تعذر تجهيز صور المسودات.");
+    const allowed = [...new Set((rows ?? []).map((row) => row.image_path)
+      .filter((path): path is string => !!path && data.paths.includes(path)))];
+    for (const path of allowed) {
+      const { data: file, error } = await context.supabase.storage.from("article-images").download(path);
+      if (error || !file) throw new Error("تعذر تجهيز صور المسودات.");
+      const contentType = ["image/jpeg", "image/png", "image/webp"].includes(file.type) ? file.type : "image/jpeg";
+      urls[path] = `data:${contentType};base64,${Buffer.from(await file.arrayBuffer()).toString("base64")}`;
+    }
     return { urls };
   });
 

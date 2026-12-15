@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 
-/** Only the current photo of a publicly visible seeker may be signed. */
+/** Only the current photo of a publicly visible seeker may be served. */
 export const getSeekerAvatarUrls = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ ids: z.array(z.string().uuid()).max(50) }).parse(input))
   .handler(async ({ data }) => {
@@ -29,13 +29,8 @@ export const getSeekerAvatarUrls = createServerFn({ method: "POST" })
       profile.avatar_url.startsWith(`${profile.id}/`) &&
       !profile.avatar_url.split("/").some((part) => part === ".." || part === "."));
     if (!photos.length) return { urls };
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: signed, error: signError } = await supabaseAdmin.storage.from("avatars")
-      .createSignedUrls(photos.map((profile) => profile.avatar_url), 3600);
-    if (signError) throw new Error("تعذر تجهيز صور الكفاءات.");
     for (const photo of photos) {
-      const signedPhoto = signed?.find((item) => item.path === photo.avatar_url);
-      if (signedPhoto?.signedUrl && !signedPhoto.error) urls[photo.id] = signedPhoto.signedUrl;
+      urls[photo.id] = `/api/public/media/seeker-avatar?id=${encodeURIComponent(photo.id)}`;
     }
     return { urls };
   });

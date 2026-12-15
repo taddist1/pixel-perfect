@@ -148,6 +148,13 @@
       "when": 1797164288081,
       "tag": "0020_security_hardening_roles_trust_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797373816346,
+      "tag": "0021_restrict_role_checks_and_trust_activity",
+      "breakpoints": true
     }
   ]
 }
