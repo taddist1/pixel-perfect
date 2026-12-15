@@ -1,0 +1,27 @@
+import { createServerFn } from "@tanstack/react-start";
+import { submitQuoteRequestSchema, quoteRequestMessage } from "@/lib/quote-requests";
+import { isCoffeeDistributor } from "@/lib/distributor-profile";
+import { whatsappUrl } from "@/lib/whatsapp";
+
+/** Public submission: no private records are ever returned to the visitor. */
+export const saveWhatsappQuoteRequest = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => submitQuoteRequestSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { createPublicClient } = await import("@/lib/supabase-public.server");
+    const { data: distributor, error: lookupError } = await createPublicClient()
+      .from("public_seekers").select("id,profession,phone,company_name,full_name")
+      .eq("id", data.distributor_id).maybeSingle();
+    if (lookupError || !distributor?.phone || !isCoffeeDistributor(distributor.profession)) {
+      throw new Error("هاد الموزع ما متاحش دابا. عاود المحاولة من بعد.");
+    }
+    // Privilege is limited to inserting a validated request for a public distributor.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("whatsapp_quote_requests")
+      .upsert(data, { onConflict: "id", ignoreDuplicates: true });
+    if (error) throw new Error("تعذر حفظ الطلب. عاود المحاولة؛ واتساب ما تحلش.");
+    const { data: stored, error: readError } = await supabaseAdmin.from("whatsapp_quote_requests")
+      .select("id").match(data).maybeSingle();
+    if (readError || !stored) throw new Error("تعذر تأكيد حفظ هاد التفاصيل. افتح طلب جديد وحاول مرة أخرى.");
+    const target = distributor.company_name?.trim() || distributor.full_name || "";
+    return { url: whatsappUrl(distributor.phone, `${quoteRequestMessage(data, target)}\n• هاتف التواصل: ${data.phone}`) };
+  });

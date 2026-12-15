@@ -684,6 +684,58 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_quote_requests: {
+        Row: {
+          business_name: string
+          city: string
+          created_at: string
+          distributor_id: string
+          id: string
+          notes: string
+          phone: string
+          products: string
+          quantity: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_name: string
+          city: string
+          created_at?: string
+          distributor_id: string
+          id: string
+          notes?: string
+          phone: string
+          products: string
+          quantity: string
+        }
+        Update: {
+          business_name?: string
+          city?: string
+          created_at?: string
+          distributor_id?: string
+          id?: string
+          notes?: string
+          phone?: string
+          products?: string
+          quantity?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_quote_requests_distributor_id_fkey"
+            columns: ["distributor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_quote_requests_distributor_id_fkey"
+            columns: ["distributor_id"]
+            isOneToOne: false
+            referencedRelation: "public_seekers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       public_seekers: {

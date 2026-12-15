@@ -12,6 +12,14 @@ export const quoteRequestSchema = z.object({
 });
 export type QuoteRequestInput = z.infer<typeof quoteRequestSchema>;
 
+export const savedQuoteRequestSchema = quoteRequestSchema.extend({
+  phone: text("هاتف التواصل", 30).refine((value) => /^\+?[\d\s()-]{8,30}$/.test(value) && value.replace(/\D/g, "").length >= 8, "رقم هاتف غير صالح"),
+});
+export const submitQuoteRequestSchema = savedQuoteRequestSchema.extend({
+  id: z.string().uuid(),
+  distributor_id: z.string().uuid(),
+});
+
 /** The ready WhatsApp message carrying the request details to the distributor. */
 export function quoteRequestMessage(input: QuoteRequestInput, distributorName: string) {
   return [

@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
-import { whatsappUrl } from "@/lib/whatsapp";
-import { quoteRequestMessage, quoteRequestSchema, type QuoteRequestInput } from "@/lib/quote-requests";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { savedQuoteRequestSchema, type QuoteRequestInput } from "@/lib/quote-requests";
+import { saveWhatsappQuoteRequest } from "@/lib/quote-requests.functions";
 import { addProductPhoto, canAddProductPhoto, MAX_PRODUCT_PHOTOS, productPhotoUrls, removeProductPhoto } from "@/lib/product-photos";
 
 const field = "w-full min-w-0 rounded-xl border bg-background px-3 py-2 text-sm";
@@ -78,21 +80,39 @@ export function ProductPhotosEditor({ userId, photos, onChange }: { userId: stri
   );
 }
 
-export function QuoteRequestButton({ distributor }: { distributor: { full_name: string | null; phone: string | null; company_name?: string | null } }) {
+export function QuoteRequestButton({ distributor }: { distributor: { id: string | null; full_name: string | null; phone: string | null; company_name?: string | null } }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<QuoteRequestInput>(empty);
   const [msg, setMsg] = useState("");
-  if (!distributor.phone) return null;
-  const phone = distributor.phone;
+  const [contactPhone, setContactPhone] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [savedUrl, setSavedUrl] = useState("");
+  const requestId = useRef<string | null>(null);
+  const pending = useRef(false);
+  const saveRequest = useServerFn(saveWhatsappQuoteRequest);
+  if (!distributor.phone || !distributor.id) return null;
   const target = distributor.company_name?.trim() || distributor.full_name || "";
 
-  function send(e: React.FormEvent) {
+  async function send(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = quoteRequestSchema.safeParse(form);
+    if (pending.current || !distributor.id) return;
+    const parsed = savedQuoteRequestSchema.safeParse({ ...form, phone: contactPhone });
     if (!parsed.success) return setMsg(parsed.error.issues[0]?.message ?? "راجع المعلومات.");
-    window.open(whatsappUrl(phone, quoteRequestMessage(parsed.data, target)), "_blank", "noopener,noreferrer");
-    setOpen(false);
-    setMsg("تحل واتساب بالطلب ديالك — اضغط «إرسال» فواتساب باش يوصل للموزّع.");
+    pending.current = true;
+    setBusy(true); setMsg("");
+    requestId.current ??= crypto.randomUUID();
+    const popup = window.open("about:blank", "_blank");
+    if (popup) popup.opener = null;
+    try {
+      const result = await saveRequest({ data: { ...parsed.data, id: requestId.current, distributor_id: distributor.id } });
+      setSavedUrl(result.url);
+      if (popup) popup.location.replace(result.url);
+      setOpen(false);
+      setMsg("تحفظ الطلب عند الموزّع فالمنصة. باش تصيفط الرسالة حتى فواتساب، اضغط «إرسال» تما.");
+    } catch {
+      popup?.close();
+      setMsg("تعذر حفظ الطلب. عاود المحاولة؛ واتساب ما تحلش.");
+    } finally { pending.current = false; setBusy(false); }
   }
 
   const set = (key: keyof QuoteRequestInput, value: string) => setForm((current) => ({ ...current, [key]: value }));
@@ -100,22 +120,27 @@ export function QuoteRequestButton({ distributor }: { distributor: { full_name: 
   return (
     <div className="mt-4">
       {!open ? (
-        <button type="button" onClick={() => { setMsg(""); setOpen(true); }} className="block w-full rounded-full bg-accent px-4 py-2 text-sm font-black text-accent-foreground">🧾 طلب عرض ثمن</button>
+        <Button type="button" variant="secondary" onClick={() => { setMsg(""); setSavedUrl(""); requestId.current = null; setOpen(true); }} className="w-full">🧾 طلب عرض ثمن</Button>
       ) : (
-        <form onSubmit={send} className="space-y-2 rounded-2xl border p-3">
+        <form onSubmit={send} className="space-y-2 rounded-lg border p-3">
+          <fieldset disabled={busy} className="min-w-0 space-y-2">
           <p className="text-sm font-black">طلب عرض ثمن{target ? ` من ${target}` : ""}</p>
           <input className={field} required maxLength={120} placeholder="اسم المقهى أو المشروع" value={form.business_name} onChange={(e) => set("business_name", e.target.value)} />
           <input className={field} required maxLength={80} placeholder="مدينة التسليم" value={form.city} onChange={(e) => set("city", e.target.value)} />
+          <input className={field} type="tel" required maxLength={30} aria-label="هاتف التواصل" placeholder="هاتف التواصل" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
           <textarea className={field} required maxLength={500} rows={2} placeholder="المنتوجات المطلوبة: حبوب، مطحونة، كبسولات، العلامة…" value={form.products} onChange={(e) => set("products", e.target.value)} />
           <input className={field} required maxLength={120} placeholder="الكمية التقريبية (مثلاً 20 كيلو فالشهر)" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} />
           <textarea className={field} maxLength={1000} rows={2} placeholder="ملاحظات (اختياري)" value={form.notes} onChange={(e) => set("notes", e.target.value)} />
           <div className="flex gap-2">
-            <button type="submit" className="flex-1 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">إرسال عبر واتساب</button>
-            <button type="button" onClick={() => setOpen(false)} className="rounded-full border px-4 py-2 text-sm font-bold">إلغاء</button>
+            <Button type="submit" className="h-auto flex-1 whitespace-normal">{busy ? "جاري حفظ الطلب…" : "إرسال عبر واتساب"}</Button>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>إلغاء</Button>
           </div>
+          <p className="text-xs text-muted-foreground">بالإرسال، كتشارك تفاصيل الطلب ورقمك مع الموزع وكتحفظ نسخة عنده فالمنصة.</p>
+          </fieldset>
         </form>
       )}
       {msg && <p role="status" className="mt-2 text-xs">{msg}</p>}
+      {savedUrl && <Button asChild variant="outline" className="mt-2"><a href={savedUrl} target="_blank" rel="noopener noreferrer">فتح واتساب</a></Button>}
     </div>
   );
 }

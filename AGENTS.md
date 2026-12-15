@@ -38,4 +38,4 @@
 - Admin registration server functions verify the caller's admin role before using the privileged client; profile RLS stays owner-only.
 - Public media routes recheck publication on every request and stream with no-store; never expose reusable storage links.
 - Distributor details and owner-prefixed product photos live on the profile; photos show only via the rechecking media route.
-- Quote requests open a prefilled WhatsApp message and store nothing; `quote_requests` is retired.
+- Guest quotes save privately before WhatsApp; recipients read them. Old table stays retired.

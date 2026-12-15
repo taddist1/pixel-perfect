@@ -176,6 +176,13 @@
       "when": 1797375902841,
       "tag": "0024_retire_quote_requests_whatsapp_only",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797376426075,
+      "tag": "0025_store_whatsapp_quote_requests",
+      "breakpoints": true
     }
   ]
 }

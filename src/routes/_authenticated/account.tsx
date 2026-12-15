@@ -20,6 +20,7 @@ import { isTechnician, isMachineSkill } from "@/lib/technician-skills";
 import { isCoffeeDistributor, normalizeDistributorProfile, type DistributorProfile } from "@/lib/distributor-profile";
 import { DistributorProfileFields, DistributorProfileSummary } from "@/components/DistributorProfile";
 import { ProductPhotosEditor } from "@/components/QuoteRequest";
+import { SavedQuoteRequests } from "@/components/SavedQuoteRequests";
 import { keepProfessionSkills, skillsForProfession } from "@/lib/profession-skills";
 
 function ReplyBox({ id, onDone }: { id: string; onDone: () => void }) {
@@ -223,6 +224,7 @@ function Account() {
         {msg && <p className="text-center text-sm">{msg}</p>}
       </form>
       <PushToggle />
+      {p.account_type === "seeker" && isCoffeeDistributor(p.profession) && <SavedQuoteRequests userId={user.id} />}
       {p.account_type && <MyRequests userId={user.id} role={p.account_type} />}
       {p.account_type === "owner" && <MyJobs userId={user.id} />}
       {p.account_type === "seeker" && <SeekerExtras userId={user.id} p={p} avatar={avatar} />}
