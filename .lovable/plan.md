@@ -1,33 +1,52 @@
-# MCP connection expiry — read-only findings
+# صفحة تسجيل خاصة بتقنيي ماكينات القهوة
 
-## 1. Session settings
+## الرابط المقترح
+`kahwaty.online/tech` — قصير وساهل يتكتب فالإعلان. الصفحة ما كتبانش فالقائمة الرئيسية؛ كيوصل ليها غير اللي جا من الإعلان أو عندو الرابط.
 
-The available read-only tools do not expose the project's stored Auth configuration values, so the defaults below are not all independently confirmed as the stored values:
+## شنو غادي يشوف الزائر (عربية، مصممة للهاتف أولاً)
+1. **العنوان:** «نتا تقني ديال ماكينات القهوة؟ المقاهي كيقلبو عليك» مع صورة تقني خدام على ماكينة إسبريسو.
+2. **ثلاثة سطور:** زبناء جداد فمدينتك · التسجيل مجاني · المقاهي كيتواصلو معاك مباشرة.
+3. **فورم واحد قصير** كيخلق الحساب وكيعمّر الملف فمرة وحدة:
+   - الاسم
+   - رقم واتساب (‎+212 ثابتة، 9 أرقام)
+   - المدينة (نفس لائحة المدن اللي كتسيّرها من لوحة الإدارة)
+   - الماركات اللي كيصلّح (اختيار متعدد من اللائحة الموجودة: إسبريسو، أوتوماتيكية، مطاحن) — اختياري باش ما يتبلوكاش اللي ماركتو ما كايناش
+   - كلمة سر (6 حروف على الأقل)
+   - المهنة مثبتة «تقني آلات القهوة» وما كتبانش كاختيار.
+4. **زر واتساب** تحت الفورم: «صعيب عليك تكتب؟ تسجّل معانا فواتساب» كيفتح محادثة مع الرقم المعتمد ديال المنصة (‎+212699768078، نفس رقم مساعدة التسجيل) برسالة جاهزة «بغيت نتسجل كتقني فقهوتي».
+5. من بعد النجاح كيتحوّل لحسابو، والملف ديالو عامر (الاسم، الهاتف، المدينة، المهنة، الماركات) وباين فلائحة الكفاءات.
 
-| Setting | Finding |
-| --- | --- |
-| JWT expiry | Supabase default: **3600 seconds (1 hour)**. |
-| Session Time-box | **No current session has a hard `not_after` expiry** (232 sessions checked), consistent with Time-box being disabled. The global stored value was not readable. |
-| Inactivity timeout | Stored value was not readable; Supabase sessions last indefinitely by default unless a positive timeout is configured. |
-| Refresh-token rotation / reuse | Supabase uses one-time rotated refresh tokens; the default reuse interval is **10 seconds**. The stored project values were not readable. |
+## طريقة الدخول المقترحة (الأبسط)
+**رقم الهاتف + كلمة سر** — نفس النظام اللي خدام دابا فالمنصة. رقم واتساب اللي كيكتبو هو نفسو باش غادي يدخل من بعد، يعني حقل واحد زايد فقط (كلمة السر)، بلا إيميل وبلا رسالة تأكيد وبلا SMS (ما كاين حتى خدمة مدفوعة). اللي عندو حساب بنفس الرقم كتبان ليه رسالة ورابط الدخول.
 
-These are Supabase's documented session behaviors and defaults. [Supabase session documentation](https://supabase.com/docs/guides/auth/sessions) · [JWT configuration](https://supabase.com/docs/guides/local-development/cli/config)
+## تتبّع التسجيلات
+- كل حساب جا من هاد الصفحة كيتسجل عليه المصدر «صفحة التقنيين»؛ الحسابات الأخرى كتبقى بلا مصدر (تسجيل عام).
+- فصفحة «التسجيلات» ديال الإدارة: عمود المصدر، فلتر، وعدّاد صغير (شحال جاو من صفحة التقنيين وشحال منهم ملفهم مكتمل) باش تقارن مع التسجيل العام.
+- Google Analytics: حدث التسجيل كيحمل المصدر، وحدث آخر للضغط على زر واتساب.
+- Facebook: حدث «تسجيل مكتمل» من هاد الصفحة باش الإعلان يقدر يحسب النتائج (البيكسل ديجا مركّب فالموقع ولكن دابا ما كيرسل حتى حدث).
 
-## 2. Refresh tokens for Claude
+## شنو غادي يتبدّل
+- صفحة جديدة `/tech`، وزر «سجّل مجاناً» العائم كيتخبى فيها باش ما يديش الزائر للتسجيل العام.
+- إضافة حقل واحد «مصدر التسجيل» للملفات (إضافة فقط، بلا مساس بالبيانات الحالية).
+- صفحة التسجيلات ديال الإدارة: المصدر + الفلتر + العدّاد.
+- التسجيل العام `/auth` ما كيتبدّل فيه والو.
+- الصورة: نعاود نستعمل صورة الصيانة الموجودة فالمنصة (يدين تقني على ماكينة إسبريسو) — بلا تكلفة. إلا بغيتي صورة جديدة فيها التقني باين كامل، قولها ليا عند الموافقة.
 
-**Yes, the OAuth capability is enabled.** Public discovery advertises both `refresh_token` and `offline_access`; every registered Claude client includes the `refresh_token` grant, and Claude's recorded authorization requests include `offline_access`. Supabase documents that its OAuth code exchange returns an access token and refresh token. [OAuth flows](https://supabase.com/docs/guides/auth/oauth-server/oauth-flows)
+## المخاطر والحدود
+- **كلمة السر** باقية حقل لازم؛ شي ناس غادي يوقفو عندها — زر واتساب هو البديل ليهم.
+- **الرقم ما كيتأكدش بـSMS**؛ إلا غلط فرقم، المقاهي ما غاديش يوصلو ليه وما غاديش يقدر يدخل. غادي نبيّن ليه الرقم واضح قبل الإرسال.
+- **«المقاهي كيتواصلو معاك مباشرة»:** حسب قاعدة الخصوصية الحالية، الرقم كيبان غير للمسجلين (واحد بواحد)، ماشي للزوار. النص ما غاديش يوعد بعدد زبناء.
+- **الملف ما غاديش يكون 100%:** سنوات الخبرة والصورة الشخصية كيبقاو للحساب من بعد، يعني فعدّاد «ناقص» ديال الإدارة غادي يبقاو كيبانو، ولكن المهنة والمدينة والهاتف عامرين.
+- **تسجيلات مزورة:** نفس مستوى الحماية ديال التسجيل العام اليوم، بلا زيادة.
+- **تعديل خطوة إنشاء الحساب** فقاعدة البيانات باش يتسجل المصدر: أي غلط فيها يقدر يوقف كل التسجيلات، لذلك غادي تكون محمية ونجربها بحساب تجريبي (الصفحة الجديدة والتسجيل العام بجوج) قبل ما نقول سالينا.
+- خاص **نشر الموقع** قبل ما توجّه الإعلان للرابط الجديد.
 
-This confirms server support, but not whether Claude reliably stores and uses each newly rotated refresh token.
-
-## 3. Likely cause and recommended setting
-
-The normal one-hour JWT expiry should **not** require reconnecting: Claude should refresh it automatically. The most likely failure is Claude losing a rotated refresh token or retrying an old token outside the reuse window; Supabase can then revoke the whole session.
-
-Recommended configuration:
-
-- Leave **JWT expiry at 3600 seconds**; increasing it only postpones refreshing.
-- Keep **Time-box = 0 / disabled** and **Inactivity timeout = 0 / disabled**.
-- Keep **refresh-token rotation enabled**.
-- Keep the **10-second reuse interval** initially. Raising it to **60 seconds** is only a diagnostic workaround for a refresh race, not a guaranteed fix; Supabase does not recommend changing this default.
-
-If both timeouts are already disabled, there is no server-side setting guaranteed to fix this—the next diagnostic step is Claude's refresh-token handling. No changes are included in this plan.
+## تفاصيل تقنية
+- Route جديد `src/routes/tech.tsx` بـ`head()` خاص؛ منطق الفورم فـ`src/lib/technician-signup.ts` (تحقق zod، بناء الـpayload، رابط واتساب) باش يتختبر.
+- `signUp` بالإيميل الاصطناعي `212<9digits>@phone.kahwaty.online` (كل الحسابات الهاتفية الـ120 الحالية مؤكدة، يعني الجلسة كتجي فالحين)، مع `signup_source: "technician_landing"` فالـmetadata. من بعد `update` على الملف بالعميل ديال المستخدم: `account_type: "seeker"`، `profession: "تقني آلات القهوة"`، `city`، `phone`، `skills` (قيم `machineSkill` فقط). إلا فشل الحفظ، زر «عاود الحفظ» بلا إعادة إنشاء الحساب.
+- Migration: `profiles.signup_source text` nullable؛ `handle_new_user` كيقرا `signup_source` من metadata ويقبل غير قيم معروفة (وإلا `NULL`، بلا ما يرمي خطأ)؛ `profiles_account_type_guard` كيمنع غير المدير من تبديل `signup_source` من بعد.
+- `listRegistrations` و`Registration` كيزيدو `signup_source`؛ `registrationCounts` كيزيد عدّاد المصدر.
+- `trackSignUp` كيقبل `source` اختياري؛ `fbq("track","CompleteRegistration")` فقط من هاد الصفحة.
+- إعادة استعمال: `useCities()`، `machineGroups`/`toggleMachineSkill`، `Checkbox`، `whatsappUrl`، `alertOwner`/`notifyNewSignup`، وتنسيق الحقول ديال `/auth`.
+- اختبارات: المهنة مثبتة، الرقم المغربي فقط، الماركات غير من اللائحة، رابط واتساب بالرقم والنص المطلوبين، وعدّاد المصدر. تحقق فعلي بـPlaywright فحجم الهاتف بحساب تجريبي ثم حذفه.
+- `AGENTS.md`: قاعدة واحدة لمصدر التسجيل؛ ذاكرة جديدة للرابط ونص الصفحة.
