@@ -38,4 +38,4 @@
 - Admin registration server functions verify the caller's admin role before using the privileged client; profiles are owner-or-admin readable.
 - `public_seekers` shows distributor numbers only; `reveal_seeker_phone` gives others singly and owns the daily cap.
 - Distributor details and owner-prefixed product photos live on the profile; photos show only via the rechecking media route.
-- Guest quotes claim `claim_quote_request_slot` (owns spam limits), then save privately before WhatsApp. Old table stays retired.
+- Guest quotes claim `claim_quote_request_slot` (owns limits), then save privately before WhatsApp; old table stays retired.
