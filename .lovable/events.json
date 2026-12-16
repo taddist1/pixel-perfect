@@ -2,7 +2,7 @@
   "schema_version": 1,
   "events": {
     "project.sign_up": {
-      "event_schema_version": 1,
+      "event_schema_version": 2,
       "description": "A new account is successfully created using email or phone.",
       "privacy": {
         "contains_pii": false,
@@ -17,11 +17,30 @@
               "phone"
             ],
             "type": "string"
+          },
+          "source": {
+            "enum": [
+              "technician_landing"
+            ],
+            "type": "string"
           }
         },
         "required": [
           "method"
         ],
+        "type": "object"
+      }
+    },
+    "project.technician_whatsapp_click": {
+      "event_schema_version": 1,
+      "description": "A visitor on the technician sign-up page taps the WhatsApp registration button.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
         "type": "object"
       }
     }

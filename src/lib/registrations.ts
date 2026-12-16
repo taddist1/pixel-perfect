@@ -12,6 +12,8 @@ export type Registration = {
   avatar_url: string | null;
   is_available: boolean;
   skills: string[];
+  /** Landing page the account came from; null means the general sign-up. */
+  signup_source: string | null;
 };
 
 /** Count all registered accounts independently from table search and filters. */
@@ -20,6 +22,17 @@ export function registrationCounts(rows: Registration[]) {
   const seekers = rows.filter((row) => row.account_type === "seeker").length;
   const incomplete = rows.filter((row) => missingRegistrationFields(row).length > 0).length;
   return { total: rows.length, owners, seekers, unspecified: rows.length - owners - seekers, incomplete, complete: rows.length - incomplete };
+}
+
+/** Compare a landing page with the general sign-up: accounts created, and how many have profession and city filled. */
+export function signupSourceCounts(rows: Registration[], source: string) {
+  const ready = (row: Registration) => !!row.profession?.trim() && !!row.city?.trim();
+  const fromSource = rows.filter((row) => row.signup_source === source);
+  const general = rows.filter((row) => !row.signup_source);
+  return {
+    source: { total: fromSource.length, ready: fromSource.filter(ready).length },
+    general: { total: general.length, ready: general.filter(ready).length },
+  };
 }
 
 /** Phone accounts sign in with a synthetic email; recover the local number from it. */

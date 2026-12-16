@@ -17,7 +17,7 @@ import { machineSkills } from "@/lib/technician-skills";
 
 const id = "d409995c-64bc-49b8-84cc-83020fbc6da9";
 const incomplete: Registration = { id, created_at: "2026-12-07T11:00:00Z", email: null, login_phone: "0695316024", full_name: "سعيد بوكام",
-  city: null, phone: null, account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [] };
+  city: null, phone: null, account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [], signup_source: null };
 const edit = { id, full_name: "سعيد بوكام", city: "فاس", phone: "0695316024", account_type: "seeker" as const, profession: "بارستا", experience_years: 2, is_available: true, skills: [] };
 
 it("prepares a manual email reminder addressed to an incomplete email registrant", () => {

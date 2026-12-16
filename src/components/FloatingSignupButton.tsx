@@ -25,7 +25,7 @@ export function FloatingSignupButton() {
     };
   }, []);
 
-  if (!isGuest || pathname === "/auth" || pathname === "/reset-password" || pathname.includes("lovable.oauth")) {
+  if (!isGuest || pathname === "/auth" || pathname === "/tech" || pathname === "/reset-password" || pathname.includes("lovable.oauth")) {
     return null;
   }
 

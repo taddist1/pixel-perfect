@@ -89,9 +89,19 @@ export function trackPageView(path: string) {
   });
 }
 
-export function trackSignUp(method: "email" | "phone") {
+export function trackSignUp(method: "email" | "phone", source?: string) {
   // Initialize here as well so direct visits to registration cannot miss the tag.
   initAnalytics();
-  if (typeof window === "undefined" || !loaded) return;
-  window.gtag?.("event", "sign_up", { method });
+  if (typeof window === "undefined") return;
+  // Only landing-page sign-ups report to the ad pixel, so ad results stay separate from general sign-ups.
+  if (source && pixelLoaded) window.fbq?.("track", "CompleteRegistration", { content_name: source });
+  if (!loaded) return;
+  window.gtag?.("event", "sign_up", source ? { method, source } : { method });
+}
+
+export function trackTechnicianWhatsapp() {
+  initAnalytics();
+  if (typeof window === "undefined") return;
+  if (pixelLoaded) window.fbq?.("track", "Contact", { content_name: "technician_landing" });
+  if (loaded) window.gtag?.("event", "technician_whatsapp_click");
 }

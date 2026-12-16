@@ -24,7 +24,7 @@ export const listRegistrations = createServerFn({ method: "GET" })
       if (data.users.length < 1000) break;
     }
     const { data: profiles, error } = await supabaseAdmin.from("profiles")
-      .select("id,full_name,city,phone,account_type,profession,experience_years,avatar_url,is_available,skills").limit(20000);
+      .select("id,full_name,city,phone,account_type,profession,experience_years,avatar_url,is_available,skills,signup_source").limit(20000);
     if (error) throw new Error("تعذر تحميل التسجيلات.");
     const byId = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
     const registrations = users.map((user): Registration => {
@@ -44,6 +44,7 @@ export const listRegistrations = createServerFn({ method: "GET" })
         avatar_url: profile?.avatar_url ?? null,
         is_available: profile?.is_available ?? true,
         skills: profile?.skills ?? [],
+        signup_source: profile?.signup_source ?? null,
       };
     }).sort((a, b) => b.created_at.localeCompare(a.created_at));
     return { registrations };

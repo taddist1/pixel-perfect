@@ -8,9 +8,12 @@ type FollowupProfile = {
   avatar_url: string | null;
 };
 
+/** The platform owner's WhatsApp number for registration help. */
+export const SUPPORT_WHATSAPP = "212699768078";
+
 export function registrationSupportUrl(): string {
   const message = "سلام، بغيت المساعدة باش نكمل معلومات التسجيل ديالي فـ kahwaty.online.";
-  return `https://wa.me/212699768078?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
 
 export function missingProfileFields(profile: FollowupProfile): string[] {

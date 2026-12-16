@@ -9,10 +9,11 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@
 import { professions } from "@/lib/constants";
 import { useCities } from "@/lib/use-cities";
 import { profileFollowupUrl } from "@/lib/profile-followup";
-import { matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, type Registration } from "@/lib/registrations";
+import { matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, signupSourceCounts, type Registration } from "@/lib/registrations";
 import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
 import { TechnicianSkills } from "@/components/TechnicianSkills";
 import { isMachineSkill, isTechnician } from "@/lib/technician-skills";
+import { TECHNICIAN_SOURCE } from "@/lib/technician-signup";
 import { isKnownProfessionSkill, keepProfessionSkills, skillsForProfession } from "@/lib/profession-skills";
 
 const T = "متابعة التسجيلات — قهوتي";
@@ -35,11 +36,14 @@ function Registrations() {
   const [query, setQuery] = useState("");
   const [onlyIncomplete, setOnlyIncomplete] = useState(false);
   const [accountType, setAccountType] = useState("all");
+  const [source, setSource] = useState("all");
   const [editing, setEditing] = useState<string | null>(null);
   const all = data?.registrations ?? [];
   const counts = useMemo(() => registrationCounts(all), [all]);
+  const sources = useMemo(() => signupSourceCounts(all, TECHNICIAN_SOURCE), [all]);
   const shown = all.filter((row) => matchesRegistration(row, query)
     && (accountType === "all" || (accountType === "unspecified" ? row.account_type === null : row.account_type === accountType))
+    && (source === "all" || (source === "general" ? !row.signup_source : row.signup_source === source))
     && (!onlyIncomplete || missingRegistrationFields(row).length));
 
   return (
@@ -67,6 +71,13 @@ function Registrations() {
                 </div>
               ))}
             </dl>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2" aria-label="مقارنة مصادر التسجيل">
+              {([["صفحة التقنيين", sources.source], ["التسجيل العام", sources.general]] as const).map(([label, value]) => (
+                <p key={label} className="rounded-xl border bg-card px-4 py-3 text-sm">
+                  <span className="font-black">{label}:</span> {value.total} حساب · {value.ready} عامرين المهنة والمدينة
+                </p>
+              ))}
+            </div>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <label className="relative min-w-56 flex-1">
                 <span className="sr-only">البحث بالاسم أو الهاتف</span>
@@ -83,6 +94,14 @@ function Registrations() {
                   <SelectItem value="unspecified">نوع الحساب غير محدد</SelectItem>
                 </SelectContent>
               </Select>
+              <Select value={source} onValueChange={setSource}>
+                <SelectTrigger aria-label="مصدر التسجيل" className="w-full sm:w-52"><SelectValue /></SelectTrigger>
+                <SelectContent dir="rtl">
+                  <SelectItem value="all">جميع المصادر</SelectItem>
+                  <SelectItem value={TECHNICIAN_SOURCE}>صفحة التقنيين</SelectItem>
+                  <SelectItem value="general">التسجيل العام</SelectItem>
+                </SelectContent>
+              </Select>
               <label className="flex items-center gap-2 text-sm font-bold">
                 <input type="checkbox" checked={onlyIncomplete} onChange={(e) => setOnlyIncomplete(e.target.checked)} className="h-4 w-4" />
                 الملفات الناقصة فقط ({counts.incomplete})
@@ -93,13 +112,13 @@ function Registrations() {
               <Table aria-label="جميع الحسابات المسجلة" className="min-w-[1050px]">
                 <TableHeader>
                   <TableRow>
-                    {["#", "الاسم", "نوع الحساب", "رقم الهاتف", "البريد الإلكتروني", "المدينة", "المهنة", "تاريخ التسجيل", "حالة الملف", "الإجراءات"].map((label) => (
+                    {["#", "الاسم", "نوع الحساب", "رقم الهاتف", "البريد الإلكتروني", "المدينة", "المهنة", "المصدر", "تاريخ التسجيل", "حالة الملف", "الإجراءات"].map((label) => (
                       <TableHead key={label} className="whitespace-nowrap text-start font-bold">{label}</TableHead>
                     ))}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {shown.length === 0 && <TableRow><TableCell colSpan={10} className="p-8 text-center">ما لقينا حتى مسجل بهاد البحث.</TableCell></TableRow>}
+                  {shown.length === 0 && <TableRow><TableCell colSpan={11} className="p-8 text-center">ما لقينا حتى مسجل بهاد البحث.</TableCell></TableRow>}
                   {shown.map((row, index) => (
                     <RegistrationRow key={row.id} row={row} number={index + 1} open={editing === row.id}
                       onToggle={() => setEditing(editing === row.id ? null : row.id)} onSaved={() => setEditing(null)} />
@@ -130,6 +149,7 @@ function RegistrationRow({ row, number, open, onToggle, onSaved }: { row: Regist
         <TableCell className="max-w-52 break-all"><span dir="ltr">{row.email || "—"}</span></TableCell>
         <TableCell className="min-w-24">{row.city || "—"}</TableCell>
         <TableCell className="min-w-28">{row.account_type === "seeker" ? row.profession || "—" : "—"}</TableCell>
+        <TableCell className="whitespace-nowrap">{row.signup_source === TECHNICIAN_SOURCE ? "صفحة التقنيين" : "عام"}</TableCell>
         <TableCell className="whitespace-nowrap">{new Date(row.created_at).toLocaleDateString("ar-MA")}</TableCell>
         <TableCell className="min-w-48 max-w-64">
           <p className={`font-bold ${missing.length ? "text-destructive" : "text-primary"}`}>{missing.length ? "ملف ناقص" : "مكتمل ✓"}</p>
@@ -149,7 +169,7 @@ function RegistrationRow({ row, number, open, onToggle, onSaved }: { row: Regist
           </div>
         </TableCell>
       </TableRow>
-      {open && <TableRow><TableCell colSpan={10} className="p-4"><div className="max-w-3xl"><RegistrationEditor row={row} onSaved={onSaved} /></div></TableCell></TableRow>}
+      {open && <TableRow><TableCell colSpan={11} className="p-4"><div className="max-w-3xl"><RegistrationEditor row={row} onSaved={onSaved} /></div></TableCell></TableRow>}
     </Fragment>
   );
 }

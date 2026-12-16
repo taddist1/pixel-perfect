@@ -370,6 +370,7 @@ export type Database = {
           phone: string | null
           product_photos: string[]
           profession: string | null
+          signup_source: string | null
           skills: string[]
           updated_at: string
         }
@@ -392,6 +393,7 @@ export type Database = {
           phone?: string | null
           product_photos?: string[]
           profession?: string | null
+          signup_source?: string | null
           skills?: string[]
           updated_at?: string
         }
@@ -413,6 +415,7 @@ export type Database = {
           phone?: string | null
           product_photos?: string[]
           profession?: string | null
+          signup_source?: string | null
           skills?: string[]
           updated_at?: string
         }

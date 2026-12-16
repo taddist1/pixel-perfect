@@ -197,6 +197,13 @@
       "when": 1797415213738,
       "tag": "0027_protect_seeker_phones_and_throttle_quotes",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797457385838,
+      "tag": "0028_track_signup_source",
+      "breakpoints": true
     }
   ]
 }

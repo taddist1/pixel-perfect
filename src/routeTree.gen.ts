@@ -20,6 +20,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SeekersRouteImport } from './routes/seekers'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TechRouteImport } from './routes/tech'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
@@ -94,6 +95,11 @@ const SeekersRoute = SeekersRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TechRoute = TechRouteImport.update({
+  id: '/tech',
+  path: '/tech',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VideosRoute = VideosRouteImport.update({
@@ -225,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/seekers': typeof SeekersRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tech': typeof TechRoute
   '/videos': typeof VideosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -258,6 +265,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/seekers': typeof SeekersRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tech': typeof TechRoute
   '/videos': typeof VideosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -293,6 +301,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/seekers': typeof SeekersRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tech': typeof TechRoute
   '/videos': typeof VideosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
@@ -328,6 +337,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/seekers'
     | '/sitemap.xml'
+    | '/tech'
     | '/videos'
     | '/.well-known/oauth-protected-resource'
     | '/account'
@@ -361,6 +371,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/seekers'
     | '/sitemap.xml'
+    | '/tech'
     | '/videos'
     | '/.well-known/oauth-protected-resource'
     | '/account'
@@ -395,6 +406,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/seekers'
     | '/sitemap.xml'
+    | '/tech'
     | '/videos'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/account'
@@ -430,6 +442,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SeekersRoute: typeof SeekersRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TechRoute: typeof TechRoute
   VideosRoute: typeof VideosRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -522,6 +535,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tech': {
+      id: '/tech'
+      path: '/tech'
+      fullPath: '/tech'
+      preLoaderRoute: typeof TechRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/videos': {
@@ -711,6 +731,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SeekersRoute: SeekersRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TechRoute: TechRoute,
   VideosRoute: VideosRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
