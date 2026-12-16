@@ -28,7 +28,7 @@
 - AI educational videos live in `ai_videos` as ordered 10s scene clips in the private `ai-videos` bucket, generated one step per admin-page call to `advanceAiVideo` and played back-to-back, because the Worker has no background jobs or ffmpeg to stitch clips.
 - Generate AI clips with the typed Gateway SDK using reference-to-video input from the previous stored clip and an optional shared image stored on the first scene; preserve a common continuity prompt, because independent text-only clips drift in identity, setting and voice. Do not use extend outputs as new playlist clips, as they may include previous footage; exact endpoint frames and separate audio references are not supported by the current Omni contract.
 - Require explicit generation confirmation and per-page in-memory consent before advancing AI jobs, because opening the admin page must not trigger paid clips automatically.
-- Derive new AI video durations from narration using the shared twenty-word-per-ten-second estimator, reject oversized scripts before prompt generation, and store duration from actual scene count; this keeps preview estimates and server enforcement aligned without truncating narration.
+- Derive AI video durations from narration with the shared estimator, reject oversized scripts before prompt generation, and store duration from actual scene count, so preview and server agree.
 - ClipPlayer serves public clips after publication checks and admin AI previews after per-request bearer/admin checks; never expose reusable storage links.
 - Render draft article bodies and admin previews through shared ArticleContent using react-markdown without raw HTML; permit image data URLs only on image sources, because encoded illustrations must render without enabling executable content.
 - Signup alerts use authenticated server code and a fixed owner template; only the caller's fresh account can trigger its deduped email, after confirmation when needed.
@@ -39,4 +39,4 @@
 - `public_seekers` shows distributor numbers only; `reveal_seeker_phone` gives others singly and owns the daily cap.
 - Distributor details and owner-prefixed product photos live on the profile; photos show only via the rechecking media route.
 - Guest quotes claim `claim_quote_request_slot` (owns limits), then save privately before WhatsApp; old table stays retired.
-- Landing-page sign-ups pass `signup_source` in auth metadata; `handle_new_user` allowlists it and the profile guard freezes it for non-admins, so sources stay trustworthy. New landings extend that allowlist.
+- Landing sign-ups send `signup_source`; `handle_new_user` allowlists it and the profile guard freezes it.
