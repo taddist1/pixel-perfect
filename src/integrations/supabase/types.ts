@@ -314,6 +314,43 @@ export type Database = {
         }
         Relationships: []
       }
+      phone_reveals: {
+        Row: {
+          created_at: string
+          day: string
+          seeker_id: string
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          seeker_id: string
+          viewer_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          seeker_id?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "phone_reveals_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "phone_reveals_seeker_id_fkey"
+            columns: ["seeker_id"]
+            isOneToOne: false
+            referencedRelation: "public_seekers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           account_type: Database["public"]["Enums"]["account_type"] | null
@@ -326,6 +363,7 @@ export type Database = {
           distribution_products: string | null
           experience_years: number | null
           full_name: string | null
+          hide_phone: boolean
           id: string
           is_available: boolean
           order_terms: string | null
@@ -347,6 +385,7 @@ export type Database = {
           distribution_products?: string | null
           experience_years?: number | null
           full_name?: string | null
+          hide_phone?: boolean
           id: string
           is_available?: boolean
           order_terms?: string | null
@@ -367,6 +406,7 @@ export type Database = {
           distribution_products?: string | null
           experience_years?: number | null
           full_name?: string | null
+          hide_phone?: boolean
           id?: string
           is_available?: boolean
           order_terms?: string | null
@@ -403,6 +443,28 @@ export type Database = {
           id?: string
           p256dh?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      quote_request_attempts: {
+        Row: {
+          client_key: string | null
+          created_at: string
+          phone_key: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_key?: string | null
+          created_at?: string
+          phone_key: string
+          request_id: string
+        }
+        Update: {
+          client_key?: string | null
+          created_at?: string
+          phone_key?: string
+          request_id?: string
         }
         Relationships: []
       }
@@ -741,6 +803,7 @@ export type Database = {
       public_seekers: {
         Row: {
           avatar_url: string | null
+          can_contact: boolean | null
           city: string | null
           company_name: string | null
           created_at: string | null
@@ -749,6 +812,7 @@ export type Database = {
           distribution_products: string | null
           experience_years: number | null
           full_name: string | null
+          has_phone: boolean | null
           id: string | null
           is_available: boolean | null
           order_terms: string | null
@@ -760,6 +824,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          can_contact?: never
           city?: string | null
           company_name?: string | null
           created_at?: string | null
@@ -768,16 +833,18 @@ export type Database = {
           distribution_products?: string | null
           experience_years?: number | null
           full_name?: string | null
+          has_phone?: never
           id?: string | null
           is_available?: boolean | null
           order_terms?: string | null
-          phone?: string | null
+          phone?: never
           product_photos?: string[] | null
           profession?: string | null
           skills?: string[] | null
         }
         Update: {
           avatar_url?: string | null
+          can_contact?: never
           city?: string | null
           company_name?: string | null
           created_at?: string | null
@@ -786,10 +853,11 @@ export type Database = {
           distribution_products?: string | null
           experience_years?: number | null
           full_name?: string | null
+          has_phone?: never
           id?: string | null
           is_available?: boolean | null
           order_terms?: string | null
-          phone?: string | null
+          phone?: never
           product_photos?: string[] | null
           profession?: string | null
           skills?: string[] | null
@@ -830,6 +898,10 @@ export type Database = {
     }
     Functions: {
       accept_service_call: { Args: { _id: string }; Returns: boolean }
+      claim_quote_request_slot: {
+        Args: { _client_key: string; _phone_key: string; _request_id: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -837,6 +909,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      reveal_seeker_phone: { Args: { _seeker_id: string }; Returns: string }
       seeker_trust_stats: {
         Args: Record<PropertyKey, never>
         Returns: {

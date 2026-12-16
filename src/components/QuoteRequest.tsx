@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { savedQuoteRequestSchema, type QuoteRequestInput } from "@/lib/quote-requests";
+import { QUOTE_LIMIT_MESSAGE, savedQuoteRequestSchema, type QuoteRequestInput } from "@/lib/quote-requests";
 import { saveWhatsappQuoteRequest } from "@/lib/quote-requests.functions";
 import { addProductPhoto, canAddProductPhoto, MAX_PRODUCT_PHOTOS, productPhotoUrls, removeProductPhoto } from "@/lib/product-photos";
 
@@ -109,9 +109,10 @@ export function QuoteRequestButton({ distributor }: { distributor: { id: string 
       if (popup) popup.location.replace(result.url);
       setOpen(false);
       setMsg("تحفظ الطلب عند الموزّع فالمنصة. باش تصيفط الرسالة حتى فواتساب، اضغط «إرسال» تما.");
-    } catch {
+    } catch (error) {
       popup?.close();
-      setMsg("تعذر حفظ الطلب. عاود المحاولة؛ واتساب ما تحلش.");
+      const limited = error instanceof Error && error.message.includes(QUOTE_LIMIT_MESSAGE);
+      setMsg(limited ? QUOTE_LIMIT_MESSAGE : "تعذر حفظ الطلب. عاود المحاولة؛ واتساب ما تحلش.");
     } finally { pending.current = false; setBusy(false); }
   }
 

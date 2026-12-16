@@ -20,6 +20,13 @@ export const submitQuoteRequestSchema = savedQuoteRequestSchema.extend({
   distributor_id: z.string().uuid(),
 });
 
+export const QUOTE_LIMIT_MESSAGE = "صيفطتي بزاف ديال الطلبات فوقت قصير. عاود المحاولة من بعد ساعة.";
+
+/** Same number in any common format (06…, +2126…, spaces) maps to one throttle key. */
+export function quotePhoneKey(phone: string) {
+  return phone.replace(/\D/g, "").slice(-9);
+}
+
 /** The ready WhatsApp message carrying the request details to the distributor. */
 export function quoteRequestMessage(input: QuoteRequestInput, distributorName: string) {
   return [

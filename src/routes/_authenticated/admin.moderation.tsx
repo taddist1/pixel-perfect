@@ -29,7 +29,8 @@ function Moderation() {
   async function load() {
     const [r, s, a] = await Promise.all([
       supabase.from("reviews").select("*").order("created_at", { ascending: false }),
-      supabase.from("public_seekers").select("id,full_name,city,phone,avatar_url,profession,experience_years,skills"),
+      // Admins read full profiles (including numbers) directly; the public listing hides them.
+      supabase.from("profiles").select("id,full_name,city,phone,avatar_url,profession,experience_years,skills").eq("account_type", "seeker"),
       supabase.from("trust_adjustments").select("*"),
     ]);
     setReviews((r.data ?? []) as Review[]);

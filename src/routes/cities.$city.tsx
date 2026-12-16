@@ -1,3 +1,4 @@
+import { SeekerContact } from "@/components/SeekerContact";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -33,9 +34,9 @@ export const Route = createFileRoute("/cities/$city")({
   component: CityPage,
 });
 
-type Seeker = DistributorProfile & { id: string; full_name: string | null; profession: string | null; experience_years: number | null; phone: string | null; is_available: boolean | null; skills: string[] | null };
-type Review = { id: string; author_name: string; author_type: "owner" | "seeker" | null; rating: number; comment: string; created_at: string; reply: string | null; quality: number | null; commitment: number | null; communication: number | null; professionalism: number | null; profiles: { full_name: string | null; profession: string | null } | null };
-const REVIEW_SELECT = "id,author_name,author_type,rating,comment,created_at,reply,quality,commitment,communication,professionalism,profiles!inner(full_name,profession,city)";
+type Seeker = DistributorProfile & { id: string; full_name: string | null; profession: string | null; experience_years: number | null; phone: string | null; can_contact?: boolean | null; is_available: boolean | null; skills: string[] | null };
+type Review = { id: string; author_name: string; author_type: "owner" | "seeker" | null; rating: number; comment: string; created_at: string; reply: string | null; quality: number | null; commitment: number | null; communication: number | null; professionalism: number | null; public_seekers: { full_name: string | null; profession: string | null } | null };
+const REVIEW_SELECT = "id,author_name,author_type,rating,comment,created_at,reply,quality,commitment,communication,professionalism,public_seekers!inner(full_name,profession,city)";
 
 function CityPage() {
   const { city } = Route.useParams();
@@ -57,12 +58,12 @@ function CityPage() {
   const [tab, setTab] = useState<"jobs" | "seekers" | "reviews">("seekers");
 
   useEffect(() => {
-    supabase.from("public_seekers").select("id,full_name,profession,experience_years,phone,is_available,skills,company_name,distribution_products,distribution_brands,distribution_areas,order_terms,product_photos").eq("city", city).then(({ data }) => {
+    supabase.from("public_seekers").select("id,full_name,profession,experience_years,phone,can_contact,is_available,skills,company_name,distribution_products,distribution_brands,distribution_areas,order_terms,product_photos").eq("city", city).then(({ data }) => {
       const rows = (data ?? []) as Seeker[];
       setSeekers(rows);
       if (rows.length) setRvSeeker(rows[0]?.id ?? "");
     });
-    supabase.from("reviews").select(REVIEW_SELECT).eq("profiles.city", city).order("created_at", { ascending: false }).then(({ data }) => setReviews((data ?? []) as unknown as Review[]));
+    supabase.from("reviews").select(REVIEW_SELECT).eq("public_seekers.city", city).order("created_at", { ascending: false }).then(({ data }) => setReviews((data ?? []) as unknown as Review[]));
     supabase.auth.getUser().then(({ data: { user: u } }) => {
       if (!u) return;
       setUser({ id: u.id });
@@ -99,7 +100,7 @@ function CityPage() {
     if (error) return setRvMsg(error.code === "23505" ? "سبق ليك قيّمتي هاد الكفاءة." : "ما يمكنش — التقييم كيتقبل غير من بعد خدمة مقبولة.");
     setRvMsg("تم نشر التقييم ✓");
     setRvComment("");
-    const { data } = await supabase.from("reviews").select(REVIEW_SELECT).eq("profiles.city", city).order("created_at", { ascending: false });
+    const { data } = await supabase.from("reviews").select(REVIEW_SELECT).eq("public_seekers.city", city).order("created_at", { ascending: false });
     setReviews((data ?? []) as unknown as Review[]);
   }
 
@@ -162,13 +163,7 @@ function CityPage() {
                   {isTechnician(s.profession) && <MachineSkillsSummary skills={s.skills} />}
                   {isCoffeeDistributor(s.profession) && <DistributorProfileSummary profile={s} profileId={s.id} />}
                   {isCoffeeDistributor(s.profession) && <QuoteRequestButton distributor={s} />}
-                  {s.phone && (
-                    <a href={whatsappUrl(s.phone, `سلام ${s.full_name ?? ""}، شفت ملفك في منصة قهوتي وعندي فرصة عمل ليك.`)}
-                      target="_blank" rel="noopener noreferrer"
-                      className="mt-4 block rounded-full bg-primary px-4 py-2 text-center text-sm font-bold text-primary-foreground">
-                      تواصل عبر واتساب
-                    </a>
-                  )}
+                  <SeekerContact seeker={s} className="mt-4 block rounded-full bg-primary px-4 py-2 text-center text-sm font-bold text-primary-foreground" />
                 </div>
               ))}
             </div>
@@ -246,7 +241,7 @@ function CityPage() {
                       </div>
                       <span className="text-accent">{"★".repeat(r.rating)}<span className="opacity-30">{"★".repeat(5 - r.rating)}</span></span>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">عن {r.profiles?.full_name ?? "كفاءة"}{r.profiles?.profession ? ` · ${r.profiles.profession}` : ""}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">عن {r.public_seekers?.full_name ?? "كفاءة"}{r.public_seekers?.profession ? ` · ${r.public_seekers.profession}` : ""}</p>
                     {r.quality != null && (
                       <div className="mt-2 grid grid-cols-2 gap-1 text-xs">
                         {criteria.map(([k, label]) => <span key={k}>{label}: <b className="text-accent">{r[k]}/5</b></span>)}

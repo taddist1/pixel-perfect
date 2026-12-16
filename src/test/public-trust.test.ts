@@ -34,3 +34,9 @@ it("excludes hidden reviews and keeps full precision for scoring", () => {
   expect(reviewSummaries(reviews)).toEqual({ one: { avg: 4.5, n: 2 } });
   expect(trustScore({ profile, ratingAvg: reviewAverage(reviews) }).score).toBe(94);
 });
+
+it("counts a hidden phone number as filled in on public listings", () => {
+  const { phone: _phone, ...listed } = profile;
+  expect(publicTrustScore({ profile: { ...listed, has_phone: true }, ratingAvg: 5 }).score).toBe(100);
+  expect(publicTrustScore({ profile: { ...listed, has_phone: false }, ratingAvg: 5 }).score).toBe(94);
+});

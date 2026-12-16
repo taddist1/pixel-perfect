@@ -48,7 +48,7 @@ export const Route = createFileRoute("/_authenticated/account")({
   component: Account,
 });
 
-type P = DistributorProfile & { full_name: string | null; city: string | null; phone: string | null; account_type: "owner" | "seeker" | null; profession: string | null; experience_years: number | null; avatar_url: string | null; is_available: boolean; skills: string[] };
+type P = DistributorProfile & { full_name: string | null; city: string | null; phone: string | null; hide_phone?: boolean; account_type: "owner" | "seeker" | null; profession: string | null; experience_years: number | null; avatar_url: string | null; is_available: boolean; skills: string[] };
 
 function Account() {
   const cities = useCities();
@@ -178,6 +178,14 @@ function Account() {
           <option value="">اختر المدينة</option>{cities.map((c) => <option key={c}>{c}</option>)}
         </select>
         <input className={input} dir="ltr" placeholder="06XXXXXXXX" value={p.phone ?? ""} onChange={(e) => set("phone", e.target.value)} />
+        {p.account_type === "seeker" && (isCoffeeDistributor(p.profession) ? (
+          <p className="text-xs text-muted-foreground">رقم الموزّع كيبان للجميع باش يوصلوك طلبات عروض الثمن.</p>
+        ) : (
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={!!p.hide_phone} onChange={(e) => set("hide_phone", e.target.checked)} />
+            <span>إخفاء رقم الهاتف ديالي <span className="block text-xs text-muted-foreground">الرقم ما كيبانش للزوار؛ المسجلين فقط كيطلبوه واحد بواحد. إلا خبّيتيه، ما يقدر حتى واحد يطلبو.</span></span>
+          </label>
+        ))}
         {p.account_type === "seeker" && (
           <>
             <div className="grid grid-cols-2 gap-3">

@@ -190,6 +190,13 @@
       "when": 1797409083082,
       "tag": "0026_restrict_push_destinations_and_retire_request_trust",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797415213738,
+      "tag": "0027_protect_seeker_phones_and_throttle_quotes",
+      "breakpoints": true
     }
   ]
 }

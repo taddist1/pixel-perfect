@@ -1,13 +1,14 @@
 // مؤشر الثقة: إكمال الملف 40% + متوسط التقييمات الظاهرة 60% + تعديل الإدارة
 export type TrustInput = {
-  profile: { full_name?: string | null; city?: string | null; phone?: string | null; avatar_url?: string | null; profession?: string | null; experience_years?: number | null; skills?: string[] | null };
+  profile: { full_name?: string | null; city?: string | null; phone?: string | null; has_phone?: boolean | null; avatar_url?: string | null; profession?: string | null; experience_years?: number | null; skills?: string[] | null };
   ratingAvg?: number | null | undefined;
   adjustment?: number | null | undefined;
 };
 
 /** Job requests are conversations, not verified work, and never affect trust. */
+/** Public listings hide numbers, so they report has_phone instead of the number itself. */
 export function trustScore({ profile: p, ratingAvg, adjustment }: TrustInput) {
-  const checks = [p.full_name, p.city, p.phone, p.avatar_url, p.profession, p.experience_years != null, (p.skills ?? []).length > 0];
+  const checks = [p.full_name, p.city, p.phone || p.has_phone, p.avatar_url, p.profession, p.experience_years != null, (p.skills ?? []).length > 0];
   const completion = checks.filter(Boolean).length / checks.length;
   const rating = ratingAvg ? ratingAvg / 5 : 0;
   const raw = Math.round(completion * 40 + rating * 60 + (adjustment ?? 0));

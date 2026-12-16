@@ -3,8 +3,8 @@ import { readLocalPreference } from "@/lib/browser-storage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { whatsappUrl } from "@/lib/whatsapp";
 import { flushPush } from "@/lib/push.functions";
+import { SeekerContact } from "@/components/SeekerContact";
 import { publicTrustScore, reviewSummaries } from "@/lib/trust";
 import { getSeekerAvatarUrls } from "@/lib/seeker-avatars.functions";
 import { SeekerAvatar } from "@/components/SeekerAvatar";
@@ -48,6 +48,8 @@ type Seeker = DistributorProfile & {
   experience_years: number | null;
   avatar_url: string | null;
   phone: string | null;
+  has_phone?: boolean | null;
+  can_contact?: boolean | null;
   is_available: boolean | null;
   skills: string[] | null;
 };
@@ -229,16 +231,7 @@ function Seekers() {
                 {isCoffeeDistributor(s.profession) && <DistributorProfileSummary profile={s} profileId={s.id} />}
                 {isCoffeeDistributor(s.profession) && <QuoteRequestButton distributor={s} />}
                 <RequestButton seeker={s} />
-                {s.phone && (
-                  <a
-                    href={whatsappUrl(s.phone, `سلام ${s.full_name ?? ""}، شفت ملفك في منصة قهوتي وعندي فرصة عمل ليك.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 block rounded-full border px-4 py-2 text-center text-sm font-bold"
-                  >
-                    تواصل عبر واتساب
-                  </a>
-                )}
+                <SeekerContact seeker={s} className="mt-2 block rounded-full border px-4 py-2 text-center text-sm font-bold" />
               </div>
             ))}
           </div>

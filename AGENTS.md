@@ -35,7 +35,9 @@
 - Profile avatars use browser-side image resizing and caller-scoped storage/profile writes in profile-avatar; persist the path before preview success and block form saves during upload, so camera photos fit storage limits and survive reload without overwriting pending uploads.
 - Public seeker avatars use bounded ID batches and owner-prefixed paths; the media route rechecks public visibility before streaming.
 - Profile followup centralizes manual WhatsApp links for admin reminders and account registration support; no automatic sends.
-- Admin registration server functions verify the caller's admin role before using the privileged client; profile RLS stays owner-only.
+- Admin registration server functions verify the caller's admin role before using the privileged client; raw profile rows are readable only by their owner or an admin.
+- Public listings read `public_seekers`, which exposes numbers only for distributors; other numbers come one at a time from the `reveal_seeker_phone` database function, which owns the daily cap, so no client or server path can bulk-read them.
+- Guest quote saves first claim a slot through `claim_quote_request_slot`, which owns the per-number and per-connection limits atomically; only a hashed address is kept, briefly.
 - Public media routes recheck publication on every request and stream with no-store; never expose reusable storage links.
 - Distributor details and owner-prefixed product photos live on the profile; photos show only via the rechecking media route.
 - Guest quotes save privately before WhatsApp; recipients read them. Old table stays retired.

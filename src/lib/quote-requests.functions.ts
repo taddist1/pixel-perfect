@@ -1,7 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
-import { submitQuoteRequestSchema, quoteRequestMessage } from "@/lib/quote-requests";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import { submitQuoteRequestSchema, quoteRequestMessage, quotePhoneKey, QUOTE_LIMIT_MESSAGE } from "@/lib/quote-requests";
 import { isCoffeeDistributor } from "@/lib/distributor-profile";
 import { whatsappUrl } from "@/lib/whatsapp";
+
+/** One-way fingerprint of the caller's network address; the address itself is never stored. */
+async function clientKey(): Promise<string | null> {
+  const address = (getRequestHeader("cf-connecting-ip") ?? getRequestHeader("x-forwarded-for")?.split(",")[0])?.trim();
+  if (!address) return null;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`kahwaty-quote:${address}`));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 
 /** Public submission: no private records are ever returned to the visitor. */
 export const saveWhatsappQuoteRequest = createServerFn({ method: "POST" })
@@ -16,6 +25,13 @@ export const saveWhatsappQuoteRequest = createServerFn({ method: "POST" })
     }
     // Privilege is limited to inserting a validated request for a public distributor.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Spam guard: a slot is claimed per phone and per connection before anything is stored.
+    const { data: slot, error: slotError } = await supabaseAdmin.rpc("claim_quote_request_slot", {
+      _request_id: data.id, _phone_key: quotePhoneKey(data.phone), // The database skips the per-connection limit when no address is known (null).
+      _client_key: (await clientKey()) as string,
+    });
+    if (slotError) throw new Error("تعذر حفظ الطلب. عاود المحاولة؛ واتساب ما تحلش.");
+    if (slot !== "ok") throw new Error(QUOTE_LIMIT_MESSAGE);
     const { error } = await supabaseAdmin.from("whatsapp_quote_requests")
       .upsert(data, { onConflict: "id", ignoreDuplicates: true });
     if (error) throw new Error("تعذر حفظ الطلب. عاود المحاولة؛ واتساب ما تحلش.");
