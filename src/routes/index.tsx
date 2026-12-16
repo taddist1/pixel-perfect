@@ -7,7 +7,7 @@ import { openJobsQueryOptions } from "@/lib/jobs-query";
 import { BookOpen, BriefcaseBusiness, ChevronLeft, Coffee, MapPin, Menu, Play, UserRoundSearch, Wrench, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { youtubeThumbnail } from "@/lib/youtube";
-import { matchesProfessionGroup, type ProfessionGroup } from "@/lib/profession-groups";
+import { homeProfessionSections, matchesProfessionGroup, professionGroups, type ProfessionGroup } from "@/lib/profession-groups";
 import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import heroImage from "@/assets/qahwati-barista-hero.jpg";
@@ -30,13 +30,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-
-const roles: { t: string; d: string; group: ProfessionGroup }[] = [
-  { t: "تقني آلات القهوة", d: "إصلاح وصيانة عاجلة قريبة منك", group: "technician" },
-  { t: "بارستا", d: "دوام كامل، جزئي أو ورديات", group: "barista" },
-  { t: "سرباي / نادل", d: "عمّال خدمة بسمعة موثّقة", group: "waiter" },
-  { t: "مهن مساندة", d: "تحميص، نظافة، توصيل، توزيع القهوة، حراسة", group: "support" },
-];
 
 function Index() {
   const cities = useCities();
@@ -178,22 +171,26 @@ function Index() {
             <div><p className="text-sm font-bold text-primary-foreground/70">أرقام تتحدّث مباشرة</p><h2 className="mt-2 text-3xl font-black">الكفاءات في {city}</h2></div>
             <Button asChild variant="secondary"><Link to="/seekers">تصفح الكفاءات <ChevronLeft /></Link></Button>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {roles.map((r) => (
+          {homeProfessionSections.map((section) => (
+            <div key={section.title} className="mt-10 border-t border-primary-foreground/20 pt-6">
+              <h3 className="text-xl font-black">{section.title}</h3>
+              <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {section.groups.map((group) => (
               <Link
-                key={r.t}
+                key={group}
                 to="/seekers"
-                search={{ group: r.group }}
-                aria-label={`تصفح مجموعة ${r.t}`}
-                className="group rounded-lg border border-primary-foreground/20 bg-primary-foreground/5 p-5 transition hover:border-primary-foreground/50 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground"
+                search={{ group }}
+                aria-label={`تصفح ${professionGroups.find((item) => item.id === group)?.label}`}
+                className={`group flex min-w-0 flex-col rounded-lg border p-4 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground sm:p-5 ${group === "distributor" ? "border-primary-foreground/50 bg-primary-foreground text-primary hover:bg-secondary" : "border-primary-foreground/20 bg-primary-foreground/5 hover:border-primary-foreground/50 hover:bg-primary-foreground/10"}`}
               >
-                <div className="text-4xl font-black text-primary-foreground underline decoration-primary-foreground/30 underline-offset-8 group-hover:decoration-primary-foreground">{countFor(r.group)}</div>
-                <div className="mt-3 text-lg font-bold">{r.t}</div>
-                <div className="text-sm opacity-75">{r.d}</div>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold">شوف المجموعة <ChevronLeft className="size-4 transition group-hover:-translate-x-1" /></span>
+                <div className="text-3xl font-black">{countFor(group)}</div>
+                <div className="mb-4 mt-3 text-base font-bold sm:text-lg">{professionGroups.find((item) => item.id === group)?.label}</div>
+                <span className="mt-auto inline-flex items-center gap-1 text-sm font-bold">شوف الكفاءات <ChevronLeft className="size-4 shrink-0 transition group-hover:-translate-x-1" /></span>
               </Link>
             ))}
-          </div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
