@@ -1,0 +1,63 @@
+# Fresh security scan report — Kahwaty
+
+## Scope and limitations
+
+Reviewed latest commit `d45f10e` (approved platform icons); working tree was clean before this review. Fresh basic security checks reported no issues. The fresh production-dependency audit checked 65 packages and returned **56 advisory rows**, grouped below where the same advisory affects multiple dependencies.
+
+**Deep code analysis did not run.** Stored deep-code and deep-MCP results remain stale, as do stored database and supply-chain summaries; their empty findings are not evidence that the latest commit is fully clear. This is a dependency-advisory report, not confirmation that each vulnerability is exploitable on the live site. In particular, Windows and Node-specific advisories may not apply to the deployed Worker runtime.
+
+No code, dependencies, database, settings, policies, or finding statuses were changed. This document reports recommendations only; it does not authorize implementation.
+
+## Findings
+
+Repeated advisory rows are combined, with every affected parent dependency listed. Severity is the scanner's rating. Recommended versions are scanner-reported minimum fixes, not changes already made.
+
+| Finding | Severity | What it affects | Recommended fix |
+|---|---|---|---|
+| cross-spawn: Command injection on Windows when spawning batch files | Critical | `cross-spawn` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `cross-spawn@7.1.0` or a compatible later fixed release. |
+| undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation | High | `undici` through `@ai-sdk/openai 4.0.83`, `ai 7.0.127` | Upgrade vulnerable copies to `undici@7.30.1` or a compatible later fixed release. |
+| undici vulnerable to Denial of Service via unhandled error on excessive content-encodings | High | `undici` through `@ai-sdk/openai 4.0.83`, `ai 7.0.127` | Upgrade vulnerable copies to `undici@7.30.1` or a compatible later fixed release. |
+| undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent | High | `undici` through `@ai-sdk/openai 4.0.83`, `ai 7.0.127` | Upgrade vulnerable copies to `undici@7.30.1` or a compatible later fixed release. |
+| undici vulnerable to cache poisoning and cross-user disclosure via cross-origin redirects | High | `undici` through `@ai-sdk/openai 4.0.83`, `ai 7.0.127` | Upgrade vulnerable copies to `undici@7.30.1` or a compatible later fixed release. |
+| ws: Memory exhaustion DoS via unbounded automatic pong responses | High | `ws` through `@lovable.dev/ai-gateway 0.2.1` | Upgrade vulnerable copies to `ws@8.23.0` or a compatible later fixed release. |
+| MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another | High | `@modelcontextprotocol/server` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@modelcontextprotocol/server@2.3.0` or a compatible later fixed release. |
+| MCP TypeScript SDK: Experimental tasks were not tied to the session that created them | High | `@modelcontextprotocol/sdk` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@modelcontextprotocol/sdk@1.32.0` or a compatible later fixed release. |
+| MCP TypeScript SDK: HTTP server transports and handlers did not limit request body size or JSON-RPC batch length | High | `@modelcontextprotocol/sdk` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@modelcontextprotocol/sdk@1.30.1` or a compatible later fixed release. |
+| MCP TypeScript SDK: HTTP server transports and handlers did not limit request body size or JSON-RPC batch length | High | `@modelcontextprotocol/server` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@modelcontextprotocol/server@2.1.0` or a compatible later fixed release. |
+| MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server | High | `@modelcontextprotocol/sdk` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@modelcontextprotocol/sdk@1.31.0` or a compatible later fixed release. |
+| MCP TypeScript SDK: One HTTP request within the default size limit could exhaust server memory during validation | High | `@modelcontextprotocol/sdk` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@modelcontextprotocol/sdk@1.32.0` or a compatible later fixed release. |
+| MCP TypeScript SDK: One HTTP request within the default size limit could exhaust server memory during validation | High | `@modelcontextprotocol/server` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@modelcontextprotocol/server@2.3.0` or a compatible later fixed release. |
+| Zod can exhaust memory while validating oversized constrained collections | High | `zod` through `@lovable.dev/mcp-js 3.0.5`, `@tanstack/react-start 1.168.60`, `@tanstack/router-plugin 1.168.42` | Upgrade vulnerable copies to `zod@4.6.6` or a compatible later fixed release. |
+| body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body | High | `body-parser` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `body-parser@2.4.0` or a compatible later fixed release. |
+| cross-spawn: Argument injection on Windows via backslashes before a double quote | High | `cross-spawn` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `cross-spawn@7.1.0` or a compatible later fixed release. |
+| cross-spawn: Command injection on Windows when the command is not a plain program name or path | High | `cross-spawn` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `cross-spawn@7.1.1` or a compatible later fixed release. |
+| source-map-js allows event-loop denial of service through indexed source-map section offsets | High | `source-map-js` through `@tailwindcss/vite 4.3.3` | Upgrade vulnerable copies to `source-map-js@1.2.2` or a compatible later fixed release. |
+| JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) — CVE-2026-59870 fix not backported | High | `js-yaml` through `@tanstack/react-start 1.168.60` | Upgrade vulnerable copies to `js-yaml@4.3.1` or a compatible later fixed release. |
+| js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources | High | `js-yaml` through `@tanstack/react-start 1.168.60` | Upgrade vulnerable copies to `js-yaml@4.3.2` or a compatible later fixed release. |
+| Zod can exhaust memory while validating oversized constrained collections | High | `zod` through `zod 4.6.5` | Upgrade vulnerable copies to `4.6.6` or a compatible later fixed release. |
+| undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering | Moderate | `undici` through `@ai-sdk/openai 4.0.83`, `ai 7.0.127` | Upgrade vulnerable copies to `undici@7.30.1` or a compatible later fixed release. |
+| undici vulnerable to Denial of Service via unbounded memory in the EventSource parser | Moderate | `undici` through `@ai-sdk/openai 4.0.83`, `ai 7.0.127` | Upgrade vulnerable copies to `undici@7.30.1` or a compatible later fixed release. |
+| undici vulnerable to Denial of Service via unhandled exception in the decompress interceptor | Moderate | `undici` through `@ai-sdk/openai 4.0.83`, `ai 7.0.127` | Upgrade vulnerable copies to `undici@7.30.1` or a compatible later fixed release. |
+| undici vulnerable to Subresource Integrity bypass via non-lowercase algorithm tokens | Moderate | `undici` through `@ai-sdk/openai 4.0.83`, `ai 7.0.127` | Upgrade vulnerable copies to `undici@7.30.1` or a compatible later fixed release. |
+| @hono/node-server: Backslash in the request path is parsed as a path separator, bypassing path-based access control at a reverse proxy | Moderate | `@hono/node-server` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@hono/node-server@1.19.18` or a compatible later fixed release. |
+| @hono/node-server: `serveStatic` decodes the request path a second time, leading to bypass of middleware on static paths | Moderate | `@hono/node-server` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@hono/node-server@2.1.3` or a compatible later fixed release. |
+| Hono: RegExpRouter skips wildcard middleware for some route sets and for paths with an encoded line terminator | Moderate | `hono` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `hono@>4.13.15` or a compatible later fixed release. |
+| Hono: `csrf()` does not check requests sent by hyperlink auditing (`text/ping`) | Moderate | `hono` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `hono@4.13.16` or a compatible later fixed release. |
+| Hono: `mount()` and `app.mount()` can forward a path that bypasses middleware scoped inside the mount prefix | Moderate | `hono` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `hono@4.13.16` or a compatible later fixed release. |
+| Hono: `validator('form')` skips validation for `multipart/form-data` requests with extra parameters | Moderate | `hono` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `hono@>4.13.15` or a compatible later fixed release. |
+| MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service | Moderate | `@modelcontextprotocol/sdk` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@modelcontextprotocol/sdk@1.32.0` or a compatible later fixed release. |
+| MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service | Moderate | `@modelcontextprotocol/server` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@modelcontextprotocol/server@2.3.0` or a compatible later fixed release. |
+| MCP TypeScript client SDK: HTTP client transports and OAuth requests followed cross-origin redirects and re-sent custom headers and request bodies | Moderate | `@modelcontextprotocol/sdk` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `@modelcontextprotocol/sdk@1.32.0` or a compatible later fixed release. |
+| fast-uri vulnerable to URI scheme spoofing via percent-encoded scheme decoding | Moderate | `fast-uri` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `fast-uri@3.1.9` or a compatible later fixed release. |
+| fast-uri vulnerable to host confusion via unchecked WHATWG host canonicalization | Moderate | `fast-uri` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `fast-uri@3.1.9` or a compatible later fixed release. |
+| ip-address: Address6 matches a zone identifier in quadratic time ahead of its length limit, allowing a single long string to stall the process | Moderate | `ip-address` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `ip-address@>10.7.3` or a compatible later fixed release. |
+| qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS) | Moderate | `qs` through `@lovable.dev/mcp-js 3.0.5` | Upgrade vulnerable copies to `qs@>6.16.0` or a compatible later fixed release. |
+| Seroval: Code injection through a typed array's own constructor property | Moderate | `seroval` through `@tanstack/react-router 1.170.41`, `@tanstack/react-start 1.168.60`, `@tanstack/router-plugin 1.168.42` | Upgrade vulnerable copies to `seroval@1.6.11` or a compatible later fixed release. |
+| Seroval: Script injection through RegExp sources in serialized output | Moderate | `seroval` through `@tanstack/react-router 1.170.41`, `@tanstack/react-start 1.168.60`, `@tanstack/router-plugin 1.168.42` | Upgrade vulnerable copies to `seroval@1.6.10` or a compatible later fixed release. |
+| node-semver has Regular Expression Denial of Service (ReDoS) in range parsing | Moderate | `semver` through `@tanstack/react-start 1.168.60`, `@tanstack/router-plugin 1.168.42` | Upgrade vulnerable copies to `semver@6.3.2` or a compatible later fixed release. |
+
+## Technical recommendation applying to every dependency finding
+
+Update the affected package within its declaring dependency ranges. If a range excludes the fixed version, upgrade the parent package to a compatible release whose range includes it. Do not add unused dependencies or force overrides. Verify all vulnerable copies disappear from the lockfile, then rerun the audit and relevant tests. Prioritize Critical and High findings, while checking deployment reachability before treating development-tool or Windows-only advisories as live-site exposure.
+
+The available fresh-scan tool cannot refresh deep code analysis; a separate fresh deep scan remains necessary before claiming full latest-commit security coverage. No automatic fixes are planned or permitted by this report.
