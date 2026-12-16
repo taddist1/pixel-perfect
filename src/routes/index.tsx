@@ -181,7 +181,7 @@ function Index() {
                 to="/seekers"
                 search={{ group }}
                 aria-label={`تصفح ${professionGroups.find((item) => item.id === group)?.label}`}
-                className={`group flex min-w-0 flex-col rounded-lg border p-4 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground sm:p-5 ${group === "distributor" ? "border-primary-foreground/50 bg-primary-foreground text-primary hover:bg-secondary" : "border-primary-foreground/20 bg-primary-foreground/5 hover:border-primary-foreground/50 hover:bg-primary-foreground/10"}`}
+                className="group flex min-w-0 flex-col rounded-lg border border-primary-foreground/20 bg-primary-foreground/5 p-4 transition hover:border-primary-foreground/50 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground sm:p-5"
               >
                 <div className="text-3xl font-black">{countFor(group)}</div>
                 <div className="mb-4 mt-3 text-base font-bold sm:text-lg">{professionGroups.find((item) => item.id === group)?.label}</div>
