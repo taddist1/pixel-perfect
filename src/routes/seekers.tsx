@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { flushPush } from "@/lib/push.functions";
-import { publicTrustScore } from "@/lib/trust";
+import { publicTrustScore, reviewSummaries } from "@/lib/trust";
 import { getSeekerAvatarUrls } from "@/lib/seeker-avatars.functions";
 import { SeekerAvatar } from "@/components/SeekerAvatar";
 import { MachineFilter, MachineSkillsSummary } from "@/components/TechnicianSkills";
@@ -83,14 +83,8 @@ function Seekers() {
       setRows((data ?? []) as Seeker[]);
       setLoading(false);
     });
-    supabase.from("reviews").select("seeker_id, rating").then(({ data }) => {
-      const acc: Record<string, { sum: number; n: number }> = {};
-      for (const r of data ?? []) {
-        acc[r.seeker_id] = { sum: (acc[r.seeker_id]?.sum ?? 0) + r.rating, n: (acc[r.seeker_id]?.n ?? 0) + 1 };
-      }
-      const out: Record<string, { avg: number; n: number }> = {};
-      for (const [id, v] of Object.entries(acc)) out[id] = { avg: Math.round((v.sum / v.n) * 10) / 10, n: v.n };
-      setRatings(out);
+    supabase.from("reviews").select("seeker_id,rating,is_hidden").then(({ data }) => {
+      setRatings(reviewSummaries(data ?? []));
     });
     supabase.from("public_trust_adjustments" as never).select("seeker_id,adjustment").then(({ data }) => setAdjs(Object.fromEntries(((data ?? []) as { seeker_id: string; adjustment: number }[]).map((x) => [x.seeker_id, x.adjustment]))));
   }, [city]);
@@ -224,7 +218,7 @@ function Seekers() {
                     <span className="rounded-full bg-accent/20 px-3 py-1">خبرة {s.experience_years} سنة</span>
                   )}
                   {ratings[s.id] != null && (
-                    <span className="rounded-full bg-accent/20 px-3 py-1">★ {ratings[s.id]!.avg} ({ratings[s.id]!.n})</span>
+                    <span className="rounded-full bg-accent/20 px-3 py-1">★ {ratings[s.id]!.avg.toFixed(1)} ({ratings[s.id]!.n})</span>
                   )}
                   {(() => { const t = publicTrustScore({ profile: s, ratingAvg: ratings[s.id]?.avg, adjustment: adjs[s.id] }); return (
                     <span className="rounded-full border border-primary/40 px-3 py-1 text-primary" title="مؤشر الثقة">{t.icon} {t.label} · {t.score}</span>

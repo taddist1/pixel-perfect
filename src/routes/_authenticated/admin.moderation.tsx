@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { criteria, trustScore, type CriterionKey } from "@/lib/trust";
+import { criteria, reviewAverage, trustScore, type CriterionKey } from "@/lib/trust";
 import { ProfileFollowup } from "@/components/ProfileFollowup";
 
 const T = "إدارة التقييمات والثقة — قهوتي";
@@ -19,26 +19,21 @@ export const Route = createFileRoute("/_authenticated/admin/moderation")({
 
 type Review = { id: string; seeker_id: string; author_name: string; rating: number; comment: string; reply: string | null; is_hidden: boolean; created_at: string } & Record<CriterionKey, number | null>;
 type Seeker = { id: string; full_name: string | null; city: string | null; phone: string | null; avatar_url: string | null; profession: string | null; experience_years: number | null; skills: string[] | null };
-type Stats = { total: number; answered: number; accepted: number };
-
 function Moderation() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [tab, setTab] = useState<"reviews" | "trust">("reviews");
   const [reviews, setReviews] = useState<Review[]>([]);
   const [seekers, setSeekers] = useState<Seeker[]>([]);
-  const [stats, setStats] = useState<Record<string, Stats>>({});
   const [adj, setAdj] = useState<Record<string, { adjustment: number; note: string }>>({});
 
   async function load() {
-    const [r, s, st, a] = await Promise.all([
+    const [r, s, a] = await Promise.all([
       supabase.from("reviews").select("*").order("created_at", { ascending: false }),
       supabase.from("public_seekers").select("id,full_name,city,phone,avatar_url,profession,experience_years,skills"),
-      supabase.rpc("seeker_trust_stats"),
       supabase.from("trust_adjustments").select("*"),
     ]);
     setReviews((r.data ?? []) as Review[]);
     setSeekers(((s.data ?? []) as Seeker[]).filter((x) => x.id));
-    const so: Record<string, Stats> = {}; for (const x of st.data ?? []) so[x.seeker_id] = x; setStats(so);
     const ao: Record<string, { adjustment: number; note: string }> = {}; for (const x of a.data ?? []) ao[x.seeker_id] = x; setAdj(ao);
   }
 
@@ -55,7 +50,7 @@ function Moderation() {
   if (!isAdmin) return <p className="p-10 text-center">هاد الصفحة خاصة بالمدير. <Link to="/" className="text-primary underline">الرئيسية</Link></p>;
 
   const name = (id: string) => seekers.find((s) => s.id === id)?.full_name ?? "كفاءة";
-  const avgOf = (id: string) => { const rs = reviews.filter((r) => r.seeker_id === id && !r.is_hidden); return rs.length ? rs.reduce((a, r) => a + r.rating, 0) / rs.length : null; };
+  const avgOf = (id: string) => reviewAverage(reviews.filter((r) => r.seeker_id === id));
 
   return (
     <div className="min-h-screen">
@@ -81,7 +76,7 @@ function Moderation() {
 
         {tab === "trust" && (
           <div className="mt-6 space-y-3">
-            {seekers.map((s) => <TrustEditor key={s.id} s={s} avg={avgOf(s.id)} stats={stats[s.id]} current={adj[s.id]} onSaved={load} />)}
+            {seekers.map((s) => <TrustEditor key={s.id} s={s} avg={avgOf(s.id)} current={adj[s.id]} onSaved={load} />)}
           </div>
         )}
       </main>
@@ -132,14 +127,14 @@ function ReviewEditor({ r, seekerName, onSaved }: { r: Review; seekerName: strin
   );
 }
 
-function TrustEditor({ s, avg, stats, current, onSaved }: { s: Seeker; avg: number | null; stats?: Stats | undefined; current?: { adjustment: number; note: string } | undefined; onSaved: () => void }) {
+function TrustEditor({ s, avg, current, onSaved }: { s: Seeker; avg: number | null; current?: { adjustment: number; note: string } | undefined; onSaved: () => void }) {
   const [a, setA] = useState(current?.adjustment ?? 0);
   const [note, setNote] = useState(current?.note ?? "");
   const [msg, setMsg] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const base = trustScore({ profile: s, ratingAvg: avg, stats });
-  const final = trustScore({ profile: s, ratingAvg: avg, stats, adjustment: a });
+  const base = trustScore({ profile: s, ratingAvg: avg });
+  const final = trustScore({ profile: s, ratingAvg: avg, adjustment: a });
 
   async function save() {
     const { error } = await supabase.from("trust_adjustments").upsert({ seeker_id: s.id, adjustment: a, note: note.trim(), updated_at: new Date().toISOString() });

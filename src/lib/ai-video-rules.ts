@@ -5,6 +5,10 @@ export const AI_VIDEO_SCENE_SECONDS = 10;
 export const AI_VIDEO_WORDS_PER_SCENE = 20;
 export const aiVideoCategories = ["القهوة", "الصيانة", "الباريستا", "النادل"] as const;
 
+export function approvedGeneratingVideo<T extends { id: string; status: string }>(videos: readonly T[] | undefined, approvedId: string | null) {
+  return videos?.find((video) => video.status === "generating" && video.id === approvedId);
+}
+
 export function clampDuration(seconds: number) {
   return Math.min(AI_VIDEO_MAX_SECONDS, Math.max(AI_VIDEO_MIN_SECONDS, Math.round(seconds)));
 }

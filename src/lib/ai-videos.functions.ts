@@ -13,12 +13,10 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
   if (!data) throw new Error("هاد الميزة خاصة بالمسؤولين.");
 }
 
-async function signScenes(scenes: Scene[]) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const paths = scenes.map((s) => s.path).filter((p): p is string => Boolean(p));
-  if (!paths.length) return [];
-  const { data } = await supabaseAdmin.storage.from("ai-videos").createSignedUrls(paths, 60 * 60);
-  return (data ?? []).map((d) => d.signedUrl).filter(Boolean) as string[];
+function adminPreviewUrls(videoId: string, scenes: Scene[]) {
+  return scenes
+    .map((scene, index) => scene.path ? `/api/admin/media/ai-video?id=${encodeURIComponent(videoId)}&index=${index}` : null)
+    .filter((url): url is string => Boolean(url));
 }
 
 export const createAiVideo = createServerFn({ method: "POST" })
@@ -141,7 +139,7 @@ export const getAiVideoClips = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { data: row } = await context.supabase.from("ai_videos").select("scenes").eq("id", data.id).single();
-    return { urls: await signScenes((row?.scenes ?? []) as unknown as Scene[]) };
+    return { urls: adminPreviewUrls(data.id, (row?.scenes ?? []) as unknown as Scene[]) };
   });
 
 /** Public: published, finished videos; each playback request rechecks publication. */

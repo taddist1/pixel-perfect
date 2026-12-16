@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { isAllowedPushEndpoint } from "@/lib/push-endpoint";
 
 export const VAPID_PUBLIC_KEY = "BKYkSYxvGHigo9STiHsOxPYm-T0nWpetFZeg0n8nWz0KFf3Anlmagf-PDECzZIUOt7rjiYv-0_xV3tCyxMdoHos";
 
@@ -23,8 +24,9 @@ export async function enablePush(): Promise<"ok" | "denied" | "unsupported" | "s
   const sub = (await reg.pushManager.getSubscription()) ??
     (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC_KEY) }));
   const j = sub.toJSON();
+  if (!j.endpoint || !isAllowedPushEndpoint(j.endpoint)) return "unsupported";
   await supabase.from("push_subscriptions").upsert(
-    { user_id: data.user.id, endpoint: j.endpoint!, p256dh: j.keys!["p256dh"]!, auth: j.keys!["auth"]! },
+    { user_id: data.user.id, endpoint: j.endpoint, p256dh: j.keys!["p256dh"]!, auth: j.keys!["auth"]! },
     { onConflict: "endpoint" },
   );
   return "ok";

@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { professions } from "@/lib/constants";
 import { flushPush } from "@/lib/push.functions";
 import { enablePush, pushSupported } from "@/lib/push-client";
-import { trustScore } from "@/lib/trust";
+import { reviewAverage, trustScore } from "@/lib/trust";
 import { isAbusive } from "@/lib/moderation";
 import { ChangePassword } from "@/components/ChangePassword";
 import { uploadProfileAvatar } from "@/lib/profile-avatar";
@@ -241,30 +241,28 @@ function completion(p: P) {
   ].filter(Boolean) as string[] };
 }
 
-type Review = { id: string; author_name: string; rating: number; comment: string; created_at: string; reply: string | null };
-type Stats = { total: number; answered: number; accepted: number };
+type Review = { id: string; author_name: string; rating: number; comment: string; created_at: string; reply: string | null; is_hidden: boolean };
 
 function SeekerExtras({ userId, p, avatar }: { userId: string; p: P; avatar: string | undefined }) {
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [stats, setStats] = useState<Stats | null>(null);
   const [adjustment, setAdjustment] = useState(0);
-  const load = () => supabase.from("reviews").select("id,author_name,rating,comment,created_at,reply").eq("seeker_id", userId).order("created_at", { ascending: false })
+  const load = () => supabase.from("reviews").select("id,author_name,rating,comment,created_at,reply,is_hidden").eq("seeker_id", userId).order("created_at", { ascending: false })
     .then(({ data }) => setReviews((data ?? []) as Review[]));
   useEffect(() => {
     load();
     supabase.from("public_trust_adjustments" as never).select("adjustment").eq("seeker_id", userId).maybeSingle().then(({ data }) => setAdjustment((data as { adjustment: number } | null)?.adjustment ?? 0));
-    supabase.rpc("seeker_trust_stats").then(({ data }) => setStats((data ?? []).find((s) => s.seeker_id === userId) ?? null));
   }, [userId]);
   const { pct, missing } = completion(p);
-  const avg = reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : null;
-  const trust = trustScore({ profile: { ...p, avatar_url: p.avatar_url }, ratingAvg: avg ? Number(avg) : null, stats, adjustment });
+  const average = reviewAverage(reviews);
+  const avg = average == null ? null : average.toFixed(1);
+  const trust = trustScore({ profile: { ...p, avatar_url: p.avatar_url }, ratingAvg: average, adjustment });
 
   return (
     <div className="mt-6 space-y-6">
       <section className="rounded-3xl border bg-card p-6">
         <div className="flex items-center justify-between"><h2 className="font-black">مؤشر الثقة</h2><span className="font-black text-primary">{trust.icon} {trust.score}/100 · {trust.label}</span></div>
         <div className="mt-3 h-3 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-accent transition-all" style={{ width: `${trust.score}%` }} /></div>
-        <p className="mt-2 text-xs text-muted-foreground">إكمال الملف 20% · الخدمات المقبولة 30% · التقييم 30% · سرعة الرد على الطلبات 20%</p>
+        <p className="mt-2 text-xs text-muted-foreground">إكمال الملف 40% · متوسط التقييمات الظاهرة 60% · طلبات التواصل ما كتأثرش على النتيجة</p>
       </section>
 
       <section className="rounded-3xl border bg-card p-6">

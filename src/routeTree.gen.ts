@@ -34,6 +34,7 @@ import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminRegistrationsRouteImport } from './routes/_authenticated/admin.registrations'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminVideosRouteImport } from './routes/_authenticated/admin.videos'
+import { Route as ApiAdminMediaAiVideoRouteImport } from './routes/api/admin/media/ai-video'
 import { Route as ApiPublicMediaAiVideoRouteImport } from './routes/api/public/media/ai-video'
 import { Route as ApiPublicMediaArticleImageRouteImport } from './routes/api/public/media/article-image'
 import { Route as ApiPublicMediaEducationalVideoRouteImport } from './routes/api/public/media/educational-video'
@@ -172,6 +173,11 @@ const AuthenticatedAdminVideosRoute =
     path: '/admin/videos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiAdminMediaAiVideoRoute = ApiAdminMediaAiVideoRouteImport.update({
+  id: '/api/admin/media/ai-video',
+  path: '/api/admin/media/ai-video',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMediaAiVideoRoute = ApiPublicMediaAiVideoRouteImport.update({
   id: '/api/public/media/ai-video',
   path: '/api/public/media/ai-video',
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
+  '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
   '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
@@ -265,6 +272,7 @@ export interface FileRoutesByTo {
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
+  '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
   '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
@@ -299,6 +307,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/videos': typeof AuthenticatedAdminVideosRoute
+  '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
   '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
@@ -333,6 +342,7 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/videos'
+    | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
     | '/api/public/media/article-image'
     | '/api/public/media/educational-video'
@@ -365,6 +375,7 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/videos'
+    | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
     | '/api/public/media/article-image'
     | '/api/public/media/educational-video'
@@ -398,6 +409,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/registrations'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/videos'
+    | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
     | '/api/public/media/article-image'
     | '/api/public/media/educational-video'
@@ -424,6 +436,7 @@ export interface RootRouteChildren {
   CitiesCityRoute: typeof CitiesCityRoute
   BlogIndexRoute: typeof BlogIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiAdminMediaAiVideoRoute: typeof ApiAdminMediaAiVideoRoute
   ApiPublicMediaAiVideoRoute: typeof ApiPublicMediaAiVideoRoute
   ApiPublicMediaArticleImageRoute: typeof ApiPublicMediaArticleImageRoute
   ApiPublicMediaEducationalVideoRoute: typeof ApiPublicMediaEducationalVideoRoute
@@ -609,6 +622,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVideosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/admin/media/ai-video': {
+      id: '/api/admin/media/ai-video'
+      path: '/api/admin/media/ai-video'
+      fullPath: '/api/admin/media/ai-video'
+      preLoaderRoute: typeof ApiAdminMediaAiVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/media/ai-video': {
       id: '/api/public/media/ai-video'
       path: '/api/public/media/ai-video'
@@ -698,6 +718,7 @@ const rootRouteChildren: RootRouteChildren = {
   CitiesCityRoute: CitiesCityRoute,
   BlogIndexRoute: BlogIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiAdminMediaAiVideoRoute: ApiAdminMediaAiVideoRoute,
   ApiPublicMediaAiVideoRoute: ApiPublicMediaAiVideoRoute,
   ApiPublicMediaArticleImageRoute: ApiPublicMediaArticleImageRoute,
   ApiPublicMediaEducationalVideoRoute: ApiPublicMediaEducationalVideoRoute,

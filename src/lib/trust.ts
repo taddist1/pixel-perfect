@@ -1,27 +1,45 @@
-// مؤشر الثقة: إكمال الملف 20% + الخدمات المكتملة 30% + التقييم 30% + سرعة الرد 20%
+// مؤشر الثقة: إكمال الملف 40% + متوسط التقييمات الظاهرة 60% + تعديل الإدارة
 export type TrustInput = {
   profile: { full_name?: string | null; city?: string | null; phone?: string | null; avatar_url?: string | null; profession?: string | null; experience_years?: number | null; skills?: string[] | null };
   ratingAvg?: number | null | undefined;
-  stats?: { total: number; answered: number; accepted: number } | null | undefined;
   adjustment?: number | null | undefined;
 };
 
-export function trustScore({ profile: p, ratingAvg, stats, adjustment }: TrustInput) {
+/** Job requests are conversations, not verified work, and never affect trust. */
+export function trustScore({ profile: p, ratingAvg, adjustment }: TrustInput) {
   const checks = [p.full_name, p.city, p.phone, p.avatar_url, p.profession, p.experience_years != null, (p.skills ?? []).length > 0];
   const completion = checks.filter(Boolean).length / checks.length;
-  const services = Math.min(stats?.accepted ?? 0, 5) / 5;
   const rating = ratingAvg ? ratingAvg / 5 : 0;
-  const response = stats && stats.total > 0 ? stats.answered / stats.total : 0;
-  const raw = Math.round(completion * 20 + services * 30 + rating * 30 + response * 20 + (adjustment ?? 0));
+  const raw = Math.round(completion * 40 + rating * 60 + (adjustment ?? 0));
   const score = Math.max(0, Math.min(100, raw));
   return { score, ...trustBadge(score) };
 }
 
-export type PublicTrustInput = Omit<TrustInput, "stats">;
+export type PublicTrustInput = TrustInput;
 
-/** Public scores never use private request activity or self-reported completions. */
-export function publicTrustScore({ profile, ratingAvg, adjustment }: PublicTrustInput) {
-  return trustScore({ profile, ratingAvg, adjustment });
+/** Public and account scores share the same verified, visible-review inputs. */
+export function publicTrustScore(input: PublicTrustInput) {
+  return trustScore(input);
+}
+
+export type ReviewRating = { rating: number; is_hidden?: boolean | null };
+
+export function visibleReviews<T extends ReviewRating>(reviews: readonly T[]) {
+  return reviews.filter((review) => !review.is_hidden);
+}
+
+/** Full precision is retained for scoring; only the displayed stars are rounded. */
+export function reviewAverage(reviews: readonly ReviewRating[]) {
+  const visible = visibleReviews(reviews);
+  return visible.length ? visible.reduce((sum, review) => sum + review.rating, 0) / visible.length : null;
+}
+
+export function reviewSummaries(reviews: readonly (ReviewRating & { seeker_id: string })[]) {
+  const grouped = new Map<string, ReviewRating[]>();
+  for (const review of visibleReviews(reviews)) {
+    grouped.set(review.seeker_id, [...(grouped.get(review.seeker_id) ?? []), review]);
+  }
+  return Object.fromEntries([...grouped].map(([id, rows]) => [id, { avg: reviewAverage(rows)!, n: rows.length }]));
 }
 
 export function trustBadge(score: number) {

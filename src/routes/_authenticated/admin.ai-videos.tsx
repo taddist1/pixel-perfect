@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ClipPlayer } from "@/components/ClipPlayer";
 import { advanceAiVideo, createAiVideo, getAiVideoClips, retryAiVideo } from "@/lib/ai-videos.functions";
-import { aiVideoCategories, AI_VIDEO_MAX_SECONDS, narrationTiming } from "@/lib/ai-video-rules";
+import { aiVideoCategories, AI_VIDEO_MAX_SECONDS, approvedGeneratingVideo, narrationTiming } from "@/lib/ai-video-rules";
 import { MAX_REFERENCE_BYTES, type ReferenceImage } from "@/lib/ai-video-continuity";
 
 const T = "مولّد الفيديوهات بالذكاء الاصطناعي — قهوتي";
@@ -64,14 +64,15 @@ function AdminAiVideos() {
   });
 
   const generating = videos.data?.find((v) => v.status === "generating");
+  const approvedGenerating = approvedGeneratingVideo(videos.data, approvedId);
   useEffect(() => {
-    if (!generating || generating.id !== approvedId || running.current) return;
+    if (!approvedGenerating || running.current) return;
     running.current = true;
     let stop = false;
     (async () => {
       while (!stop) {
         try {
-          const r = await advance({ data: { id: generating.id, consent: true } });
+          const r = await advance({ data: { id: approvedGenerating.id, consent: true } });
           if (r.status !== "generating") break;
         } catch (e) {
           setMessage(e instanceof Error ? e.message : "وقع خطأ.");
@@ -84,7 +85,7 @@ function AdminAiVideos() {
       qc.invalidateQueries({ queryKey: ["admin-ai-videos"] });
     })();
     return () => { stop = true; };
-  }, [generating?.id, approvedId]);
+  }, [approvedGenerating?.id, approvedId]);
 
   if (role.isLoading) return <main dir="rtl" className="p-10 text-center">جاري التحقق...</main>;
   if (!role.data) return <main dir="rtl" className="p-10 text-center">هاد الصفحة خاصة بمسؤولي الموقع. <Link to="/" className="text-primary">الرئيسية</Link></main>;
@@ -220,7 +221,7 @@ function AdminAiVideos() {
                   <Button type="button" variant="destructive" size="icon" title="حذف" aria-label="حذف" onClick={() => remove(v.id)}><Trash2 aria-hidden="true" /></Button>
                 </div>
               </div>
-              {preview?.id === v.id && <div className="mt-4"><ClipPlayer urls={preview.urls} autoPlay /></div>}
+              {preview?.id === v.id && <div className="mt-4"><ClipPlayer urls={preview.urls} autoPlay authenticated /></div>}
             </article>
           );
         })}

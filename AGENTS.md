@@ -12,7 +12,7 @@
 - Public opportunity totals, city lists, weekly listings and guest alerts use shared openJobsQueryOptions; count only unfilled jobs within each view's filters, refresh periodically, and never display request failures or loading as zero. Successful job creation, closure, reopening and deletion invalidate the jobs query family; owner history and delivered notifications retain closed records.
 
 - Educational videos are stored as validated YouTube IDs and URLs in `educational_videos`; public reads only published rows, while database policies restrict management to admins, because media stays on YouTube and permissions must remain server-enforced.
-- Notifications are rows created by database triggers in `notifications`; push delivery is a queue flushed by the `flushPush` server function (Web Push via @pushforge/builder, VAPID key in secrets) because the Worker runtime has no background jobs.
+- Notifications are trigger rows; `flushPush` sends Web Push only to validated browser-provider HTTPS endpoints without redirects, because the Worker has no background jobs.
 - Mark visible brand text with both `translate="no"` and `notranslate`, protecting only the name in mixed text so surrounding copy remains translatable.
 - Keep the shared language switch in a dedicated fixed top toolbar with matching space reserved by the root layout, so it never overlaps page navigation.
 - Render bell notification menus with the shared collision-aware Popover in a portal, so both guest and account menus remain inside the viewport.
@@ -29,7 +29,7 @@
 - Generate AI clips with the typed Gateway SDK using reference-to-video input from the previous stored clip and an optional shared image stored on the first scene; preserve a common continuity prompt, because independent text-only clips drift in identity, setting and voice. Do not use extend outputs as new playlist clips, as they may include previous footage; exact endpoint frames and separate audio references are not supported by the current Omni contract.
 - Require explicit generation confirmation and per-page in-memory consent before advancing AI jobs, because opening the admin page must not trigger paid clips automatically.
 - Derive new AI video durations from narration using the shared twenty-word-per-ten-second estimator, reject oversized scripts before prompt generation, and store duration from actual scene count; this keeps preview estimates and server enforcement aligned without truncating narration.
-- Display uploaded and generated educational videos with shared ClipPlayer; public media routes recheck publication per request and stream files without exposing storage links.
+- ClipPlayer serves public clips after publication checks and admin AI previews after per-request bearer/admin checks; never expose reusable storage links.
 - Render draft article bodies and admin previews through shared ArticleContent using react-markdown without raw HTML; permit image data URLs only on image sources, because encoded illustrations must render without enabling executable content.
 - Signup alerts use authenticated server code and a fixed owner template; only the caller's fresh account can trigger its deduped email, after confirmation when needed.
 - Profile avatars use browser-side image resizing and caller-scoped storage/profile writes in profile-avatar; persist the path before preview success and block form saves during upload, so camera photos fit storage limits and survive reload without overwriting pending uploads.

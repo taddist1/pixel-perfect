@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isAllowedPushEndpoint } from "@/lib/push-endpoint";
 
 /** Sends phone/browser push for queued notifications (created by database triggers). */
 export const flushPush = createServerFn({ method: "POST" })
@@ -24,13 +25,21 @@ export const flushPush = createServerFn({ method: "POST" })
     const dead: string[] = [];
     for (const n of queued) {
       for (const s of (subs ?? []).filter((x) => x.user_id === n.user_id)) {
+        if (!isAllowedPushEndpoint(s.endpoint)) {
+          dead.push(s.id);
+          continue;
+        }
         try {
           const req = await buildPushHTTPRequest({
             privateJWK: jwk,
             subscription: { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
             message: { payload: { title: n.title, body: n.body, url: n.url }, adminContact: "mailto:repar.machinescafes@gmail.com" },
           });
-          const r = await fetch(req.endpoint, { method: "POST", headers: req.headers, body: req.body });
+          if (!isAllowedPushEndpoint(req.endpoint)) {
+            dead.push(s.id);
+            continue;
+          }
+          const r = await fetch(req.endpoint, { method: "POST", headers: req.headers, body: req.body, redirect: "error" });
           if (r.status === 404 || r.status === 410) dead.push(s.id);
           else if (r.ok) sent++;
         } catch (e) {
