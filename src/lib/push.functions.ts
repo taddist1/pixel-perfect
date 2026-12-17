@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isAllowedPushEndpoint } from "@/lib/push-endpoint";
+import { jobRequestNotice } from "@/lib/job-request-notice";
 
 /** Sends phone/browser push for queued notifications (created by database triggers). */
 export const flushPush = createServerFn({ method: "POST" })
@@ -33,7 +34,8 @@ export const flushPush = createServerFn({ method: "POST" })
           const req = await buildPushHTTPRequest({
             privateJWK: jwk,
             subscription: { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-            message: { payload: { title: n.title, body: n.body, url: n.url }, adminContact: "mailto:repar.machinescafes@gmail.com" },
+            // Also protects pending notifications created before the fixed database templates.
+            message: { payload: jobRequestNotice(n.url) ?? { title: n.title, body: n.body, url: n.url }, adminContact: "mailto:repar.machinescafes@gmail.com" },
           });
           if (!isAllowedPushEndpoint(req.endpoint)) {
             dead.push(s.id);

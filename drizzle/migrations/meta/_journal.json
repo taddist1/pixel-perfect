@@ -204,6 +204,20 @@
       "when": 1797457385838,
       "tag": "0028_track_signup_source",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797543742838,
+      "tag": "0029_protect_job_request_notification_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797543793120,
+      "tag": "0030_verify_job_request_notification_protection",
+      "breakpoints": true
     }
   ]
 }
