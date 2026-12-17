@@ -22,7 +22,7 @@
 --     CREATE TEMP TABLE job_notice_regression (LIKE public.job_requests INCLUDING DEFAULTS) ON COMMIT DROP;
 --     CREATE TRIGGER test_job_notice AFTER INSERT OR UPDATE ON job_notice_regression
 --     FOR EACH ROW EXECUTE FUNCTION public.notify_job_request();
--- 
+--
 --     FOR n IN 1..4 LOOP
 --       INSERT INTO job_notice_regression(owner_id, seeker_id, owner_name, message)
 --       VALUES(people[1], people[2], 'UNTRUSTED NAME', 'UNTRUSTED MESSAGE');
@@ -37,7 +37,7 @@
 --       AND (title <> 'طلب عمل جديد' OR body <> 'توصلتي بطلب عمل جديد. دخل لحسابك باش تشوف التفاصيل.')) THEN
 --       RAISE EXCEPTION 'Request content escaped the fixed template';
 --     END IF;
--- 
+--
 --     UPDATE job_notice_regression SET status = 'accepted', reply = 'UNTRUSTED REPLY';
 --     IF (SELECT count(*) FROM public.notifications WHERE NOT (id = ANY(old_notices))) <> 6 THEN
 --       RAISE EXCEPTION 'Reply notification quota failed';
@@ -46,7 +46,7 @@
 --       AND (title LIKE '%UNTRUSTED%' OR body LIKE '%UNTRUSTED%')) THEN
 --       RAISE EXCEPTION 'Sender content leaked into a notification';
 --     END IF;
--- 
+--
 --     DELETE FROM public.job_request_notice_events
 --     WHERE sender_id = ANY(people) OR recipient_id = ANY(people);
 --     SELECT coalesce(array_agg(id), ARRAY[]::uuid[]) INTO old_notices FROM public.notifications;
