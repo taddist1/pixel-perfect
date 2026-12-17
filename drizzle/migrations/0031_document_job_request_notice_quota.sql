@@ -1,0 +1,1 @@
+COMMENT ON TABLE public.job_request_notice_events IS 'Private job-request notification quota ledger: at most ten per sender and three per recipient per hour. Regression tests are maintained separately in src/test/job-request-notice.sql, not run during database provisioning.';
