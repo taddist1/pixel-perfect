@@ -40,4 +40,3 @@
 - Distributor details and owner-prefixed product photos live on the profile; photos show only via the rechecking media route.
 - Guest quotes claim `claim_quote_request_slot` (owns limits), then save privately before WhatsApp; old table stays retired.
 - Landing sign-ups send `signup_source`; `handle_new_user` allowlists it and the profile guard freezes it.
-- Store: public reads use `souk_public_listings` (no phone); `souk_listings_guard` owns limits/warranty/consent; numbers only via `reveal_listing_phone`.
