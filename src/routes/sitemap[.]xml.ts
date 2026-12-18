@@ -64,6 +64,27 @@ export const Route = createFileRoute("/sitemap.xml")({
           }
         }
 
+        // Active store listings -> /souk/$id pages (sold and hidden ones stay out).
+        const listingRoute = router.routesById["/souk/$id"];
+        if (isSitemapRouteIncluded(listingRoute)) {
+          const { createPublicClient } = await import("@/lib/supabase-public.server");
+          const supabase = createPublicClient();
+          const pageSize = 1000;
+          for (let offset = 0; ; ) {
+            const { data, error } = await supabase.from("souk_public_listings").select("id, updated_at")
+              .eq("status", "active").order("id").range(offset, offset + pageSize - 1);
+            if (error) throw error;
+            if (data.length === 0) break;
+            for (const row of data) {
+              if (!row.id) continue;
+              const location = router.buildLocation({ to: "/souk/$id", params: { id: row.id }, search: () => ({}), hash: "" });
+              const path = sitemapPathForLocation(router, location, "/souk/$id");
+              if (path) entries.push({ path, ...(row.updated_at ? { lastmod: row.updated_at } : {}) });
+            }
+            offset += data.length;
+          }
+        }
+
         // Admin-managed cities -> /cities/$city pages.
         const cityRoute = router.routesById["/cities/$city"];
         if (isSitemapRouteIncluded(cityRoute)) {

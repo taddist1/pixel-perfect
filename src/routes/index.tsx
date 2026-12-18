@@ -1,5 +1,7 @@
 import { useCities } from "@/lib/use-cities";
 import { writeLocalPreference } from "@/lib/browser-storage";
+import { fetchLatestListings } from "@/lib/souk-queries";
+import { formatPrice, listingPhotoUrl, listingTitle } from "@/lib/souk";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -30,6 +32,35 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+
+/** Shown only once the store has listings. */
+function LatestListings() {
+  const { data } = useQuery({ queryKey: ["souk", "latest"], queryFn: () => fetchLatestListings(6) });
+  if (!data?.length) return null;
+  return (
+    <section className="mx-auto max-w-7xl px-5 pt-14 lg:px-8">
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <h2 className="text-2xl font-black md:text-3xl">آخر الماكينات المستعملة</h2>
+        <Link to="/souk" className="inline-flex shrink-0 items-center gap-1 font-black text-primary">شوف السوق كامل <ChevronLeft className="size-4" /></Link>
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        {data.map((listing) => {
+          const photo = listingPhotoUrl(listing, listing.photos[0]);
+          return (
+            <Link key={listing.id} to="/souk/$id" params={{ id: listing.id }} className="overflow-hidden rounded-lg border border-border bg-card">
+              {photo && <img src={photo} alt={`${listingTitle(listing)} ${listing.brand}`} loading="lazy" decoding="async" width={320} height={240} className="aspect-[4/3] w-full object-cover" />}
+              <div className="p-3">
+                <p className="truncate text-sm font-bold">{listingTitle(listing)}</p>
+                <p className="font-black text-primary">{formatPrice(listing.price_mad)} <span className="text-xs">درهم</span></p>
+                <p className="truncate text-xs text-muted-foreground">{listing.city}</p>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 function Index() {
   const cities = useCities();
@@ -79,6 +110,7 @@ function Index() {
           <nav className="hidden items-center gap-1 lg:flex" aria-label="التنقل الرئيسي">
             <Link to="/jobs" className="px-3 py-2 text-sm font-bold hover:text-primary">الوظائف</Link>
             <Link to="/seekers" className="px-3 py-2 text-sm font-bold hover:text-primary">الكفاءات</Link>
+            <Link to="/souk" className="px-3 py-2 text-sm font-bold hover:text-primary">السوق</Link>
             <Link to="/videos" className="px-3 py-2 text-sm font-bold hover:text-primary">التكوين</Link>
             <Link to="/blog" className="px-3 py-2 text-sm font-bold hover:text-primary">المدونة</Link>
           {isAdmin && (
@@ -104,6 +136,7 @@ function Index() {
             <div className="mx-auto grid max-w-md gap-1">
               <Link to="/jobs" onClick={() => setMenuOpen(false)} className="rounded-md px-4 py-3 font-bold hover:bg-secondary">الوظائف</Link>
               <Link to="/seekers" onClick={() => setMenuOpen(false)} className="rounded-md px-4 py-3 font-bold hover:bg-secondary">الكفاءات</Link>
+              <Link to="/souk" onClick={() => setMenuOpen(false)} className="rounded-md px-4 py-3 font-bold hover:bg-secondary">السوق</Link>
               <Link to="/videos" onClick={() => setMenuOpen(false)} className="rounded-md px-4 py-3 font-bold hover:bg-secondary">الفيديوهات</Link>
               <Link to="/blog" onClick={() => setMenuOpen(false)} className="rounded-md px-4 py-3 font-bold hover:bg-secondary">المدونة</Link>
               <Link to="/account" onClick={() => setMenuOpen(false)} className="rounded-md px-4 py-3 font-bold hover:bg-secondary">حسابي</Link>
@@ -143,6 +176,8 @@ function Index() {
           ))}
         </div>
       </section>
+
+      <LatestListings />
 
       <section className="mx-auto max-w-7xl px-5 pb-16 pt-20 lg:px-8">
         <div className="mb-8 flex items-end justify-between gap-4">
@@ -246,7 +281,7 @@ function Index() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 text-center sm:flex-row sm:text-right lg:px-8">
           <div><div translate="no" className="notranslate flex items-center justify-center gap-2 text-2xl font-black sm:justify-start"><Coffee className="size-6" /> قهوتي<span className="text-accent">.</span></div><p className="mt-2 text-sm text-primary-foreground/65">منصة أهل المقاهي والمطاعم في المغرب.</p></div>
           <div className="flex flex-col items-center gap-3 sm:items-start">
-            <div className="flex flex-wrap justify-center gap-3 text-sm font-semibold sm:justify-start sm:gap-5"><Link to="/jobs">الوظائف</Link><Link to="/seekers">الكفاءات</Link><Link to="/blog">المدونة</Link><Link to="/privacy">سياسة الخصوصية</Link></div>
+            <div className="flex flex-wrap justify-center gap-3 text-sm font-semibold sm:justify-start sm:gap-5"><Link to="/jobs">الوظائف</Link><Link to="/seekers">الكفاءات</Link><Link to="/souk">السوق</Link><Link to="/blog">المدونة</Link><Link to="/privacy">سياسة الخصوصية</Link></div>
             <a href="mailto:kahwaty.online@gmail.com?subject=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1" className="text-sm">
               للاستفسار: <span translate="no" dir="ltr" className="notranslate font-bold underline">kahwaty.online@gmail.com</span>
             </a>

@@ -22,8 +22,10 @@ const D = "تصفح الباحثين عن عمل في قطاع المقاهي و
 
 export const Route = createFileRoute("/seekers")({
   staticData: { sitemap: true },
-  validateSearch: (search: Record<string, unknown>): { group?: ProfessionGroup } => (
-    isProfessionGroup(search["group"]) ? { group: search["group"] } : {}
+  validateSearch: (search: Record<string, unknown>): { group?: ProfessionGroup; city?: string } => ({
+    ...(isProfessionGroup(search["group"]) ? { group: search["group"] } : {}),
+    ...(typeof search["city"] === "string" && search["city"] ? { city: search["city"].slice(0, 60) } : {}),
+  }
   ),
   head: () => ({
     meta: [
@@ -55,7 +57,7 @@ type Seeker = DistributorProfile & {
 };
 
 function Seekers() {
-  const { group } = Route.useSearch();
+  const { group, city: linkCity } = Route.useSearch();
   const skillOptions = [...new Set(professions.filter((profession) => !group || matchesProfessionGroup(profession, group)).flatMap(skillsForProfession))];
   const cities = ["الكل", ...useCities()];
   const [city, setCity] = useState("الكل");
@@ -73,7 +75,7 @@ function Seekers() {
 
   // المدينة المحفوظة ديال الزائر كتكون هي الأولى
   useEffect(() => {
-    const saved = readLocalPreference("qahwati_city");
+    const saved = linkCity ?? readLocalPreference("qahwati_city");
     if (saved && cities.includes(saved)) setCity(saved);
   }, []);
 

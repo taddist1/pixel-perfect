@@ -21,6 +21,7 @@ import { isCoffeeDistributor, normalizeDistributorProfile, type DistributorProfi
 import { DistributorProfileFields, DistributorProfileSummary } from "@/components/DistributorProfile";
 import { ProductPhotosEditor } from "@/components/QuoteRequest";
 import { SavedQuoteRequests } from "@/components/SavedQuoteRequests";
+import { MyListings } from "@/components/souk/MyListings";
 import { keepProfessionSkills, skillsForProfession } from "@/lib/profession-skills";
 
 function ReplyBox({ id, onDone }: { id: string; onDone: () => void }) {
@@ -125,6 +126,7 @@ function Account() {
         <Link to="/" translate="no" className="notranslate text-2xl font-black text-primary">قهوتي</Link>
         <div className="flex gap-3 text-sm">
           <Link to="/jobs" className="underline">الوظائف</Link>
+          <Link to="/souk" className="underline">السوق</Link>
           {p.account_type === "owner" && <Link to="/post-job" className="underline">نشر وظيفة</Link>}
           <button onClick={async () => { await supabase.auth.signOut(); nav({ to: "/" }); }} className="underline">خروج</button>
         </div>
@@ -231,6 +233,7 @@ function Account() {
         <Button type="submit" disabled={uploading} className="h-auto w-full whitespace-normal rounded-xl py-3 font-black">{p.account_type === "owner" ? "حفظ ونشر وظيفة ←" : "حفظ وتصفح الوظائف ←"}</Button>
         {msg && <p className="text-center text-sm">{msg}</p>}
       </form>
+      <MyListings userId={user.id} />
       <PushToggle />
       {p.account_type === "seeker" && isCoffeeDistributor(p.profession) && <SavedQuoteRequests userId={user.id} />}
       {p.account_type && <MyRequests userId={user.id} role={p.account_type} />}

@@ -225,6 +225,20 @@
       "when": 1797543878519,
       "tag": "0031_document_job_request_notice_quota",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797552224178,
+      "tag": "0032_create_souk_store",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797552817820,
+      "tag": "0033_souk_phone_consent_and_admin_notices",
+      "breakpoints": true
     }
   ]
 }

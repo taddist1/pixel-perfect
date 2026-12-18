@@ -125,6 +125,7 @@ function TechnicianLanding() {
           <h1 className="mt-5 text-3xl font-black leading-snug sm:text-4xl">
             نتا تقني ديال ماكينات القهوة؟ <span className="text-primary">المقاهي كيقلبو عليك</span>
           </h1>
+          <Link to="/souk" className="mt-3 inline-block rounded-full bg-secondary px-4 py-2 font-bold text-primary underline">بيع الماكينات المستعملة ديالك فقهوتي بلاش</Link>
           <ul className="mt-4 space-y-2">
             {benefits.map((line) => (
               <li key={line} className="flex items-center gap-3 text-lg font-bold">

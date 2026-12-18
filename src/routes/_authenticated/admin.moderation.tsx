@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { criteria, reviewAverage, trustScore, type CriterionKey } from "@/lib/trust";
 import { ProfileFollowup } from "@/components/ProfileFollowup";
+import { SoukAdmin } from "@/components/souk/SoukAdmin";
 
 const T = "إدارة التقييمات والثقة — قهوتي";
 const D = "مراجعة التقييمات والردود ومؤشرات الثقة ديال الكفاءات.";
@@ -21,7 +22,8 @@ type Review = { id: string; seeker_id: string; author_name: string; rating: numb
 type Seeker = { id: string; full_name: string | null; city: string | null; phone: string | null; avatar_url: string | null; profession: string | null; experience_years: number | null; skills: string[] | null };
 function Moderation() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<"reviews" | "trust">("reviews");
+  const [tab, setTab] = useState<"reviews" | "trust" | "souk">("reviews");
+  const [soukCount, setSoukCount] = useState<number | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [seekers, setSeekers] = useState<Seeker[]>([]);
   const [adj, setAdj] = useState<Record<string, { adjustment: number; note: string }>>({});
@@ -62,8 +64,8 @@ function Moderation() {
       <main className="mx-auto max-w-5xl px-5 pb-16">
         <h1 className="text-3xl font-black">إدارة التقييمات والثقة</h1>
         <p className="mt-1 text-sm text-muted-foreground">عدّل، خبّي، ولا رجّع — بلا ما تمسح والو.</p>
-        <div className="mt-5 flex gap-2 border-b">
-          {([["reviews", `التقييمات والردود (${reviews.length})`], ["trust", `مؤشرات الثقة (${seekers.length})`]] as const).map(([k, l]) => (
+        <div className="mt-5 flex flex-wrap gap-2 border-b">
+          {([["reviews", `التقييمات والردود (${reviews.length})`], ["trust", `مؤشرات الثقة (${seekers.length})`], ["souk", soukCount == null ? "السوق" : `السوق (${soukCount})`]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)} className={`px-5 py-3 font-black ${tab === k ? "border-b-2 border-primary text-primary" : "text-muted-foreground"}`}>{l}</button>
           ))}
         </div>
@@ -74,6 +76,8 @@ function Moderation() {
             {reviews.map((r) => <ReviewEditor key={r.id} r={r} seekerName={name(r.seeker_id)} onSaved={load} />)}
           </div>
         )}
+
+        {tab === "souk" && <SoukAdmin onCount={setSoukCount} />}
 
         {tab === "trust" && (
           <div className="mt-6 space-y-3">

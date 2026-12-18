@@ -105,3 +105,15 @@ export function trackTechnicianWhatsapp() {
   if (pixelLoaded) window.fbq?.("track", "Contact", { content_name: "technician_landing" });
   if (loaded) window.gtag?.("event", "technician_whatsapp_click");
 }
+
+export function trackSoukWhatsapp() {
+  initAnalytics();
+  if (typeof window === "undefined" || !loaded) return;
+  window.gtag?.("event", "souk_whatsapp_click");
+}
+
+export function trackSoukListingCreated() {
+  initAnalytics();
+  if (typeof window === "undefined" || !loaded) return;
+  window.gtag?.("event", "souk_listing_created");
+}

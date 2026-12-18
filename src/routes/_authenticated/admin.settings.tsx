@@ -72,14 +72,14 @@ function PasswordBox() {
   );
 }
 
-type Settings = { notify_new_profile: boolean; notify_new_review: boolean };
+type Settings = { notify_new_profile: boolean; notify_new_review: boolean; notify_new_listing: boolean };
 
 function NotificationsBox() {
   const qc = useQueryClient();
   const { data } = useQuery({
     queryKey: ["site_settings"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("site_settings").select("notify_new_profile, notify_new_review").eq("id", 1).single();
+      const { data, error } = await supabase.from("site_settings").select("notify_new_profile, notify_new_review, notify_new_listing").eq("id", 1).single();
       if (error) throw error;
       return data as Settings;
     },
@@ -94,6 +94,7 @@ function NotificationsBox() {
   const rows: [keyof Settings, string][] = [
     ["notify_new_profile", "👤 إشعار عند تسجيل شخص جديد"],
     ["notify_new_review", "⭐ إشعار عند إضافة تقييم جديد"],
+    ["notify_new_listing", "🛒 إشعار عند إعلان جديد أو تبليغ فالسوق"],
   ];
   return (
     <section className={box}>

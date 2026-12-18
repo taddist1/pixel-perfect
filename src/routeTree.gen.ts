@@ -28,6 +28,8 @@ import { Route as AuthenticatedPostJobRouteImport } from './routes/_authenticate
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CitiesCityRouteImport } from './routes/cities.$city'
+import { Route as SoukIndexRouteImport } from './routes/souk.index'
+import { Route as SoukIdRouteImport } from './routes/souk.$id'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedAdminAiVideosRouteImport } from './routes/_authenticated/admin.ai-videos'
 import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authenticated/admin.articles'
@@ -35,12 +37,15 @@ import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminRegistrationsRouteImport } from './routes/_authenticated/admin.registrations'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminVideosRouteImport } from './routes/_authenticated/admin.videos'
+import { Route as AuthenticatedSoukNewRouteImport } from './routes/_authenticated/souk.new'
+import { Route as SoukSellerIdRouteImport } from './routes/souk.seller.$id'
 import { Route as ApiAdminMediaAiVideoRouteImport } from './routes/api/admin/media/ai-video'
 import { Route as ApiPublicMediaAiVideoRouteImport } from './routes/api/public/media/ai-video'
 import { Route as ApiPublicMediaArticleImageRouteImport } from './routes/api/public/media/article-image'
 import { Route as ApiPublicMediaEducationalVideoRouteImport } from './routes/api/public/media/educational-video'
 import { Route as ApiPublicMediaProductPhotoRouteImport } from './routes/api/public/media/product-photo'
 import { Route as ApiPublicMediaSeekerAvatarRouteImport } from './routes/api/public/media/seeker-avatar'
+import { Route as ApiPublicMediaSoukPhotoRouteImport } from './routes/api/public/media/souk-photo'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
@@ -138,6 +143,16 @@ const CitiesCityRoute = CitiesCityRouteImport.update({
   path: '/cities/$city',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SoukIndexRoute = SoukIndexRouteImport.update({
+  id: '/souk/',
+  path: '/souk/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SoukIdRoute = SoukIdRouteImport.update({
+  id: '/souk/$id',
+  path: '/souk/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable/oauth/consent',
   path: '/.lovable/oauth/consent',
@@ -179,6 +194,16 @@ const AuthenticatedAdminVideosRoute =
     path: '/admin/videos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSoukNewRoute = AuthenticatedSoukNewRouteImport.update({
+  id: '/souk/new',
+  path: '/souk/new',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const SoukSellerIdRoute = SoukSellerIdRouteImport.update({
+  id: '/souk/seller/$id',
+  path: '/souk/seller/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminMediaAiVideoRoute = ApiAdminMediaAiVideoRouteImport.update({
   id: '/api/admin/media/ai-video',
   path: '/api/admin/media/ai-video',
@@ -213,6 +238,11 @@ const ApiPublicMediaSeekerAvatarRoute =
     path: '/api/public/media/seeker-avatar',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicMediaSoukPhotoRoute = ApiPublicMediaSoukPhotoRouteImport.update({
+  id: '/api/public/media/souk-photo',
+  path: '/api/public/media/souk-photo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -238,7 +268,9 @@ export interface FileRoutesByFullPath {
   '/post-job': typeof AuthenticatedPostJobRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cities/$city': typeof CitiesCityRoute
+  '/souk/$id': typeof SoukIdRoute
   '/blog/': typeof BlogIndexRoute
+  '/souk/': typeof SoukIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/ai-videos': typeof AuthenticatedAdminAiVideosRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRoute
@@ -246,12 +278,15 @@ export interface FileRoutesByFullPath {
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
+  '/souk/new': typeof AuthenticatedSoukNewRoute
+  '/souk/seller/$id': typeof SoukSellerIdRoute
   '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
   '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
   '/api/public/media/product-photo': typeof ApiPublicMediaProductPhotoRoute
   '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
+  '/api/public/media/souk-photo': typeof ApiPublicMediaSoukPhotoRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
@@ -272,7 +307,9 @@ export interface FileRoutesByTo {
   '/post-job': typeof AuthenticatedPostJobRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cities/$city': typeof CitiesCityRoute
+  '/souk/$id': typeof SoukIdRoute
   '/blog': typeof BlogIndexRoute
+  '/souk': typeof SoukIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/ai-videos': typeof AuthenticatedAdminAiVideosRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRoute
@@ -280,12 +317,15 @@ export interface FileRoutesByTo {
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
+  '/souk/new': typeof AuthenticatedSoukNewRoute
+  '/souk/seller/$id': typeof SoukSellerIdRoute
   '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
   '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
   '/api/public/media/product-photo': typeof ApiPublicMediaProductPhotoRoute
   '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
+  '/api/public/media/souk-photo': typeof ApiPublicMediaSoukPhotoRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
@@ -308,7 +348,9 @@ export interface FileRoutesById {
   '/_authenticated/post-job': typeof AuthenticatedPostJobRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/cities/$city': typeof CitiesCityRoute
+  '/souk/$id': typeof SoukIdRoute
   '/blog/': typeof BlogIndexRoute
+  '/souk/': typeof SoukIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/admin/ai-videos': typeof AuthenticatedAdminAiVideosRoute
   '/_authenticated/admin/articles': typeof AuthenticatedAdminArticlesRoute
@@ -316,12 +358,15 @@ export interface FileRoutesById {
   '/_authenticated/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/videos': typeof AuthenticatedAdminVideosRoute
+  '/_authenticated/souk/new': typeof AuthenticatedSoukNewRoute
+  '/souk/seller/$id': typeof SoukSellerIdRoute
   '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
   '/api/public/media/article-image': typeof ApiPublicMediaArticleImageRoute
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
   '/api/public/media/product-photo': typeof ApiPublicMediaProductPhotoRoute
   '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
+  '/api/public/media/souk-photo': typeof ApiPublicMediaSoukPhotoRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
@@ -344,7 +389,9 @@ export interface FileRouteTypes {
     | '/post-job'
     | '/blog/$slug'
     | '/cities/$city'
+    | '/souk/$id'
     | '/blog/'
+    | '/souk/'
     | '/.lovable/oauth/consent'
     | '/admin/ai-videos'
     | '/admin/articles'
@@ -352,12 +399,15 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/videos'
+    | '/souk/new'
+    | '/souk/seller/$id'
     | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
     | '/api/public/media/article-image'
     | '/api/public/media/educational-video'
     | '/api/public/media/product-photo'
     | '/api/public/media/seeker-avatar'
+    | '/api/public/media/souk-photo'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -378,7 +428,9 @@ export interface FileRouteTypes {
     | '/post-job'
     | '/blog/$slug'
     | '/cities/$city'
+    | '/souk/$id'
     | '/blog'
+    | '/souk'
     | '/.lovable/oauth/consent'
     | '/admin/ai-videos'
     | '/admin/articles'
@@ -386,12 +438,15 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/videos'
+    | '/souk/new'
+    | '/souk/seller/$id'
     | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
     | '/api/public/media/article-image'
     | '/api/public/media/educational-video'
     | '/api/public/media/product-photo'
     | '/api/public/media/seeker-avatar'
+    | '/api/public/media/souk-photo'
     | '/lovable/email/transactional/preview'
   id:
     | '__root__'
@@ -413,7 +468,9 @@ export interface FileRouteTypes {
     | '/_authenticated/post-job'
     | '/blog/$slug'
     | '/cities/$city'
+    | '/souk/$id'
     | '/blog/'
+    | '/souk/'
     | '/.lovable/oauth/consent'
     | '/_authenticated/admin/ai-videos'
     | '/_authenticated/admin/articles'
@@ -421,12 +478,15 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/registrations'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/videos'
+    | '/_authenticated/souk/new'
+    | '/souk/seller/$id'
     | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
     | '/api/public/media/article-image'
     | '/api/public/media/educational-video'
     | '/api/public/media/product-photo'
     | '/api/public/media/seeker-avatar'
+    | '/api/public/media/souk-photo'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
@@ -447,14 +507,18 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CitiesCityRoute: typeof CitiesCityRoute
+  SoukIdRoute: typeof SoukIdRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  SoukIndexRoute: typeof SoukIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  SoukSellerIdRoute: typeof SoukSellerIdRoute
   ApiAdminMediaAiVideoRoute: typeof ApiAdminMediaAiVideoRoute
   ApiPublicMediaAiVideoRoute: typeof ApiPublicMediaAiVideoRoute
   ApiPublicMediaArticleImageRoute: typeof ApiPublicMediaArticleImageRoute
   ApiPublicMediaEducationalVideoRoute: typeof ApiPublicMediaEducationalVideoRoute
   ApiPublicMediaProductPhotoRoute: typeof ApiPublicMediaProductPhotoRoute
   ApiPublicMediaSeekerAvatarRoute: typeof ApiPublicMediaSeekerAvatarRoute
+  ApiPublicMediaSoukPhotoRoute: typeof ApiPublicMediaSoukPhotoRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
@@ -593,6 +657,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CitiesCityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/souk/': {
+      id: '/souk/'
+      path: '/souk'
+      fullPath: '/souk/'
+      preLoaderRoute: typeof SoukIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/souk/$id': {
+      id: '/souk/$id'
+      path: '/souk/$id'
+      fullPath: '/souk/$id'
+      preLoaderRoute: typeof SoukIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.lovable/oauth/consent': {
       id: '/.lovable/oauth/consent'
       path: '/.lovable/oauth/consent'
@@ -642,6 +720,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVideosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/souk/new': {
+      id: '/_authenticated/souk/new'
+      path: '/souk/new'
+      fullPath: '/souk/new'
+      preLoaderRoute: typeof AuthenticatedSoukNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/souk/seller/$id': {
+      id: '/souk/seller/$id'
+      path: '/souk/seller/$id'
+      fullPath: '/souk/seller/$id'
+      preLoaderRoute: typeof SoukSellerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/media/ai-video': {
       id: '/api/admin/media/ai-video'
       path: '/api/admin/media/ai-video'
@@ -684,6 +776,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMediaSeekerAvatarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/media/souk-photo': {
+      id: '/api/public/media/souk-photo'
+      path: '/api/public/media/souk-photo'
+      fullPath: '/api/public/media/souk-photo'
+      preLoaderRoute: typeof ApiPublicMediaSoukPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
@@ -703,6 +802,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRegistrationsRoute: typeof AuthenticatedAdminRegistrationsRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminVideosRoute: typeof AuthenticatedAdminVideosRoute
+  AuthenticatedSoukNewRoute: typeof AuthenticatedSoukNewRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -714,6 +814,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRegistrationsRoute: AuthenticatedAdminRegistrationsRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminVideosRoute: AuthenticatedAdminVideosRoute,
+  AuthenticatedSoukNewRoute: AuthenticatedSoukNewRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -737,14 +838,18 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   BlogSlugRoute: BlogSlugRoute,
   CitiesCityRoute: CitiesCityRoute,
+  SoukIdRoute: SoukIdRoute,
   BlogIndexRoute: BlogIndexRoute,
+  SoukIndexRoute: SoukIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  SoukSellerIdRoute: SoukSellerIdRoute,
   ApiAdminMediaAiVideoRoute: ApiAdminMediaAiVideoRoute,
   ApiPublicMediaAiVideoRoute: ApiPublicMediaAiVideoRoute,
   ApiPublicMediaArticleImageRoute: ApiPublicMediaArticleImageRoute,
   ApiPublicMediaEducationalVideoRoute: ApiPublicMediaEducationalVideoRoute,
   ApiPublicMediaProductPhotoRoute: ApiPublicMediaProductPhotoRoute,
   ApiPublicMediaSeekerAvatarRoute: ApiPublicMediaSeekerAvatarRoute,
+  ApiPublicMediaSoukPhotoRoute: ApiPublicMediaSoukPhotoRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport

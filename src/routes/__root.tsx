@@ -5,6 +5,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -15,6 +16,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CookieConsent } from "@/components/CookieConsent";
 import { FloatingSignupButton } from "@/components/FloatingSignupButton";
+import { BottomNav, showsBottomNav } from "@/components/BottomNav";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -124,15 +126,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className="pt-12">
+      <div className={showsBottomNav(pathname) ? "pb-16 pt-12 sm:pb-0" : "pt-12"}>
         <Outlet />
       </div>
       <LanguageSwitch />
       <FloatingSignupButton />
+      <BottomNav />
       <Toaster position="top-center" dir="rtl" />
       <CookieConsent />
     </QueryClientProvider>

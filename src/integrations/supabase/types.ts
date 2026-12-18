@@ -723,6 +723,7 @@ export type Database = {
         Row: {
           id: number
           notify_new_job: boolean
+          notify_new_listing: boolean
           notify_new_profile: boolean
           notify_new_review: boolean
           updated_at: string
@@ -731,6 +732,7 @@ export type Database = {
         Insert: {
           id?: number
           notify_new_job?: boolean
+          notify_new_listing?: boolean
           notify_new_profile?: boolean
           notify_new_review?: boolean
           updated_at?: string
@@ -738,11 +740,187 @@ export type Database = {
         Update: {
           id?: number
           notify_new_job?: boolean
+          notify_new_listing?: boolean
           notify_new_profile?: boolean
           notify_new_review?: boolean
           updated_at?: string
         }
         Relationships: []
+      }
+      souk_listing_creations: {
+        Row: {
+          created_at: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
+      souk_listings: {
+        Row: {
+          brand: string
+          city: string
+          condition: string
+          created_at: string
+          description: string
+          groups: number | null
+          hidden_reason: string | null
+          id: string
+          kind: string
+          model: string
+          owner_id: string
+          phone_consent: boolean
+          photos: string[]
+          price_mad: number
+          sold_at: string | null
+          status: string
+          updated_at: string
+          warranty_months: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          brand: string
+          city: string
+          condition: string
+          created_at?: string
+          description?: string
+          groups?: number | null
+          hidden_reason?: string | null
+          id?: string
+          kind: string
+          model?: string
+          owner_id: string
+          phone_consent?: boolean
+          photos: string[]
+          price_mad: number
+          sold_at?: string | null
+          status?: string
+          updated_at?: string
+          warranty_months?: number | null
+        }
+        Update: {
+          brand?: string
+          city?: string
+          condition?: string
+          created_at?: string
+          description?: string
+          groups?: number | null
+          hidden_reason?: string | null
+          id?: string
+          kind?: string
+          model?: string
+          owner_id?: string
+          phone_consent?: boolean
+          photos?: string[]
+          price_mad?: number
+          sold_at?: string | null
+          status?: string
+          updated_at?: string
+          warranty_months?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "souk_listings_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "souk_listings_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "public_seekers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      souk_phone_reveals: {
+        Row: {
+          created_at: string
+          day: string
+          seller_id: string
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          seller_id: string
+          viewer_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          seller_id?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "souk_phone_reveals_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "souk_phone_reveals_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "public_seekers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      souk_reports: {
+        Row: {
+          created_at: string
+          id: string
+          listing_id: string
+          note: string
+          reason: string
+          reporter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          listing_id: string
+          note?: string
+          reason: string
+          reporter_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          listing_id?: string
+          note?: string
+          reason?: string
+          reporter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "souk_reports_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "souk_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "souk_reports_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "souk_public_listings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       trust_adjustments: {
         Row: {
@@ -949,9 +1127,55 @@ export type Database = {
           },
         ]
       }
+      souk_public_listings: {
+        Row: {
+          brand: string | null
+          city: string | null
+          condition: string | null
+          created_at: string | null
+          description: string | null
+          groups: number | null
+          id: string | null
+          kind: string | null
+          model: string | null
+          owner_id: string | null
+          photos: string[] | null
+          price_mad: number | null
+          seller_city: string | null
+          seller_has_phone: boolean | null
+          seller_is_professional: boolean | null
+          seller_name: string | null
+          seller_type: string | null
+          sold_at: string | null
+          status: string | null
+          updated_at: string | null
+          warranty_months: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "souk_listings_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "souk_listings_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "public_seekers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       accept_service_call: { Args: { _id: string }; Returns: boolean }
+      admin_moderate_listing: {
+        Args: { _action: string; _id: string; _reason: string }
+        Returns: boolean
+      }
       claim_quote_request_slot: {
         Args: { _client_key: string; _phone_key: string; _request_id: string }
         Returns: string
@@ -963,6 +1187,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      reveal_listing_phone: { Args: { _listing_id: string }; Returns: string }
       reveal_seeker_phone: { Args: { _seeker_id: string }; Returns: string }
       seeker_trust_stats: {
         Args: Record<PropertyKey, never>
@@ -973,6 +1198,7 @@ export type Database = {
           total: number
         }[]
       }
+      souk_short_name: { Args: { _name: string }; Returns: string }
     }
     Enums: {
       account_type: "owner" | "seeker"
