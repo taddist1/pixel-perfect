@@ -98,7 +98,7 @@ function ListingPage() {
             <p dir="ltr" className="text-end text-lg text-muted-foreground">{brandModel(listing)}</p>
             <div className="mt-2"><ListingBadges condition={listing.condition} warranty={listing.warranty_months} long /></div>
             {listing.warranty_months && <p className="mt-1 text-xs text-muted-foreground">{WARRANTY_NOTE}</p>}
-            <p className="mt-3 text-3xl font-black text-primary">{formatPrice(listing.price_mad)} <span className="text-lg">درهم</span></p>
+            <p className="mt-3 text-3xl font-black text-primary"><bdi dir="ltr" className="whitespace-nowrap">{formatPrice(listing.price_mad)}</bdi> <span className="text-lg">درهم</span></p>
             <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><MapPin aria-hidden="true" className="size-4 shrink-0" />{listing.city} · {relativeDate(listing.created_at)}</p>
           </div>
 

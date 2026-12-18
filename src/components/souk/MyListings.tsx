@@ -61,7 +61,7 @@ export function MyListings({ userId }: { userId: string }) {
                       <p className="truncate font-bold">{listingTitle(row)} {row.status === "sold" && <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-accent-foreground">تباعت</span>}
                         {row.status === "hidden_by_admin" && <span className="rounded-full bg-muted px-2 py-0.5 text-xs">مخبّي من الإدارة</span>}</p>
                       <p dir="ltr" className="truncate text-end text-sm text-muted-foreground">{brandModel(row)}</p>
-                      <p className="text-sm font-bold text-primary">{formatPrice(row.price_mad)} درهم · <span className="font-normal text-muted-foreground">{row.city}</span></p>
+                      <p className="text-sm font-bold text-primary"><bdi dir="ltr" className="whitespace-nowrap">{formatPrice(row.price_mad)}</bdi> درهم · <span className="font-normal text-muted-foreground">{row.city}</span></p>
                     </div>
                   </div>
                   {row.status === "hidden_by_admin" && row.hidden_reason && <p className="mt-2 text-sm">السبب: {row.hidden_reason}</p>}

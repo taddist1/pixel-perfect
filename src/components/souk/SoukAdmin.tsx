@@ -78,7 +78,7 @@ function ListingRow({ listing, owner, thumb, reports, onChanged }: { listing: Li
         <div className="size-16 overflow-hidden rounded-lg bg-muted">{thumb && <img src={thumb} alt="" className="size-full object-cover" />}</div>
         <div className="min-w-0">
           <p className="truncate font-black">{listingTitle(listing)} · <span dir="ltr">{brandModel(listing)}</span></p>
-          <p className="text-sm">{formatPrice(listing.price_mad)} درهم · {listing.city} · <span className="font-bold">{statusLabels[listing.status] ?? listing.status}</span></p>
+          <p className="text-sm"><bdi dir="ltr" className="whitespace-nowrap">{formatPrice(listing.price_mad)}</bdi> درهم · {listing.city} · <span className="font-bold">{statusLabels[listing.status] ?? listing.status}</span></p>
           <p className="truncate text-xs text-muted-foreground">{owner?.full_name ?? "بدون اسم"} · {sellerLabels[sellerType(owner)]} · {new Date(listing.created_at).toLocaleDateString("ar-MA")}</p>
         </div>
       </div>

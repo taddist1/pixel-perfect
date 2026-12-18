@@ -24,7 +24,7 @@ export function ListingCard({ listing, showSeller = true }: { listing: PublicLis
             <p dir="ltr" className="truncate text-end text-sm text-muted-foreground">{brandModel(listing)}</p>
           </Link>
           <div className="mt-2"><ListingBadges condition={listing.condition} warranty={listing.warranty_months} /></div>
-          <p className={`mt-2 text-xl font-black ${sold ? "text-muted-foreground" : "text-primary"}`}>{formatPrice(listing.price_mad)} <span className="text-sm">درهم</span></p>
+          <p className={`mt-2 text-xl font-black ${sold ? "text-muted-foreground" : "text-primary"}`}><bdi dir="ltr" className="whitespace-nowrap">{formatPrice(listing.price_mad)}</bdi> <span className="text-sm">درهم</span></p>
           <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted-foreground"><MapPin aria-hidden="true" className="size-3.5 shrink-0" />{listing.city}</p>
         </div>
       </div>

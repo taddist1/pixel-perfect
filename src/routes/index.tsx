@@ -51,7 +51,7 @@ function LatestListings() {
               {photo && <img src={photo} alt={`${listingTitle(listing)} ${listing.brand}`} loading="lazy" decoding="async" width={320} height={240} className="aspect-[4/3] w-full object-cover" />}
               <div className="p-3">
                 <p className="truncate text-sm font-bold">{listingTitle(listing)}</p>
-                <p className="font-black text-primary">{formatPrice(listing.price_mad)} <span className="text-xs">درهم</span></p>
+                <p className="font-black text-primary"><bdi dir="ltr" className="whitespace-nowrap">{formatPrice(listing.price_mad)}</bdi> <span className="text-xs">درهم</span></p>
                 <p className="truncate text-xs text-muted-foreground">{listing.city}</p>
               </div>
             </Link>
