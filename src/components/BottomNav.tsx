@@ -4,7 +4,7 @@ import { Home, Store, User, Users } from "lucide-react";
 const items = [
   { to: "/", label: "الرئيسية", icon: Home },
   { to: "/seekers", label: "الكفاءات", icon: Users },
-  { to: "/souk", label: "السوق", icon: Store },
+  { to: "/souk", label: "المتجر", icon: Store },
   { to: "/account", label: "حسابي", icon: User },
 ] as const;
 
