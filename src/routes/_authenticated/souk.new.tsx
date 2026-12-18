@@ -47,6 +47,7 @@ function ListingForm() {
   const [listingId] = useState(() => edit ?? crypto.randomUUID());
   const [ownerId, setOwnerId] = useState(user.id);
   const [type, setType] = useState<SellerType>("user");
+  const [sellerName, setSellerName] = useState("");
   const [hasPhone, setHasPhone] = useState(true);
   const [hidesPhone, setHidesPhone] = useState(false);
   const [phone, setPhone] = useState("");
@@ -83,10 +84,11 @@ function ListingForm() {
         if (active) setPreviews(urls);
       }
       // The seller type always follows the listing owner's account, also when an admin edits.
-      const { data: profile } = await supabase.from("profiles").select("account_type,profession,city,phone,hide_phone").eq("id", owner).maybeSingle();
+      const { data: profile } = await supabase.from("profiles").select("full_name,account_type,profession,city,phone,hide_phone").eq("id", owner).maybeSingle();
       if (!active) return;
       setOwnerId(owner);
       setType(sellerType(profile));
+      setSellerName(profile?.full_name?.trim() || "بلا اسم");
       setHasPhone(!!profile?.phone?.trim());
       setHidesPhone(!!profile?.hide_phone && owner === user.id);
       if (!edit && profile?.city) setForm((current) => ({ ...current, city: current.city || profile.city || "" }));
@@ -168,6 +170,9 @@ function ListingForm() {
           <div>
             <p className="font-black">كتبيع بصفة: {sellerLabels[type]}</p>
             <p className="text-sm text-muted-foreground">كيتاخد من نوع حسابك، والإعلان غايبان بعلامة "{sellerLabels[type]}"</p>
+            <p className="mt-2 text-sm font-bold">حساب البائع: <span dir="auto">{sellerName}</span></p>
+            <p className="text-xs text-muted-foreground">الاسم كيتاخد من هاد الحساب وكيبان مختصر فالسوق، ماشي اسم آخر كتختارو للإعلان.</p>
+            {!edit && <Link to="/account" className="mt-1 inline-block text-sm font-bold text-primary underline">شوف حسابك قبل النشر</Link>}
           </div>
         </div>
 

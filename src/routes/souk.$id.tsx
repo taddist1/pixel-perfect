@@ -5,6 +5,7 @@ import { ListingBadges } from "@/components/souk/ListingBadges";
 import { ListingContact } from "@/components/souk/ListingContact";
 import { ReportListing } from "@/components/souk/ReportListing";
 import { SellerBadge } from "@/components/souk/SellerBadge";
+import { AdminListingActions } from "@/components/souk/AdminListingActions";
 import { ShareButtons } from "@/components/ShareButtons";
 import { WARRANTY_NOTE, brandModel, conditionLabels, formatPrice, kindLabels, listingPhotoUrl, listingTitle, relativeDate, warrantyLabels, type PublicListing } from "@/lib/souk";
 import { getSoukListing } from "@/lib/souk.functions";
@@ -138,6 +139,7 @@ function ListingPage() {
           </section>
 
           <ShareButtons text={`${listingTitle(listing)} ${brandModel(listing)} — ${formatPrice(listing.price_mad)} درهم`} />
+          <AdminListingActions key={listing.id} listingId={listing.id} photos={listing.photos} />
           <ReportListing listingId={listing.id} />
         </main>
       </div>
