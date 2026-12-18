@@ -1,0 +1,2 @@
+- Guest emergency requests go through server functions with the privileged client after `claim_service_call_slot` (owns limits); only the tracking-token hash is stored, and technicians list open calls via `open_service_calls` so requester phones stay party-only.
+- Absolute public URLs (share links, og:url, sitemap, MCP) come from `src/lib/site.ts`, so server-rendered links never depend on `window`.

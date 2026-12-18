@@ -1,15 +1,20 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /emergency/track/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /emergency/track/
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /emergency/track/
 
 User-agent: facebookexternalhit
 Allow: /
+Disallow: /emergency/track/
 
 User-agent: *
 Allow: /
+Disallow: /emergency/track/
 Sitemap: https://kahwaty.online/sitemap.xml

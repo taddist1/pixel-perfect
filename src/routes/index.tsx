@@ -1,5 +1,6 @@
+import { siteUrl } from "@/lib/site";
 import { useCities } from "@/lib/use-cities";
-import { writeLocalPreference } from "@/lib/browser-storage";
+import { readLocalPreference, writeLocalPreference } from "@/lib/browser-storage";
 import { fetchLatestListings } from "@/lib/souk-queries";
 import { formatPrice, listingPhotoUrl, listingTitle } from "@/lib/souk";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/")({
       { name: "description", content: D },
       { property: "og:title", content: T },
       { property: "og:description", content: D },
-      { property: "og:type", content: "website" },
+      { property: "og:type", content: "website" }, { property: "og:url", content: siteUrl("/") },
       { name: "twitter:card", content: "summary" },
     ],
   }),
@@ -64,8 +65,10 @@ function LatestListings() {
 
 function Index() {
   const cities = useCities();
-  const [city, setCity] = useState(cities[0]);
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  // Empty until the visitor picks a city; the saved choice is read after hydration.
+  const [city, setCity] = useState("");
+  const [counts, setCounts] = useState<Record<string, number> | null>(null);
+  const [countsFailed, setCountsFailed] = useState(false);
   const jobsQuery = useQuery(openJobsQueryOptions());
   const jobsCount = jobsQuery.data?.count ?? (jobsQuery.isError ? "—" : "…");
   const [videos, setVideos] = useState<Tables<"educational_videos">[]>([]);
@@ -73,7 +76,10 @@ function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    supabase.from("public_seekers").select("profession").then(({ data }) => {
+    const saved = readLocalPreference("qahwati_city");
+    if (saved) setCity(saved);
+    supabase.from("public_seekers").select("profession").then(({ data, error }) => {
+      if (error) return setCountsFailed(true);
       const c: Record<string, number> = {};
       for (const r of data ?? []) {
         const p = (r.profession ?? "").trim();
@@ -92,9 +98,10 @@ function Index() {
     });
   }, []);
 
-  const totalSeekers = Object.values(counts).reduce((a, b) => a + b, 0);
-  const countFor = (group: ProfessionGroup): number => (
-    Object.entries(counts)
+  // Loading and failures never display as zero.
+  const totalSeekers = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : countsFailed ? "—" : "…";
+  const countFor = (group: ProfessionGroup): number | string => (
+    !counts ? (countsFailed ? "—" : "…") : Object.entries(counts)
       .filter(([profession]) => matchesProfessionGroup(profession, group))
       .reduce((total, [, count]) => total + count, 0)
   );
@@ -123,6 +130,7 @@ function Index() {
           <div className="hidden items-center gap-2 lg:flex">
             <select aria-label="اختر المدينة" value={city} onChange={(e) => { setCity(e.target.value); writeLocalPreference("qahwati_city", e.target.value); }}
               className="h-10 rounded-md border bg-card px-3 text-sm font-semibold">
+            <option value="">كل المدن</option>
             {cities.map((c) => <option key={c}>{c}</option>)}
             </select>
             <Button asChild><Link to="/account">حسابي</Link></Button>
@@ -141,7 +149,8 @@ function Index() {
               <Link to="/blog" onClick={() => setMenuOpen(false)} className="rounded-md px-4 py-3 font-bold hover:bg-secondary">المدونة</Link>
               <Link to="/account" onClick={() => setMenuOpen(false)} className="rounded-md px-4 py-3 font-bold hover:bg-secondary">حسابي</Link>
               <select aria-label="اختر المدينة" value={city} onChange={(e) => { setCity(e.target.value); writeLocalPreference("qahwati_city", e.target.value); }} className="mt-2 h-11 rounded-md border bg-card px-3 text-sm font-semibold">
-                {cities.map((c) => <option key={c}>{c}</option>)}
+                <option value="">كل المدن</option>
+            {cities.map((c) => <option key={c}>{c}</option>)}
               </select>
             </div>
           </nav>
@@ -154,14 +163,16 @@ function Index() {
         <div className="relative mx-auto flex min-h-[600px] max-w-7xl items-center px-5 py-16 lg:min-h-[650px] lg:px-8">
           <div className="qahwati-rise max-w-2xl text-primary-foreground">
             <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-primary-foreground/25 bg-surface-strong/50 px-3 py-2 text-xs font-bold">
-              <MapPin className="size-4 text-accent" /> فرص وخبرات من {city}
+              <MapPin className="size-4 text-accent" /> فرص وخبرات من {city || "كل مدن المغرب"}
             </div>
             <h1 className="text-4xl font-black leading-[1.25] md:text-6xl lg:text-7xl">بوابتك المهنية إلى عالم <span className="text-accent">المقاهي</span></h1>
             <p className="mt-5 max-w-xl text-base leading-8 text-primary-foreground/85 md:text-xl">منصة مغربية متخصصة تجمع أصحاب المقاهي والمطاعم بالكفاءات والخبرات والتعلّم المهني.</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="h-12 bg-accent px-7 font-bold text-accent-foreground hover:bg-accent/90"><Link to="/post-job"><BriefcaseBusiness /> أنشر فرصة عمل</Link></Button>
-              <Button asChild size="lg" variant="secondary" className="h-12 px-7 font-bold"><Link to="/jobs"><UserRoundSearch /> تصفح الفرص</Link></Button>
+            <div className="mt-8 grid gap-3 md:grid-cols-3">
+              <Button asChild size="lg" className="h-14 w-full whitespace-normal bg-accent px-3 font-bold text-accent-foreground hover:bg-accent/90"><Link to="/post-job"><Coffee /> عندي مقهى ولا مطعم</Link></Button>
+              <Button asChild size="lg" variant="secondary" className="h-14 w-full whitespace-normal px-3 font-bold"><Link to="/auth" search={{ mode: "up" }}><UserRoundSearch /> كنقلب على خدمة</Link></Button>
+              <Button asChild size="lg" variant="secondary" className="h-14 w-full whitespace-normal px-3 font-bold"><Link to="/tech"><Wrench /> أنا تقني ديال الماكينات</Link></Button>
             </div>
+            <Link to="/emergency" className="mt-4 inline-block text-sm font-bold underline underline-offset-4">🚨 الماكينة تعطلات دابا؟</Link>
           </div>
         </div>
       </section>
@@ -203,7 +214,7 @@ function Index() {
       <section className="bg-primary py-16 text-primary-foreground">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div><p className="text-sm font-bold text-primary-foreground/70">أرقام تتحدّث مباشرة</p><h2 className="mt-2 text-3xl font-black">الكفاءات في {city}</h2></div>
+            <div><p className="text-sm font-bold text-primary-foreground/70">أرقام تتحدّث مباشرة</p><h2 className="mt-2 text-3xl font-black">الكفاءات المسجلة ف<span translate="no" className="notranslate">قهوتي</span></h2></div>
             <Button asChild variant="secondary"><Link to="/seekers">تصفح الكفاءات <ChevronLeft /></Link></Button>
           </div>
           {homeProfessionSections.map((section) => (

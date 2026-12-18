@@ -1,5 +1,10 @@
+import { useRouterState } from "@tanstack/react-router";
+import { siteUrl } from "@/lib/site";
+
+/** Shares the given absolute URL, or the current page on the public site (correct during server rendering too). */
 export function ShareButtons({ text, url }: { text: string; url?: string | undefined }) {
-  const shareUrl = url ?? (typeof window !== "undefined" ? window.location.href : "");
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const shareUrl = url ?? siteUrl(pathname);
   const wa = `https://wa.me/?text=${encodeURIComponent(`${text} ${shareUrl}`)}`;
   const fb = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
   return (

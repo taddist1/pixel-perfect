@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, MessageCircle } from "lucide-react";
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/tech")({
       { name: "description", content: D },
       { property: "og:title", content: T },
       { property: "og:description", content: D },
-      { property: "og:type", content: "website" },
+      { property: "og:type", content: "website" }, { property: "og:url", content: siteUrl("/tech") },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),

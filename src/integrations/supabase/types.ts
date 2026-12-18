@@ -673,13 +673,36 @@ export type Database = {
           },
         ]
       }
+      service_call_attempts: {
+        Row: {
+          client_key: string | null
+          created_at: string
+          id: string
+          phone_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_key?: string | null
+          created_at?: string
+          id?: string
+          phone_key: string
+        }
+        Update: {
+          client_key?: string | null
+          created_at?: string
+          id?: string
+          phone_key?: string
+        }
+        Relationships: []
+      }
       service_calls: {
         Row: {
           city: string
           created_at: string
           description: string
+          guest_token_hash: string | null
           id: string
-          owner_id: string
+          owner_id: string | null
           owner_name: string
           phone: string
           status: string
@@ -693,8 +716,9 @@ export type Database = {
           city: string
           created_at?: string
           description: string
+          guest_token_hash?: string | null
           id?: string
-          owner_id: string
+          owner_id?: string | null
           owner_name?: string
           phone: string
           status?: string
@@ -707,8 +731,9 @@ export type Database = {
           city?: string
           created_at?: string
           description?: string
+          guest_token_hash?: string | null
           id?: string
-          owner_id?: string
+          owner_id?: string | null
           owner_name?: string
           phone?: string
           status?: string
@@ -1181,12 +1206,26 @@ export type Database = {
         Args: { _client_key: string; _phone_key: string; _request_id: string }
         Returns: string
       }
+      claim_service_call_slot: {
+        Args: { _client_key: string; _phone_key: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      open_service_calls: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          city: string
+          created_at: string
+          description: string
+          id: string
+          requester_first_name: string
+        }[]
       }
       reveal_listing_phone: { Args: { _listing_id: string }; Returns: string }
       reveal_seeker_phone: { Args: { _seeker_id: string }; Returns: string }

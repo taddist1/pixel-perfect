@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import { useCities } from "@/lib/use-cities";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -13,7 +14,7 @@ const D = "تصفح آخر عروض العمل للبارستا، النادل �
 
 export const Route = createFileRoute("/jobs")({
   staticData: { sitemap: true },
-  head: () => ({ meta: [{ title: T }, { name: "description", content: D }, { property: "og:title", content: T }, { property: "og:description", content: D }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: T }, { name: "description", content: D }, { property: "og:title", content: T }, { property: "og:description", content: D }, { property: "og:type", content: "website" }, { property: "og:url", content: siteUrl("/jobs") }, { name: "twitter:card", content: "summary" }] }),
   component: Jobs,
 });
 

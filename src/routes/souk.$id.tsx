@@ -7,10 +7,10 @@ import { ReportListing } from "@/components/souk/ReportListing";
 import { SellerBadge } from "@/components/souk/SellerBadge";
 import { AdminListingActions } from "@/components/souk/AdminListingActions";
 import { ShareButtons } from "@/components/ShareButtons";
+import { SITE } from "@/lib/site";
 import { WARRANTY_NOTE, brandModel, conditionLabels, formatPrice, kindLabels, listingPhotoUrl, listingTitle, relativeDate, warrantyLabels, type PublicListing } from "@/lib/souk";
 import { getSoukListing } from "@/lib/souk.functions";
 
-const SITE = "https://kahwaty.online";
 
 export const Route = createFileRoute("/souk/$id")({
   staticData: { sitemap: true },

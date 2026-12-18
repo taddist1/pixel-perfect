@@ -25,7 +25,16 @@ export function FloatingSignupButton() {
     };
   }, []);
 
-  if (!isGuest || pathname === "/auth" || pathname === "/tech" || pathname.startsWith("/souk") || pathname === "/reset-password" || pathname.includes("lovable.oauth")) {
+  // On the homepage the hero already offers sign-up, so the button waits until the visitor scrolls past it.
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    const update = () => setPastHero(window.scrollY > 480);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  if (!isGuest || (pathname === "/" && !pastHero) || pathname === "/auth" || pathname === "/tech" || pathname.startsWith("/souk") || pathname === "/reset-password" || pathname.includes("lovable.oauth")) {
     return null;
   }
 

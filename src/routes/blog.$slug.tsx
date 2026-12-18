@@ -5,6 +5,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { supabase } from "@/integrations/supabase/client";
 import { getArticleImageUrls } from "@/lib/articles.functions";
 import { ArticleContent } from "@/components/ArticleContent";
+import { SITE, siteUrl } from "@/lib/site";
 
 type PageData =
   | { kind: "static"; article: (typeof articles)[number] }
@@ -24,11 +25,25 @@ export const Route = createFileRoute("/blog/$slug")({
     if (!data) throw notFound();
     return { kind: "draft", draft: data };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const t = loaderData ? (loaderData.kind === "static" ? loaderData.article.title : loaderData.draft.title) : "مقال";
     const d = loaderData ? (loaderData.kind === "static" ? loaderData.article.excerpt : loaderData.draft.seo_description) : "";
     const title = `${t} — قهوتي`;
-    return { meta: [{ title }, { name: "description", content: d }, { property: "og:title", content: title }, { property: "og:description", content: d }, { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary" }] };
+    // The post's own cover replaces the site-wide share image when it has one.
+    const cover = !loaderData ? null
+      : loaderData.kind === "static" ? siteUrl(loaderData.article.image)
+      : loaderData.draft.image_path ? `${SITE}/api/public/media/article-image?path=${encodeURIComponent(loaderData.draft.image_path)}` : null;
+    return { meta: [
+      { title }, { name: "description", content: d }, { property: "og:title", content: title }, { property: "og:description", content: d },
+      { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary" },
+      { property: "og:url", content: siteUrl(`/blog/${params.slug}`) },
+      ...(cover ? [
+        { property: "og:image", content: cover }, { name: "twitter:image", content: cover },
+        // Cover sizes match the images the article shows, replacing the site-wide image's dimensions.
+        { property: "og:image:width", content: loaderData?.kind === "static" ? "1216" : "1536" },
+        { property: "og:image:height", content: loaderData?.kind === "static" ? "640" : "1024" },
+      ] : []),
+    ] };
   },
   notFoundComponent: () => (
     <main dir="rtl" className="p-10 text-center">المقال غير موجود. <Link to="/blog" className="text-primary">رجوع للمدونة</Link></main>

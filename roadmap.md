@@ -17,3 +17,10 @@ Current request
 - [x] Verify detail controls on a phone-sized browser (real non-admin session; simulated admin UI) and pass 20 tests; no real listing deleted
 - [x] Resolve seller display: full profile name, profession and profile city across cards, detail, seller page and posting form; phone stays behind protected WhatsApp
 - [x] Check full profile name, profession and city on store cards, listing detail and seller page in a phone-sized browser; all four database checks and 20 store tests pass
+
+Emergency without an account, homepage doors, share links
+- [x] Guest emergency request, limits, private tracking page, technician open list without phones
+- [x] Homepage three doors, emergency link, city badge, national heading, no zero while loading
+- [x] Shared site URL, per-video share links, default share image, og:url on main pages
+- [x] Tests, database rule checks, phone-size check (acceptance simulated on a test row)
+- [ ] Real technician accepting a guest request on a phone (waits on the owner; no technician sign-in here)

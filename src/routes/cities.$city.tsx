@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import { SeekerContact } from "@/components/SeekerContact";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/cities/$city")({
         { property: "og:title", content: T },
         { property: "og:description", content: D },
         { property: "og:type", content: "website" },
+        { property: "og:url", content: siteUrl(`/cities/${c}`) },
         { name: "twitter:card", content: "summary" },
       ],
     };

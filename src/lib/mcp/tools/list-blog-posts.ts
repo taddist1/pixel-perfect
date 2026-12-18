@@ -1,3 +1,4 @@
+import { SITE } from "@/lib/site";
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
@@ -15,8 +16,8 @@ export default defineTool({
       .order("published_at", { ascending: false }).limit(limit);
     if (error) throw new ToolError(`تعذر قراءة المقالات: ${error.message}`);
     const posts = [
-      ...(data ?? []).map((p) => ({ title: p.title as string, category: p.category as string, date: p.published_at as string | null, url: `https://kahwaty.online/blog/${p.slug}` })),
-      ...STATIC_BLOG_POSTS.map((p) => ({ title: p.title, category: p.category, date: p.date, url: `https://kahwaty.online/blog/${p.slug}` })),
+      ...(data ?? []).map((p) => ({ title: p.title as string, category: p.category as string, date: p.published_at as string | null, url: `${SITE}/blog/${p.slug}` })),
+      ...STATIC_BLOG_POSTS.map((p) => ({ title: p.title, category: p.category, date: p.date, url: `${SITE}/blog/${p.slug}` })),
     ];
     return { content: [{ type: "text", text: JSON.stringify(posts) }], structuredContent: { posts } };
   },

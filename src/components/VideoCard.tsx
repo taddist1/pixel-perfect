@@ -1,6 +1,7 @@
 import { Play, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { youtubeThumbnail, youtubeWatchUrl } from "@/lib/youtube";
+import { youtubeThumbnail } from "@/lib/youtube";
+import { videoShareUrl } from "@/lib/site";
 import type { Tables } from "@/integrations/supabase/types";
 import { ClipPlayer } from "@/components/ClipPlayer";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -9,12 +10,12 @@ type Video = Tables<"educational_videos">;
 
 export function VideoCard({ video, onPlay, uploadedUrl }: { video: Video; onPlay: (video: Video) => void; uploadedUrl?: string | undefined }) {
   const youtubeId = video.youtube_id;
-  const shareUrl = youtubeId ? youtubeWatchUrl(youtubeId) : "https://kahwaty.online/videos";
+  const shareUrl = videoShareUrl(video.id);
   const shareText = encodeURIComponent(`${video.title} — قهوتي ${shareUrl}`);
 
   if (!youtubeId) {
     return (
-      <article className="overflow-hidden rounded-lg border border-border bg-card">
+      <article id={`video-${video.id}`} className="overflow-hidden rounded-lg border border-border bg-card">
         {uploadedUrl ? <ClipPlayer urls={[`${uploadedUrl}#t=0.001`]} fillFrame /> : (
           <div className="grid aspect-video place-items-center bg-muted text-sm text-muted-foreground" role="status">جاري تجهيز الفيديو...</div>
         )}
@@ -22,7 +23,7 @@ export function VideoCard({ video, onPlay, uploadedUrl }: { video: Video; onPlay
           <span className="text-xs font-bold text-primary">{video.category}</span>
           <h3 className="mt-1 text-lg font-black leading-7">{video.title}</h3>
           {video.description && <p className="mt-2 text-sm leading-6 text-muted-foreground">{video.description}</p>}
-          <div className="mt-3"><ShareButtons text={`${video.title} — قهوتي`} /></div>
+          <div className="mt-3"><ShareButtons text={`${video.title} — قهوتي`} url={shareUrl} /></div>
         </div>
       </article>
     );

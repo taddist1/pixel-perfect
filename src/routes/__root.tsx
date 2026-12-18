@@ -13,6 +13,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { SITE } from "@/lib/site";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CookieConsent } from "@/components/CookieConsent";
 import { FloatingSignupButton } from "@/components/FloatingSignupButton";
@@ -89,6 +90,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "قهوتي" },
       { name: "google-site-verification", content: "x087ed5KtYmXjJjvDzvnJov0FUb4VKfzJQ3hNMlPogA" },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "قهوتي" },
+      { property: "og:locale", content: "ar_MA" },
+      { property: "og:image", content: `${SITE}/og-default.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:image", content: `${SITE}/og-default.png` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Qahwati" },
     ],

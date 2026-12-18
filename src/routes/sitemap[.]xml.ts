@@ -2,9 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 import { sitemapStaticPaths, sitemapXML, sitemapPathForLocation, isSitemapRouteIncluded, type SitemapEntry } from "@/lib/sitemap";
 import { articles } from "@/lib/articles";
+import { SITE } from "@/lib/site";
 
 // The public site origin users see (kahwaty.online custom domain).
-const BASE_URL = "https://kahwaty.online";
+const BASE_URL = SITE;
 
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },

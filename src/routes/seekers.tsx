@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import { useCities } from "@/lib/use-cities";
 import { readLocalPreference } from "@/lib/browser-storage";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/seekers")({
       { name: "description", content: D },
       { property: "og:title", content: T },
       { property: "og:description", content: D },
-      { property: "og:type", content: "website" },
+      { property: "og:type", content: "website" }, { property: "og:url", content: siteUrl("/seekers") },
       { name: "twitter:card", content: "summary" },
     ],
   }),

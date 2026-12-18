@@ -246,6 +246,13 @@
       "when": 1797555030038,
       "tag": "0034_souk_seller_profile_details",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797587619860,
+      "tag": "0035_guest_emergency_requests",
+      "breakpoints": true
     }
   ]
 }

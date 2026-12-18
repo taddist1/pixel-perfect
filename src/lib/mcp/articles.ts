@@ -1,3 +1,4 @@
+import { SITE } from "@/lib/site";
 import { ToolError, type ToolContext } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "./supabase";
@@ -41,7 +42,6 @@ export const blogPostSchema = z.object({
 /** Placeholder body of a row reserved while the article is being written. */
 export const PENDING_CONTENT = "⏳ المقال قيد الكتابة…";
 const RESERVATION_MS = 10 * 60 * 1000;
-const SITE = "https://kahwaty.online";
 
 type PostRow = { id: string; title: string; category: string; slug: string | null; is_published: boolean; content: string; created_at: string; published_at: string | null };
 

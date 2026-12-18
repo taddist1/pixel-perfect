@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { VideoCard } from "@/components/VideoCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { videoCategories, youtubeWatchUrl } from "@/lib/youtube";
+import { videoCategories } from "@/lib/youtube";
+import { siteUrl, videoShareUrl } from "@/lib/site";
 import type { Tables } from "@/integrations/supabase/types";
 import { ClipPlayer } from "@/components/ClipPlayer";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -19,7 +20,11 @@ type Video = Tables<"educational_videos">;
 
 export const Route = createFileRoute("/videos")({
   staticData: { sitemap: true },
+  validateSearch: (search: Record<string, unknown>): { v?: string } => (
+    typeof search["v"] === "string" && /^[\w-]{1,64}$/.test(search["v"]) ? { v: search["v"] } : {}
+  ),
   head: () => ({ meta: [
+    { property: "og:url", content: siteUrl("/videos") },
     { title: T }, { name: "description", content: D },
     { property: "og:title", content: T }, { property: "og:description", content: D },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
@@ -48,6 +53,19 @@ function VideosPage() {
     queryFn: async () => (await getEducationalVideoUrls({ data: { paths: uploadedPaths } })).urls,
   });
   const term = (q: string) => q.trim().toLowerCase();
+
+  // A shared link (?v=…) opens that video, or scrolls to it when it plays in place.
+  const { v: linked } = Route.useSearch();
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!linked || opened.current) return;
+    const video = videos.data?.find((item) => item.id === linked);
+    if (video?.youtube_id) { opened.current = true; setActive(video); return; }
+    if (video || aiVideos.data?.some((item) => item.id === linked)) {
+      opened.current = true;
+      document.getElementById(`video-${linked}`)?.scrollIntoView({ block: "center" });
+    }
+  }, [linked, videos.data, aiVideos.data]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -93,14 +111,14 @@ function VideosPage() {
             <h2 className="text-2xl font-black">فيديوهات من إنتاج <span translate="no" className="notranslate">قهوتي</span></h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               {(aiVideos.data ?? []).filter((v) => !term(query) || `${v.title} ${v.description}`.toLowerCase().includes(term(query))).map((v) => (
-                <article key={v.id} className="overflow-hidden rounded-lg border border-border bg-card">
+                <article key={v.id} id={`video-${v.id}`} className="overflow-hidden rounded-lg border border-border bg-card">
                   <ClipPlayer urls={v.urls} />
                   <div className="p-4">
                     <span className="text-xs font-bold text-primary">{v.category}</span>
                     <h3 className="mt-1 text-lg font-black leading-7">{v.title}</h3>
                     {v.description && <p className="mt-2 text-sm leading-6 text-muted-foreground">{v.description}</p>}
                     <div className="mt-3">
-                      <ShareButtons text={`${v.title} — قهوتي`} />
+                      <ShareButtons text={`${v.title} — قهوتي`} url={videoShareUrl(v.id)} />
                     </div>
                   </div>
                 </article>
@@ -148,7 +166,7 @@ function VideosPage() {
               )}
             </div>
             <div className="mt-3">
-              <ShareButtons text={`${active.title} — قهوتي`} url={active.youtube_id ? youtubeWatchUrl(active.youtube_id) : undefined} />
+              <ShareButtons text={`${active.title} — قهوتي`} url={videoShareUrl(active.id)} />
             </div>
           </div>
         </div>

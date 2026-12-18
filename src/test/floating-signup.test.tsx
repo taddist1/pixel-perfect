@@ -27,7 +27,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 import { FloatingSignupButton } from "@/components/FloatingSignupButton";
 
 beforeEach(() => {
-  mocks.pathname = "/";
+  mocks.pathname = "/jobs";
   mocks.getUser.mockResolvedValue({ data: { user: null } });
   mocks.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
 });
@@ -41,6 +41,18 @@ describe("Floating signup button", () => {
     const link = await screen.findByRole("link", { name: "إنشاء حساب مجاني في قهوتي" });
     expect(link).toHaveAttribute("href", "/auth");
     expect(link).toHaveAttribute("data-search", JSON.stringify({ mode: "up" }));
+  });
+
+  it("waits on the homepage until the visitor scrolls past the hero doors", async () => {
+    mocks.pathname = "/";
+    render(<FloatingSignupButton />);
+
+    await waitFor(() => expect(mocks.getUser).toHaveBeenCalled());
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    Object.defineProperty(window, "scrollY", { value: 600, configurable: true });
+    window.dispatchEvent(new Event("scroll"));
+    expect(await screen.findByRole("link", { name: "إنشاء حساب مجاني في قهوتي" })).toBeInTheDocument();
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   });
 
   it("stays hidden for signed-in users", async () => {
