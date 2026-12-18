@@ -61,8 +61,9 @@ function SellerPage() {
               <section className="flex items-center gap-4 rounded-2xl border bg-card p-5">
                 <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-full bg-secondary text-2xl font-black text-primary">{seller.seller_name.charAt(0)}</span>
                 <div className="min-w-0">
-                  <h2 className="truncate text-xl font-black">{seller.seller_name}</h2>
+                  <h2 dir="auto" className="break-words text-start text-xl font-black">{seller.seller_name}</h2>
                   <SellerBadge type={seller.seller_type} />
+                  {seller.seller_profession && <p className="mt-1 break-words text-sm text-muted-foreground">{seller.seller_profession}</p>}
                   {seller.seller_city && <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><MapPin aria-hidden="true" className="size-4 shrink-0" />{seller.seller_city}</p>}
                   {trust.data && <span className="mt-2 inline-block rounded-full border border-primary/40 px-3 py-1 text-xs font-bold text-primary" title="مؤشر الثقة">{trust.data.icon} {trust.data.label} · {trust.data.score}</span>}
                 </div>

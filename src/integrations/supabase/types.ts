@@ -1145,6 +1145,7 @@ export type Database = {
           seller_has_phone: boolean | null
           seller_is_professional: boolean | null
           seller_name: string | null
+          seller_profession: string | null
           seller_type: string | null
           sold_at: string | null
           status: string | null

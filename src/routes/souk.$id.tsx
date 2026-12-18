@@ -116,9 +116,10 @@ function ListingPage() {
             <div className="flex min-w-0 items-center gap-3">
               <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary text-xl font-black text-primary">{listing.seller_name.charAt(0)}</span>
               <div className="min-w-0">
-                <p className="truncate font-black">{listing.seller_name}</p>
+                <p dir="auto" className="break-words text-start font-black">{listing.seller_name}</p>
                 <SellerBadge type={listing.seller_type} />
-                {listing.seller_city && <p className="truncate text-xs text-muted-foreground">{listing.seller_city}</p>}
+                {listing.seller_profession && <p className="mt-1 break-words text-xs text-muted-foreground">{listing.seller_profession}</p>}
+                {listing.seller_city && <p className="mt-1 text-xs text-muted-foreground">مدينة البائع: {listing.seller_city}</p>}
               </div>
             </div>
             <Link to="/souk/seller/$id" params={{ id: listing.owner_id }} className="rounded-full border border-primary px-4 py-2 text-sm font-black text-primary">شوف الحساب</Link>
@@ -138,7 +139,7 @@ function ListingPage() {
             )}
           </section>
 
-          <ShareButtons text={`${listingTitle(listing)} ${brandModel(listing)} — ${formatPrice(listing.price_mad)} درهم`} />
+          <ShareButtons url={`${SITE}/souk/${listing.id}`} text={`${listingTitle(listing)} ${brandModel(listing)} — ${formatPrice(listing.price_mad)} درهم`} />
           <AdminListingActions key={listing.id} listingId={listing.id} photos={listing.photos} />
           <ReportListing listingId={listing.id} />
         </main>

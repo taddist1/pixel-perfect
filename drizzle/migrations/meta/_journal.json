@@ -239,6 +239,13 @@
       "when": 1797552817820,
       "tag": "0033_souk_phone_consent_and_admin_notices",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797555030038,
+      "tag": "0034_souk_seller_profile_details",
+      "breakpoints": true
     }
   ]
 }

@@ -32,8 +32,10 @@ export function ListingCard({ listing, showSeller = true }: { listing: PublicLis
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           {showSeller ? (
             <div className="min-w-0">
-              <p dir="auto" className="truncate text-start font-black">{listing.seller_name}</p>
+              <p dir="auto" className="break-words text-start font-black">{listing.seller_name}</p>
               <SellerBadge type={listing.seller_type} />
+              {listing.seller_profession && <p className="mt-1 break-words text-xs text-muted-foreground">{listing.seller_profession}</p>}
+              {listing.seller_city && <p className="mt-1 text-xs text-muted-foreground">مدينة البائع: {listing.seller_city}</p>}
               <Link to="/souk/seller/$id" params={{ id: listing.owner_id }} className="mt-0.5 flex items-center gap-0.5 text-sm font-bold text-primary underline">شوف الحساب <ChevronLeft aria-hidden="true" className="size-4" /></Link>
             </div>
           ) : <SellerBadge type={listing.seller_type} />}

@@ -97,9 +97,9 @@ export function listingPhotoUrl(listing: { id: string; owner_id: string }, path:
 export type PublicListing = ListingCore & {
   id: string; owner_id: string; condition: SoukCondition; description: string; city: string; photos: string[];
   status: "active" | "sold"; sold_at: string | null; created_at: string; updated_at: string; warranty_months: WarrantyMonths | null;
-  seller_name: string; seller_type: SellerType; seller_city: string | null; seller_is_professional: boolean; seller_has_phone: boolean;
+  seller_name: string; seller_type: SellerType; seller_city: string | null; seller_profession: string | null; seller_is_professional: boolean; seller_has_phone: boolean;
 };
-export const PUBLIC_LISTING_COLUMNS = "id,owner_id,kind,brand,model,groups,condition,description,city,price_mad,photos,status,sold_at,created_at,updated_at,warranty_months,seller_name,seller_type,seller_city,seller_is_professional,seller_has_phone";
+export const PUBLIC_LISTING_COLUMNS = "id,owner_id,kind,brand,model,groups,condition,description,city,price_mad,photos,status,sold_at,created_at,updated_at,warranty_months,seller_name,seller_type,seller_city,seller_profession,seller_is_professional,seller_has_phone";
 
 export function relativeDate(iso: string, now = Date.now()) {
   const days = Math.floor((now - new Date(iso).getTime()) / 86_400_000);

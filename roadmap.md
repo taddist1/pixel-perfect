@@ -15,4 +15,5 @@ Current request
 - [x] Add an admin-only delete control on the listing detail, with a reason and confirmation
 - [x] Show the selling account name before posting
 - [x] Verify detail controls on a phone-sized browser (real non-admin session; simulated admin UI) and pass 20 tests; no real listing deleted
-- [ ] Resolve reported seller name after the owner supplies the displayed and intended names; do not change account ownership blindly
+- [x] Resolve seller display: full profile name, profession and profile city across cards, detail, seller page and posting form; phone stays behind protected WhatsApp
+- [x] Check full profile name, profession and city on store cards, listing detail and seller page in a phone-sized browser; all four database checks and 20 store tests pass
