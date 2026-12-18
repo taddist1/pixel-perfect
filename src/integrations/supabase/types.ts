@@ -402,6 +402,40 @@ export type Database = {
           },
         ]
       }
+      profile_reminders: {
+        Row: {
+          last_sent_at: string | null
+          sent_count: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_sent_at?: string | null
+          sent_count?: number
+          user_id: string
+        }
+        Update: {
+          last_sent_at?: string | null
+          sent_count?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_reminders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_reminders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_seekers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           account_type: Database["public"]["Enums"]["account_type"] | null
@@ -424,8 +458,9 @@ export type Database = {
           signup_source: string | null
           skills: string[]
           updated_at: string
+          profile_missing_fields: string[] | null
         }
-        ComputedFields: never
+        ComputedFields: "profile_missing_fields"
         Insert: {
           account_type?: Database["public"]["Enums"]["account_type"] | null
           avatar_url?: string | null
@@ -751,6 +786,7 @@ export type Database = {
           notify_new_listing: boolean
           notify_new_profile: boolean
           notify_new_review: boolean
+          notify_profile_reminders: boolean
           updated_at: string
         }
         ComputedFields: never
@@ -760,6 +796,7 @@ export type Database = {
           notify_new_listing?: boolean
           notify_new_profile?: boolean
           notify_new_review?: boolean
+          notify_profile_reminders?: boolean
           updated_at?: string
         }
         Update: {
@@ -768,6 +805,7 @@ export type Database = {
           notify_new_listing?: boolean
           notify_new_profile?: boolean
           notify_new_review?: boolean
+          notify_profile_reminders?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -942,6 +980,40 @@ export type Database = {
             foreignKeyName: "souk_reports_listing_id_fkey"
             columns: ["listing_id"]
             isOneToOne: false
+            referencedRelation: "souk_public_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      souk_review_requests: {
+        Row: {
+          listing_id: string
+          pending: boolean
+          requested_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          listing_id: string
+          pending?: boolean
+          requested_at?: string
+        }
+        Update: {
+          listing_id?: string
+          pending?: boolean
+          requested_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "souk_review_requests_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
+            referencedRelation: "souk_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "souk_review_requests_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
             referencedRelation: "souk_public_listings"
             referencedColumns: ["id"]
           },
@@ -1210,6 +1282,10 @@ export type Database = {
         Args: { _client_key: string; _phone_key: string }
         Returns: string
       }
+      ensure_profile_reminder: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1227,6 +1303,16 @@ export type Database = {
           requester_first_name: string
         }[]
       }
+      profile_missing_fields: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["profiles"]["Row"],
+            Database["public"]["Tables"]["profiles"]["ComputedFields"]
+          >
+        }
+        Returns: string[]
+      }
+      request_listing_review: { Args: { _id: string }; Returns: string }
       reveal_listing_phone: { Args: { _listing_id: string }; Returns: string }
       reveal_seeker_phone: { Args: { _seeker_id: string }; Returns: string }
       seeker_trust_stats: {

@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Camera, ShieldCheck, X } from "lucide-react";
 import { SoukHeader } from "@/components/souk/SoukHeader";
+import { SoukRules } from "@/components/souk/SoukRules";
 import { supabase } from "@/integrations/supabase/client";
 import { trackSoukListingCreated } from "@/lib/analytics";
 import {
-  DESCRIPTION_MAX, MAX_LISTING_PHOTOS, OTHER_BRAND, WARRANTY_NOTE, brandsFor, canOfferWarranty, conditionLabels, conditions, kindLabels, kinds,
+  DESCRIPTION_MAX, LOW_PRICE_WARNING, MAX_LISTING_PHOTOS, OTHER_BRAND, WARRANTY_NOTE, brandsFor, canOfferWarranty, conditionLabels, isLowPrice, conditions, kindLabels, kinds,
   listingErrorMessage, sellerLabels, sellerType, warrantyLabels, warrantyOptions, type SellerType, type SoukCondition, type SoukKind, type WarrantyMonths,
 } from "@/lib/souk";
 import { managedPhotoUrls, removeListingPhotos, uploadListingPhoto } from "@/lib/souk-photos";
@@ -182,6 +183,8 @@ function ListingForm() {
           </div>
         </div>
 
+        <SoukRules />
+
         <section className={card}>
           <h2 className="font-black">التصاور <span className="text-sm font-normal text-muted-foreground">(حتى {MAX_LISTING_PHOTOS} تصاور)</span></h2>
           <div className="mt-3 flex flex-wrap gap-3">
@@ -275,9 +278,10 @@ function ListingForm() {
               </select>
             </label>
             <label className="block font-black">الثمن <span className="text-sm font-normal text-muted-foreground">(درهم)</span>
-              <input required inputMode="numeric" value={form.price} onChange={(e) => set("price", e.target.value.replace(/[^\d\s]/g, ""))} maxLength={10} dir="ltr" className={`${field} text-end font-normal`} />
+              <input required inputMode="numeric" value={form.price} onChange={(e) => set("price", e.target.value.replace(/[^\d\s]/g, ""))} maxLength={10} dir="ltr" aria-describedby="low-price-warning" className={`${field} text-end font-normal`} />
             </label>
           </div>
+          {isLowPrice(form.price) && <p id="low-price-warning" role="status" className="mt-2 rounded-xl border border-accent/40 bg-accent/5 p-3 text-sm font-bold">{LOW_PRICE_WARNING}</p>}
           {!edit && (
             <div className="mt-4">
               {hasPhone ? (

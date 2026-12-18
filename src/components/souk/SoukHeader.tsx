@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
+import { MemberBell } from "@/components/JobAlerts";
 
 /** Green store header with the red band from the brand colours. */
 export function SoukHeader({ back, title, children }: { back?: "/souk" | "/"; title?: string; children?: ReactNode }) {
@@ -13,7 +14,10 @@ export function SoukHeader({ back, title, children }: { back?: "/souk" | "/"; ti
             {title ? <h1 className="truncate text-xl font-black">{title}</h1>
               : <Link to="/" translate="no" className="notranslate text-2xl font-black">قهوتي</Link>}
           </div>
-          {title && <Link to="/" translate="no" className="notranslate shrink-0 text-lg font-black">قهوتي</Link>}
+          <div className="flex shrink-0 items-center gap-3 text-foreground">
+            <MemberBell />
+            {title && <Link to="/" translate="no" className="notranslate text-lg font-black text-primary-foreground">قهوتي</Link>}
+          </div>
         </div>
         {children}
       </div>

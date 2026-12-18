@@ -19,6 +19,7 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { FloatingSignupButton } from "@/components/FloatingSignupButton";
 import { BottomNav, showsBottomNav } from "@/components/BottomNav";
 import { Toaster } from "@/components/ui/sonner";
+import { ProfileReminder } from "@/components/ProfileReminder";
 
 function NotFoundComponent() {
   return (
@@ -144,6 +145,7 @@ function RootComponent() {
       <LanguageSwitch />
       <FloatingSignupButton />
       <BottomNav />
+      <ProfileReminder />
       <Toaster position="top-center" dir="rtl" />
       <CookieConsent />
     </QueryClientProvider>

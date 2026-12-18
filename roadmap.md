@@ -24,3 +24,12 @@ Emergency without an account, homepage doors, share links
 - [x] Shared site URL, per-video share links, default share image, og:url on main pages
 - [x] Tests, database rule checks, phone-size check (acceptance simulated on a test row)
 - [ ] Real technician accepting a guest request on a phone (waits on the owner; no technician sign-in here)
+
+Notices, profile reminders, review requests, store rules
+- [x] Bell for signed-in members on the homepage, store pages and account; one press marks one notice read
+- [x] Automatic incomplete-profile reminder decided by the database, with the admin switch
+- [x] "صيفط للمراجعة" for hidden listings, admin badge "طلب المراجعة"
+- [x] Store rules box, rules dialog on the store list, soft warning under 300 MAD
+- [x] Tests (203), database rule checks, phone-size check (hidden listing and review reply simulated; profile check call stubbed so no real reminder was spent)
+- [ ] Admin side tried by an admin account: the new switch and the badge in the "السوق" tab (waits on the owner; my sign-in is not an admin)
+

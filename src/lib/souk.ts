@@ -10,6 +10,19 @@ export const MAX_ACTIVE_LISTINGS = 20;
 export const MAX_DAILY_LISTINGS = 5;
 const SOLD_VISIBLE_DAYS = 7;
 export const DESCRIPTION_MAX = 600;
+/** Prices under this are probably a mistake or bait; the form warns but still lets the seller post. */
+const LOW_PRICE_MAD = 300;
+export const LOW_PRICE_WARNING = "واش الثمن صحيح؟ الإعلانات بثمن ماشي حقيقي كتخبّى.";
+export function isLowPrice(input: string): boolean {
+  const price = Number(input.replace(/\s/g, ""));
+  return input.trim() !== "" && Number.isInteger(price) && price >= 1 && price < LOW_PRICE_MAD;
+}
+export const SOUK_RULES = [
+  "تصاور حقيقية ديال الماكينة ولا الطحانة اللي كتبيع، ماشي إشهار ولا تصاور من الأنترنيت",
+  "الثمن الحقيقي بالدرهم",
+  "ماكينات وطحانات القهوة المستعملة فقط",
+  "الإدارة كتراجع الإعلانات، واللي ما محترمش القواعد كيتخبّى",
+] as const;
 export const OTHER_BRAND = "ماركة أخرى";
 export const WARRANTY_NOTE = "الضمانة على مسؤولية البائع، المنصة ماعندهاش دخل فيها";
 

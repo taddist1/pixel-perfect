@@ -22,6 +22,7 @@ import { DistributorProfileFields, DistributorProfileSummary } from "@/component
 import { ProductPhotosEditor } from "@/components/QuoteRequest";
 import { SavedQuoteRequests } from "@/components/SavedQuoteRequests";
 import { MyListings } from "@/components/souk/MyListings";
+import { MemberBell } from "@/components/JobAlerts";
 import { keepProfessionSkills, skillsForProfession } from "@/lib/profession-skills";
 
 function ReplyBox({ id, onDone }: { id: string; onDone: () => void }) {
@@ -124,7 +125,8 @@ function Account() {
     <div className="mx-auto max-w-2xl px-5 py-8">
       <div className="flex items-center justify-between">
         <Link to="/" translate="no" className="notranslate text-2xl font-black text-primary">قهوتي</Link>
-        <div className="flex gap-3 text-sm">
+        <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
+          <MemberBell userId={user.id} />
           <Link to="/jobs" className="underline">الوظائف</Link>
           <Link to="/souk" className="underline">السوق</Link>
           {p.account_type === "owner" && <Link to="/post-job" className="underline">نشر وظيفة</Link>}

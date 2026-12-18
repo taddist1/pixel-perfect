@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,6 +43,18 @@ export function JobAlertsBell() {
   useEffect(() => { supabase.auth.getUser().then(({ data }) => setUid(data.user?.id ?? null)); }, []);
   if (uid === undefined) return null;
   return uid ? <AccountBell userId={uid} /> : <GuestBell />;
+}
+
+/** Member notices bell for pages outside the jobs list: signed-in members only, nothing for guests. */
+export function MemberBell({ userId }: { userId?: string }) {
+  const [uid, setUid] = useState<string | null>(userId ?? null);
+  useEffect(() => {
+    if (userId) return setUid(userId);
+    supabase.auth.getSession().then(({ data }) => setUid(data.session?.user.id ?? null));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUid(session?.user.id ?? null));
+    return () => data.subscription.unsubscribe();
+  }, [userId]);
+  return uid ? <AccountBell userId={uid} /> : null;
 }
 
 function GuestBell() {
@@ -101,6 +113,18 @@ function AccountBell({ userId }: { userId: string }) {
     queryFn: async () => (await supabase.from("notifications").select("id,title,body,url,read_at,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(15)).data ?? [],
   });
   const unread = data.filter((n) => !n.read_at).length;
+  const router = useRouter();
+  /** Pressing one notice marks only that notice as read, then opens its link. */
+  async function openNotice(e: React.MouseEvent, n: { id: string; url: string; read_at: string | null }) {
+    e.preventDefault();
+    if (!n.read_at) {
+      try { await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", n.id).eq("user_id", userId); } catch { /* opening the link matters more */ }
+      void refetch();
+    }
+    setOpen(false);
+    if (n.url.startsWith("/") && !n.url.startsWith("//")) router.history.push(n.url);
+    else window.location.assign(n.url);
+  }
   async function readAll() {
     await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", userId).is("read_at", null);
     refetch(); setOpen(false);
@@ -117,7 +141,7 @@ function AccountBell({ userId }: { userId: string }) {
           {data.length === 0 ? <p className="text-sm text-muted-foreground">ما كاين حتى إشعار.</p> : (
             <ul className="max-h-80 space-y-2 overflow-auto">
               {data.map((n) => (
-                <li key={n.id}><a href={n.url} className={`block rounded-xl p-2 text-sm ${n.read_at ? "bg-muted/50" : "bg-muted font-bold"}`}>
+                <li key={n.id}><a href={n.url} onClick={(e) => void openNotice(e, n)} className={`block rounded-xl p-2 text-sm ${n.read_at ? "bg-muted/50" : "bg-muted font-bold"}`}>
                   <div>{n.title}</div><div className="text-xs font-normal text-muted-foreground">{n.body}</div>
                 </a></li>
               ))}

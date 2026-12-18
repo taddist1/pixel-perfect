@@ -1,3 +1,4 @@
+import { MemberBell } from "@/components/JobAlerts";
 import { siteUrl } from "@/lib/site";
 import { useCities } from "@/lib/use-cities";
 import { readLocalPreference, writeLocalPreference } from "@/lib/browser-storage";
@@ -133,11 +134,15 @@ function Index() {
             <option value="">كل المدن</option>
             {cities.map((c) => <option key={c}>{c}</option>)}
             </select>
+            <MemberBell />
             <Button asChild><Link to="/account">حسابي</Link></Button>
           </div>
-          <Button className="lg:hidden" variant="ghost" size="icon" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"}>
-            {menuOpen ? <X /> : <Menu />}
-          </Button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <MemberBell />
+            <Button variant="ghost" size="icon" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"}>
+              {menuOpen ? <X /> : <Menu />}
+            </Button>
+          </div>
         </div>
         {menuOpen && (
           <nav className="absolute inset-x-0 top-full border-b border-border bg-card p-4 shadow-xl lg:hidden" aria-label="قائمة الهاتف">

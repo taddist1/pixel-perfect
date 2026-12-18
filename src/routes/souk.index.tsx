@@ -6,6 +6,7 @@ import { Search, ShieldCheck, Wrench } from "lucide-react";
 import { AddListingButton } from "@/components/souk/AddListingButton";
 import { ListingCard } from "@/components/souk/ListingCard";
 import { SoukHeader } from "@/components/souk/SoukHeader";
+import { SoukRulesLink } from "@/components/souk/SoukRules";
 import { readLocalPreference } from "@/lib/browser-storage";
 import { OTHER_BRAND, brandsFor, conditionLabels, conditions, isCondition, isKind, isSellerType, knownBrands, sellerLabels, sellerTypes, type SellerType, type SoukCondition, type SoukKind } from "@/lib/souk";
 import { SOUK_PAGE_SIZE, fetchSoukListings, type SoukFilters } from "@/lib/souk-queries";
@@ -93,6 +94,7 @@ function Souk() {
       <main className="mx-auto max-w-3xl px-4 py-5">
         <h1 className="text-2xl font-black">سوق الماكينات المستعملة</h1>
         <p className="mt-1 text-sm text-muted-foreground">ماكينات وطحانات مستعملة من التقنيين وأصحاب المشاريع والمستخدمين</p>
+        <p className="mt-1 text-sm">الإعلانات كتراجعها إدارة قهوتي · <SoukRulesLink /></p>
 
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 rounded-2xl border border-primary/30 bg-secondary px-4 py-3 text-sm font-bold text-primary">
           <span className="flex items-center gap-1.5"><ShieldCheck aria-hidden="true" className="size-4 shrink-0" />كل بائع مصنف وعندو حساب</span>

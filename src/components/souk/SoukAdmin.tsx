@@ -18,12 +18,15 @@ export function SoukAdmin({ onCount }: { onCount: (count: number) => void }) {
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [reports, setReports] = useState<Report[]>([]);
   const [failed, setFailed] = useState(false);
+  const [reviews, setReviews] = useState<Set<string>>(new Set());
 
   async function load() {
-    const [l, r] = await Promise.all([
+    const [l, r, q] = await Promise.all([
       supabase.from("souk_listings").select("id,owner_id,kind,groups,brand,model,price_mad,city,photos,status,hidden_reason,created_at").order("created_at", { ascending: false }).limit(300),
       supabase.from("souk_reports").select("id,listing_id,reason,note,created_at").order("created_at", { ascending: false }).limit(300),
+      supabase.from("souk_review_requests").select("listing_id").eq("pending", true).limit(300),
     ]);
+    setReviews(new Set((q.data ?? []).map((request) => request.listing_id)));
     setFailed(!!l.error || !!r.error);
     const rows = (l.data ?? []) as Listing[];
     setListings(rows); setReports((r.data ?? []) as Report[]); onCount(rows.length);
@@ -43,13 +46,13 @@ export function SoukAdmin({ onCount }: { onCount: (count: number) => void }) {
       {reports.length > 0 && <p className="rounded-2xl border border-accent/40 bg-accent/5 p-4 font-bold">كاين {reports.length} تبليغ. الإعلانات المبلّغ عليها معلّمة لتحت.</p>}
       {!failed && listings.length === 0 && <p className="rounded-2xl border p-10 text-center text-muted-foreground">ما كاين حتى إعلان فالسوق دابا.</p>}
       {listings.map((listing) => (
-        <ListingRow key={listing.id} listing={listing} owner={owners[listing.owner_id]} thumb={listing.photos[0] ? thumbs[listing.photos[0]] : undefined} reports={reportsFor(listing.id)} onChanged={load} />
+        <ListingRow key={listing.id} listing={listing} owner={owners[listing.owner_id]} thumb={listing.photos[0] ? thumbs[listing.photos[0]] : undefined} reports={reportsFor(listing.id)} reviewRequested={reviews.has(listing.id) && listing.status === "hidden_by_admin"} onChanged={load} />
       ))}
     </div>
   );
 }
 
-function ListingRow({ listing, owner, thumb, reports, onChanged }: { listing: Listing; owner: Owner | undefined; thumb: string | undefined; reports: Report[]; onChanged: () => void }) {
+function ListingRow({ listing, owner, thumb, reports, reviewRequested, onChanged }: { listing: Listing; owner: Owner | undefined; thumb: string | undefined; reports: Report[]; reviewRequested: boolean; onChanged: () => void }) {
   const [action, setAction] = useState<"hide" | "delete" | null>(null);
   const [preset, setPreset] = useState(reasons[0] ?? "");
   const [custom, setCustom] = useState("");
@@ -78,7 +81,8 @@ function ListingRow({ listing, owner, thumb, reports, onChanged }: { listing: Li
         <div className="size-16 overflow-hidden rounded-lg bg-muted">{thumb && <img src={thumb} alt="" className="size-full object-cover" />}</div>
         <div className="min-w-0">
           <p className="truncate font-black">{listingTitle(listing)} · <span dir="ltr">{brandModel(listing)}</span></p>
-          <p className="text-sm"><bdi dir="ltr" className="whitespace-nowrap">{formatPrice(listing.price_mad)}</bdi> درهم · {listing.city} · <span className="font-bold">{statusLabels[listing.status] ?? listing.status}</span></p>
+          <p className="text-sm"><bdi dir="ltr" className="whitespace-nowrap">{formatPrice(listing.price_mad)}</bdi> درهم · {listing.city} · <span className="font-bold">{statusLabels[listing.status] ?? listing.status}</span>
+            {reviewRequested && <span className="ms-2 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-foreground">طلب المراجعة</span>}</p>
           <p className="truncate text-xs text-muted-foreground">{owner?.full_name ?? "بدون اسم"} · {sellerLabels[sellerType(owner)]} · {new Date(listing.created_at).toLocaleDateString("ar-MA")}</p>
         </div>
       </div>

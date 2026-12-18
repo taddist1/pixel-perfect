@@ -4,6 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { brandModel, formatPrice, listingErrorMessage, listingTitle, type SoukKind } from "@/lib/souk";
 import { managedPhotoUrls, removeListingPhotos } from "@/lib/souk-photos";
+import { flushPush } from "@/lib/push.functions";
+import { REVIEW_SENT, REVIEW_WAIT, reviewState } from "@/lib/souk-review";
 
 type Row = { id: string; kind: SoukKind; groups: number | null; brand: string; model: string; price_mad: number; city: string; photos: string[]; status: string; hidden_reason: string | null; created_at: string };
 
@@ -19,8 +21,13 @@ export function MyListings({ userId }: { userId: string }) {
         .eq("owner_id", userId).order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
       const rows = data as Row[];
-      const thumbs = await managedPhotoUrls(rows.flatMap((row) => row.photos.slice(0, 1)));
-      return { rows, thumbs };
+      const hidden = rows.filter((row) => row.status === "hidden_by_admin").map((row) => row.id);
+      const [thumbs, requests] = await Promise.all([
+        managedPhotoUrls(rows.flatMap((row) => row.photos.slice(0, 1))),
+        hidden.length ? supabase.from("souk_review_requests").select("listing_id,requested_at,pending").in("listing_id", hidden) : null,
+      ]);
+      const reviews = Object.fromEntries((requests?.data ?? []).map((request) => [request.listing_id, request]));
+      return { rows, thumbs, reviews };
     },
   });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["souk"] });
@@ -28,6 +35,16 @@ export function MyListings({ userId }: { userId: string }) {
   async function setStatus(row: Row, status: "active" | "sold") {
     const { error } = await supabase.from("souk_listings").update({ status }).eq("id", row.id).select("id").single();
     setMsg(error ? listingErrorMessage(error.message) : "");
+    await refresh();
+  }
+  const [waiting, setWaiting] = useState<Record<string, boolean>>({});
+  /** Asks the admins to look again; the listing stays hidden until an admin shows it. */
+  async function requestReview(row: Row) {
+    const { data: result, error } = await supabase.rpc("request_listing_review", { _id: row.id });
+    if (error || (result !== "sent" && result !== "wait")) { setMsg("تعذّر إرسال طلب المراجعة، عاود المحاولة."); return refresh(); }
+    setMsg("");
+    if (result === "wait") setWaiting((current) => ({ ...current, [row.id]: true }));
+    else flushPush().catch(() => {});
     await refresh();
   }
   async function remove(row: Row) {
@@ -65,6 +82,19 @@ export function MyListings({ userId }: { userId: string }) {
                     </div>
                   </div>
                   {row.status === "hidden_by_admin" && row.hidden_reason && <p className="mt-2 text-sm">السبب: {row.hidden_reason}</p>}
+                  {row.status === "hidden_by_admin" && (() => {
+                    const state = waiting[row.id] ? "wait" : reviewState(data?.reviews[row.id]);
+                    return (
+                      <div className="mt-2 rounded-xl border border-primary/30 bg-secondary p-3 text-sm">
+                        {state === "sent" ? <p role="status" className="font-bold">{REVIEW_SENT}</p>
+                          : state === "wait" ? <p role="status" className="font-bold">{REVIEW_WAIT}</p>
+                          : <>
+                              <p>عدّل الإعلان على حساب السبب، ومن بعد صيفطو للمراجعة</p>
+                              <button onClick={() => requestReview(row)} className="mt-2 rounded-full bg-primary px-4 py-1.5 text-sm font-black text-primary-foreground">صيفط للمراجعة</button>
+                            </>}
+                      </div>
+                    );
+                  })()}
                   <div className="mt-3 flex flex-wrap gap-2">
                     {row.status === "active" && <Link to="/souk/$id" params={{ id: row.id }} className={button}>شوف</Link>}
                     <Link to="/souk/new" search={{ edit: row.id }} className={button}>تعديل</Link>
