@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 const adminId = "7a0d3f52-0c2e-4e0b-9a55-0a4f3f1f6f11";
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(), listUsers: vi.fn(), getUserById: vi.fn(), select: vi.fn(), upsert: vi.fn(), adminRpc: vi.fn(), deleteEq: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), listUsers: vi.fn(), getUserById: vi.fn(), select: vi.fn(), upsert: vi.fn(), targetRole: vi.fn(), deleteEq: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   const run = (validate: (input: unknown) => unknown) => (handler: (input: unknown) => unknown) =>
     (input?: { data: unknown }) => handler({ data: validate(input?.data), context: { userId: adminId, supabase: { rpc: mocks.rpc } } });
@@ -10,8 +10,7 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {
   auth: { admin: { listUsers: mocks.listUsers, getUserById: mocks.getUserById } },
-  rpc: mocks.adminRpc,
-  from: () => ({ select: () => ({ limit: mocks.select }), upsert: mocks.upsert, delete: () => ({ eq: mocks.deleteEq }) }),
+  from: () => ({ select: () => ({ limit: mocks.select, eq: () => ({ eq: () => ({ maybeSingle: mocks.targetRole }) }) }), upsert: mocks.upsert, delete: () => ({ eq: mocks.deleteEq }) }),
 } }));
 import { hideRegistration, listRegistrations, restoreRegistration, updateRegistration } from "@/lib/registrations.functions";
 import { duplicateRegistrations, loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, registrationStatus, shouldShowRegistrationStatus, type Registration } from "@/lib/registrations";
@@ -66,7 +65,7 @@ beforeEach(() => {
   mocks.select.mockResolvedValue({ data: [], error: null });
   mocks.getUserById.mockResolvedValue({ data: { user: { id } }, error: null });
   mocks.upsert.mockResolvedValue({ error: null });
-  mocks.adminRpc.mockResolvedValue({ data: false, error: null });
+  mocks.targetRole.mockResolvedValue({ data: null, error: null });
   mocks.deleteEq.mockResolvedValue({ error: null });
 });
 
@@ -113,7 +112,7 @@ it("hides and restores another member's account without deleting anything", asyn
 
 it("refuses to hide the admin's own account, another admin, or for a non-admin", async () => {
   await expect(hideRegistration({ data: { id: adminId } })).rejects.toThrow("ما تقدرش تخبي الحساب ديالك.");
-  mocks.adminRpc.mockResolvedValue({ data: true, error: null });
+  mocks.targetRole.mockResolvedValue({ data: { user_id: id }, error: null });
   await expect(hideRegistration({ data: { id } })).rejects.toThrow("ما يمكنش تخبي حساب ديال مدير.");
   mocks.rpc.mockResolvedValue({ data: false });
   await expect(hideRegistration({ data: { id } })).rejects.toThrow("هاد الصفحة خاصة بالمدير.");

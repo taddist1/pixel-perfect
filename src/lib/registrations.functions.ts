@@ -93,7 +93,9 @@ export const hideRegistration = createServerFn({ method: "POST" })
     await assertAdmin(auth);
     if (data.id === auth.userId) throw new Error("ما تقدرش تخبي الحساب ديالك.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: targetIsAdmin, error: roleError } = await supabaseAdmin.rpc("has_role", { _user_id: data.id, _role: "admin" });
+    // has_role only answers for the caller's own id, so read the target's role directly.
+    const { data: targetIsAdmin, error: roleError } = await supabaseAdmin.from("user_roles")
+      .select("user_id").eq("user_id", data.id).eq("role", "admin").maybeSingle();
     if (roleError) throw new Error("ما تخباش الحساب. عاود المحاولة.");
     if (targetIsAdmin) throw new Error("ما يمكنش تخبي حساب ديال مدير.");
     const { error } = await supabaseAdmin.from("hidden_accounts")
