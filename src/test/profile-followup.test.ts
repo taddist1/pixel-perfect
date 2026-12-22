@@ -36,4 +36,28 @@ describe("manual profile followup", () => {
     expect(missingProfileFields(profile)).toEqual([]);
     expect(missingProfileFields({ ...profile, experience_years: null })).toEqual(["سنوات الخبرة"]);
   });
+  it("welcomes an owner without listing seeker-only fields", () => {
+    const url = profileFollowupUrl({ ...profile, account_type: "owner", profession: null, experience_years: null, skills: [], avatar_url: null });
+    const message = new URL(url ?? "https://invalid.test").searchParams.get("text");
+    expect(message).toBe("سلام عامل تجريبي، مرحبا بيك فمنصة قهوتي، معك الإدارة. شكراً على التسجيل ديالك. من دابا تقدر تنشر عرض خدمة وتلقى تقنيين وباريستا وعمال فمدينتك، وتطلب تقني فحالة طوارئ: https://kahwaty.online/post-job . إلا احتجتي شي مساعدة جاوبنا هنا. مرحبا بيك.");
+    for (const field of ["المهنة", "سنوات الخبرة", "المهارات", "الصورة الشخصية"]) {
+      expect(message).not.toContain(field);
+    }
+  });
+  it("asks an owner without a city to add it", () => {
+    const url = profileFollowupUrl({ ...profile, account_type: "owner", city: null });
+    const message = new URL(url ?? "https://invalid.test").searchParams.get("text");
+    expect(message).toContain("https://kahwaty.online/post-job . زيد المدينة ديالك فالحساب باش نوريوك الناس اللي قراب ليك: https://kahwaty.online/account . إلا احتجتي");
+  });
+  it("keeps the incomplete-profile text for a seeker with missing skills", () => {
+    const url = profileFollowupUrl({ ...profile, account_type: "seeker", skills: [] });
+    const message = new URL(url ?? "https://invalid.test").searchParams.get("text");
+    expect(message).toContain("ملفك باقي ناقص: المهارات.");
+    expect(message).toContain("دخل لحسابك وكمل المعلومات باش يكون ملفك واضح");
+  });
+  it("asks an account with no chosen type to choose one", () => {
+    const url = profileFollowupUrl({ ...profile, account_type: null });
+    const message = new URL(url ?? "https://invalid.test").searchParams.get("text");
+    expect(message).toBe("سلام عامل تجريبي، معك إدارة منصة قهوتي. شكراً على التسجيل ديالك. باقي ما اخترتيش نوع الحساب: واش عندك مقهى ولا مشروع، ولا كتقلب على خدمة؟ دخل لحسابك واختار باش نكملو معاك: https://kahwaty.online/account . إلا احتجتي مساعدة جاوبنا هنا. شكراً.");
+  });
 });

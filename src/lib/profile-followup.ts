@@ -1,7 +1,10 @@
+import { missingRegistrationFields } from "@/lib/registrations";
+
 type FollowupProfile = {
   full_name: string | null;
   phone: string | null;
   city: string | null;
+  account_type?: "owner" | "seeker" | null;
   profession: string | null;
   experience_years: number | null;
   skills: string[] | null;
@@ -37,10 +40,18 @@ export function profileFollowupUrl(profile: FollowupProfile): string | null {
   else if (/^[5-7]\d{8}$/.test(digits)) digits = `212${digits}`;
   if (!/^[1-9]\d{7,14}$/.test(digits)) return null;
   if (digits.startsWith("212") && !/^212[5-7]\d{8}$/.test(digits)) return null;
-  const missing = missingProfileFields(profile);
   const greeting = profile.full_name?.trim() ? `سلام ${profile.full_name.trim()}،` : "سلام،";
-  const text = missing.length
-    ? `${greeting} معك إدارة منصة قهوتي. ملفك باقي ناقص: ${missing.join("، ")}. دخل لحسابك وكمل المعلومات باش يكون ملفك واضح: https://kahwaty.online/account . إلا احتجتي مساعدة جاوبنا هنا. شكراً.`
-    : `${greeting} معك إدارة منصة قهوتي، بغينا نتواصلو معاك بخصوص حسابك فالمنصة. https://kahwaty.online/account`;
+  let text: string;
+  if (profile.account_type === "owner") {
+    const cityReminder = profile.city?.trim() ? "" : "زيد المدينة ديالك فالحساب باش نوريوك الناس اللي قراب ليك: https://kahwaty.online/account . ";
+    text = `${greeting} مرحبا بيك فمنصة قهوتي، معك الإدارة. شكراً على التسجيل ديالك. من دابا تقدر تنشر عرض خدمة وتلقى تقنيين وباريستا وعمال فمدينتك، وتطلب تقني فحالة طوارئ: https://kahwaty.online/post-job . ${cityReminder}إلا احتجتي شي مساعدة جاوبنا هنا. مرحبا بيك.`;
+  } else if (profile.account_type === null) {
+    text = `${greeting} معك إدارة منصة قهوتي. شكراً على التسجيل ديالك. باقي ما اخترتيش نوع الحساب: واش عندك مقهى ولا مشروع، ولا كتقلب على خدمة؟ دخل لحسابك واختار باش نكملو معاك: https://kahwaty.online/account . إلا احتجتي مساعدة جاوبنا هنا. شكراً.`;
+  } else {
+    const missing = missingRegistrationFields({ ...profile, account_type: "seeker", skills: profile.skills ?? [] });
+    text = missing.length
+      ? `${greeting} معك إدارة منصة قهوتي. ملفك باقي ناقص: ${missing.join("، ")}. دخل لحسابك وكمل المعلومات باش يكون ملفك واضح: https://kahwaty.online/account . إلا احتجتي مساعدة جاوبنا هنا. شكراً.`
+      : `${greeting} معك إدارة منصة قهوتي، بغينا نتواصلو معاك بخصوص حسابك فالمنصة. https://kahwaty.online/account`;
+  }
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }

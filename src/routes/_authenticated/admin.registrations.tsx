@@ -136,7 +136,7 @@ function Registrations() {
 function RegistrationRow({ row, number, open, onToggle, onSaved }: { row: Registration; number: number; open: boolean; onToggle: () => void; onSaved: () => void }) {
   const missing = missingRegistrationFields(row);
   const contactPhone = row.phone?.trim() || row.login_phone;
-  const whatsapp = profileFollowupUrl({ ...row, phone: contactPhone });
+  const whatsapp = profileFollowupUrl({ ...row, phone: contactPhone, account_type: row.account_type });
   const email = registrationFollowupEmailUrl(row);
   const type = row.account_type === "owner" ? "صاحب مشروع" : row.account_type === "seeker" ? "باحث عن عمل" : "غير محدد";
   return (
