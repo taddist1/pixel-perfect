@@ -2,3 +2,4 @@
 - Absolute public URLs (share links, og:url, sitemap, MCP) come from `src/lib/site.ts`, so server-rendered links never depend on `window`.
 - `ensure_profile_reminder()` alone decides and writes incomplete-profile reminders; `profile_missing_fields` mirrors `missingRegistrationFields` (shared samples in `src/test/notices-rules.sql`), so counts and text never come from the browser.
 - Hidden-listing review requests live in `souk_review_requests` via `request_listing_review`; only `admin_moderate_listing` changes visibility.
+- `hidden_accounts` (admin-only) hides accounts; every public read of profiles, listings or jobs excludes them in the database via `is_account_hidden()`.
