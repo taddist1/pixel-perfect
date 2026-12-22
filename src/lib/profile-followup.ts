@@ -43,8 +43,13 @@ export function profileFollowupUrl(profile: FollowupProfile): string | null {
   const greeting = profile.full_name?.trim() ? `سلام ${profile.full_name.trim()}،` : "سلام،";
   let text: string;
   if (profile.account_type === "owner") {
-    const cityReminder = profile.city?.trim() ? "" : "زيد المدينة ديالك فالحساب باش نوريوك الناس اللي قراب ليك: https://kahwaty.online/account . ";
-    text = `${greeting} مرحبا بيك فمنصة قهوتي، معك الإدارة. شكراً على التسجيل ديالك. من دابا تقدر تنشر عرض خدمة وتلقى تقنيين وباريستا وعمال فمدينتك، وتطلب تقني فحالة طوارئ: https://kahwaty.online/post-job . ${cityReminder}إلا احتجتي شي مساعدة جاوبنا هنا. مرحبا بيك.`;
+    const missing = missingRegistrationFields({ ...profile, account_type: "owner", skills: profile.skills ?? [] });
+    if (!missing.length) {
+      text = `سلام ${profile.full_name?.trim()}، مرحبا بيك فمنصة قهوتي!\nهنيئا لك بتسجيلك كصاحب مشروع ف${profile.city?.trim()}. من دابا تقدر تلقى تقنيين وباريستا والنصائح في مدونة قهوتي فمدينتك، وتشوف سوق الماكينات المستعملة.\nإلا بغيتو شي مساعدة، جاوبونا هنا. مرحبا بيكم مرة أخرى.`;
+    } else {
+      const cityReminder = profile.city?.trim() ? "" : "زيد المدينة ديالك فالحساب باش نوريوك الناس اللي قراب ليك: https://kahwaty.online/account . ";
+      text = `${greeting} مرحبا بيك فمنصة قهوتي، معك الإدارة. شكراً على التسجيل ديالك. من دابا تقدر تنشر عرض خدمة وتلقى تقنيين وباريستا وعمال فمدينتك، وتطلب تقني فحالة طوارئ: https://kahwaty.online/post-job . ${cityReminder}إلا احتجتي شي مساعدة جاوبنا هنا. مرحبا بيك.`;
+    }
   } else if (profile.account_type === null) {
     text = `${greeting} معك إدارة منصة قهوتي. شكراً على التسجيل ديالك. باقي ما اخترتيش نوع الحساب: واش عندك مقهى ولا مشروع، ولا كتقلب على خدمة؟ دخل لحسابك واختار باش نكملو معاك: https://kahwaty.online/account . إلا احتجتي مساعدة جاوبنا هنا. شكراً.`;
   } else {

@@ -39,7 +39,7 @@ describe("manual profile followup", () => {
   it("welcomes an owner without listing seeker-only fields", () => {
     const url = profileFollowupUrl({ ...profile, account_type: "owner", profession: null, experience_years: null, skills: [], avatar_url: null });
     const message = new URL(url ?? "https://invalid.test").searchParams.get("text");
-    expect(message).toBe("سلام عامل تجريبي، مرحبا بيك فمنصة قهوتي، معك الإدارة. شكراً على التسجيل ديالك. من دابا تقدر تنشر عرض خدمة وتلقى تقنيين وباريستا وعمال فمدينتك، وتطلب تقني فحالة طوارئ: https://kahwaty.online/post-job . إلا احتجتي شي مساعدة جاوبنا هنا. مرحبا بيك.");
+    expect(message).toBe("سلام عامل تجريبي، مرحبا بيك فمنصة قهوتي!\nهنيئا لك بتسجيلك كصاحب مشروع فالرباط. من دابا تقدر تلقى تقنيين وباريستا والنصائح في مدونة قهوتي فمدينتك، وتشوف سوق الماكينات المستعملة.\nإلا بغيتو شي مساعدة، جاوبونا هنا. مرحبا بيكم مرة أخرى.");
     for (const field of ["المهنة", "سنوات الخبرة", "المهارات", "الصورة الشخصية"]) {
       expect(message).not.toContain(field);
     }
