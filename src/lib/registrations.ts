@@ -14,10 +14,13 @@ export type Registration = {
   skills: string[];
   /** Landing page the account came from; null means the general sign-up. */
   signup_source: string | null;
+  /** Hidden by an admin from the public site; the account itself is untouched. */
+  hidden: boolean;
 };
 
-/** Count all registered accounts independently from table search and filters. */
-export function registrationCounts(rows: Registration[]) {
+/** Count visible registered accounts independently from table search and filters; hidden accounts are left out. */
+export function registrationCounts(all: Registration[]) {
+  const rows = all.filter((row) => !row.hidden);
   const owners = rows.filter((row) => row.account_type === "owner").length;
   const seekers = rows.filter((row) => row.account_type === "seeker").length;
   const incomplete = rows.filter((row) => missingRegistrationFields(row).length > 0).length;
@@ -57,6 +60,31 @@ function phoneKey(value: string): string {
   if (digits.startsWith("00")) digits = digits.slice(2);
   if (digits.startsWith("212")) digits = digits.slice(3);
   return digits.replace(/^0/, "");
+}
+
+/** Keys two accounts of the same person share: a phone in any format, or a real email address. */
+function duplicateKeys(row: Registration): string[] {
+  const keys = new Set<string>();
+  for (const phone of [row.phone, row.login_phone]) {
+    const key = phone ? phoneKey(phone) : "";
+    if (key.length >= 9) keys.add(`p:${key}`);
+  }
+  const email = row.email?.trim().toLowerCase();
+  if (email && !email.endsWith("@phone.kahwaty.online")) keys.add(`e:${email}`);
+  return [...keys];
+}
+
+/** For each account, the other accounts (visible or hidden) with the same phone or email. Accounts without a match are absent. */
+export function duplicateRegistrations(rows: Registration[]): Map<string, Registration[]> {
+  const byKey = new Map<string, Registration[]>();
+  for (const row of rows) for (const key of duplicateKeys(row)) byKey.set(key, [...(byKey.get(key) ?? []), row]);
+  const result = new Map<string, Registration[]>();
+  for (const row of rows) {
+    const others = new Map<string, Registration>();
+    for (const key of duplicateKeys(row)) for (const other of byKey.get(key) ?? []) if (other.id !== row.id) others.set(other.id, other);
+    if (others.size) result.set(row.id, [...others.values()]);
+  }
+  return result;
 }
 
 /** Matches by name, email, or phone in any common Moroccan format. */

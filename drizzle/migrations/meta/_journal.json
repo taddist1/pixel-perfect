@@ -260,6 +260,20 @@
       "when": 1797633911284,
       "tag": "0036_profile_reminders_and_listing_review_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797933213347,
+      "tag": "0037_hidden_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797933384280,
+      "tag": "0038_hidden_accounts_tighten_grants",
+      "breakpoints": true
     }
   ]
 }

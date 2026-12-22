@@ -2,15 +2,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fragment, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Mail, MessageCircle, Pencil, Search } from "lucide-react";
+import { Eye, EyeOff, Mail, MessageCircle, Pencil, Search } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { professions } from "@/lib/constants";
 import { useCities } from "@/lib/use-cities";
 import { profileFollowupUrl } from "@/lib/profile-followup";
-import { matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, signupSourceCounts, type Registration } from "@/lib/registrations";
-import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
+import { duplicateRegistrations, matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, signupSourceCounts, type Registration } from "@/lib/registrations";
+import { hideRegistration, listRegistrations, restoreRegistration, updateRegistration } from "@/lib/registrations.functions";
 import { TechnicianSkills } from "@/components/TechnicianSkills";
 import { isMachineSkill, isTechnician } from "@/lib/technician-skills";
 import { TECHNICIAN_SOURCE } from "@/lib/technician-signup";
@@ -38,10 +39,15 @@ function Registrations() {
   const [accountType, setAccountType] = useState("all");
   const [source, setSource] = useState("all");
   const [editing, setEditing] = useState<string | null>(null);
+  const [onlyHidden, setOnlyHidden] = useState(false);
   const all = data?.registrations ?? [];
+  const visible = useMemo(() => all.filter((row) => !row.hidden), [all]);
+  const hiddenCount = all.length - visible.length;
   const counts = useMemo(() => registrationCounts(all), [all]);
-  const sources = useMemo(() => signupSourceCounts(all, TECHNICIAN_SOURCE), [all]);
-  const shown = all.filter((row) => matchesRegistration(row, query)
+  const sources = useMemo(() => signupSourceCounts(visible, TECHNICIAN_SOURCE), [visible]);
+  const duplicates = useMemo(() => duplicateRegistrations(all), [all]);
+  const showingHidden = onlyHidden && hiddenCount > 0;
+  const shown = all.filter((row) => row.hidden === showingHidden && matchesRegistration(row, query)
     && (accountType === "all" || (accountType === "unspecified" ? row.account_type === null : row.account_type === accountType))
     && (source === "all" || (source === "general" ? !row.signup_source : row.signup_source === source))
     && (!onlyIncomplete || missingRegistrationFields(row).length));
@@ -106,8 +112,12 @@ function Registrations() {
                 <input type="checkbox" checked={onlyIncomplete} onChange={(e) => setOnlyIncomplete(e.target.checked)} className="h-4 w-4" />
                 الملفات الناقصة فقط ({counts.incomplete})
               </label>
+              <label className="flex items-center gap-2 text-sm font-bold">
+                <input type="checkbox" checked={showingHidden} disabled={hiddenCount === 0} onChange={(e) => setOnlyHidden(e.target.checked)} className="h-4 w-4" />
+                الحسابات المخفية ({hiddenCount})
+              </label>
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">{shown.length} من {all.length} مسجل</p>
+            <p className="mt-3 text-sm text-muted-foreground">{shown.length} من {showingHidden ? hiddenCount : visible.length} {showingHidden ? "حساب مخفي" : "مسجل"}</p>
             <div className="mt-4 rounded-lg border bg-card">
               <Table aria-label="جميع الحسابات المسجلة" className="min-w-[1050px]">
                 <TableHeader>
@@ -120,7 +130,7 @@ function Registrations() {
                 <TableBody>
                   {shown.length === 0 && <TableRow><TableCell colSpan={11} className="p-8 text-center">ما لقينا حتى مسجل بهاد البحث.</TableCell></TableRow>}
                   {shown.map((row, index) => (
-                    <RegistrationRow key={row.id} row={row} number={index + 1} open={editing === row.id}
+                    <RegistrationRow key={row.id} row={row} number={index + 1} duplicates={duplicates.get(row.id) ?? []} open={editing === row.id}
                       onToggle={() => setEditing(editing === row.id ? null : row.id)} onSaved={() => setEditing(null)} />
                   ))}
                 </TableBody>
@@ -133,7 +143,69 @@ function Registrations() {
   );
 }
 
-function RegistrationRow({ row, number, open, onToggle, onSaved }: { row: Registration; number: number; open: boolean; onToggle: () => void; onSaved: () => void }) {
+const accountLabel = (row: Registration) => row.full_name?.trim() || row.phone?.trim() || row.login_phone || row.email || "بدون اسم";
+
+function HideAccount({ row }: { row: Registration }) {
+  const queryClient = useQueryClient();
+  const hide = useServerFn(hideRegistration);
+  const restore = useServerFn(restoreRegistration);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const phone = row.phone?.trim() || row.login_phone;
+
+  async function confirm(e: React.MouseEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg("");
+    try {
+      await (row.hidden ? restore : hide)({ data: { id: row.id } });
+      await queryClient.invalidateQueries({ queryKey: registrationsKey });
+      setOpen(false);
+    } catch (error) {
+      setMsg(error instanceof Error && error.message ? error.message : "ما نجحاتش العملية. عاود المحاولة.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={(next) => { setOpen(next); setMsg(""); }}>
+      <AlertDialogTrigger asChild>
+        {row.hidden
+          ? <Button size="sm" variant="outline"><Eye aria-hidden="true" /> رجّع الحساب</Button>
+          : <Button size="sm" variant="outline" className="border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"><EyeOff aria-hidden="true" /> إخفاء الحساب</Button>}
+      </AlertDialogTrigger>
+      <AlertDialogContent dir="rtl" className="max-h-[90vh] overflow-y-auto">
+        <AlertDialogHeader className="text-start sm:text-start">
+          <AlertDialogTitle>{row.hidden ? "ترجّع هاد الحساب؟" : "إخفاء هاد الحساب؟"}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {row.hidden
+              ? "الحساب وإعلاناتو فالسوق وعروض الخدمة ديالو غادي يرجعو يبانو فالمنصة."
+              : "الحساب وإعلاناتو فالسوق وعروض الخدمة ديالو غادي يتخباو من المنصة. تقدر ترجعو من بعد."}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 rounded-xl border bg-muted p-4 text-sm">
+          <dt className="text-muted-foreground">الاسم</dt><dd className="break-words font-bold">{row.full_name?.trim() || "بدون اسم"}</dd>
+          <dt className="text-muted-foreground">الهاتف</dt><dd>{phone ? <span dir="ltr">{phone}</span> : "—"}</dd>
+          <dt className="text-muted-foreground">الإيميل</dt><dd className="break-all"><span dir="ltr">{row.email || "—"}</span></dd>
+          <dt className="text-muted-foreground">تاريخ التسجيل</dt><dd>{new Date(row.created_at).toLocaleDateString("ar-MA")}</dd>
+        </dl>
+        {msg && <p role="alert" className="text-sm font-bold text-destructive">{msg}</p>}
+        <AlertDialogFooter className="gap-2">
+          <AlertDialogCancel disabled={busy}>إلغاء</AlertDialogCancel>
+          <AlertDialogAction onClick={confirm} disabled={busy}
+            className={row.hidden ? "" : "bg-destructive text-destructive-foreground hover:bg-destructive/90"}>
+            {busy ? "لحظة…" : row.hidden ? "رجّع" : "إخفاء"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function RegistrationRow({ row, number, duplicates, open, onToggle, onSaved }: { row: Registration; number: number; duplicates: Registration[]; open: boolean; onToggle: () => void; onSaved: () => void }) {
+  const duplicateNames = duplicates.map((other) => `${accountLabel(other)}${other.hidden ? " (مخفي)" : ""}`).join("، ");
   const missing = missingRegistrationFields(row);
   const contactPhone = row.phone?.trim() || row.login_phone;
   const whatsapp = profileFollowupUrl({ ...row, phone: contactPhone, account_type: row.account_type });
@@ -143,7 +215,14 @@ function RegistrationRow({ row, number, open, onToggle, onSaved }: { row: Regist
     <Fragment>
       <TableRow data-state={open ? "selected" : undefined}>
         <TableCell className="text-muted-foreground">{number}</TableCell>
-        <TableCell className="min-w-36 max-w-48 break-words font-bold">{row.full_name?.trim() || "بدون اسم"}</TableCell>
+        <TableCell className="min-w-36 max-w-48 break-words font-bold">
+          {row.full_name?.trim() || "بدون اسم"}
+          {row.hidden && <span className="ms-2 inline-block rounded-full bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground">مخفي</span>}
+          {duplicates.length > 0 && (
+            <span title={`نفس الهاتف أو الإيميل مع: ${duplicateNames}`} aria-label={`مكرر؟ نفس الهاتف أو الإيميل مع: ${duplicateNames}`}
+              className="ms-2 inline-block cursor-help rounded-full border border-destructive px-2 py-0.5 text-xs font-bold text-destructive">مكرر؟</span>
+          )}
+        </TableCell>
         <TableCell className="whitespace-nowrap">{type}</TableCell>
         <TableCell className="whitespace-nowrap">{contactPhone ? <span dir="ltr">{contactPhone}</span> : <span className="text-muted-foreground">بلا رقم هاتف</span>}</TableCell>
         <TableCell className="max-w-52 break-all"><span dir="ltr">{row.email || "—"}</span></TableCell>
@@ -166,6 +245,7 @@ function RegistrationRow({ row, number, open, onToggle, onSaved }: { row: Regist
             {email && <Button asChild size="sm" variant="outline">
               <a href={email} aria-label={`طلب إكمال الملف بالإيميل — ${row.full_name || "صاحب الملف"}`}><Mail aria-hidden="true" /> إيميل لإكمال الملف</a>
             </Button>}
+            <HideAccount row={row} />
           </div>
         </TableCell>
       </TableRow>

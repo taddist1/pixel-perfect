@@ -1,23 +1,25 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(), listUsers: vi.fn(), getUserById: vi.fn(), select: vi.fn(), upsert: vi.fn() }));
+const adminId = "7a0d3f52-0c2e-4e0b-9a55-0a4f3f1f6f11";
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), listUsers: vi.fn(), getUserById: vi.fn(), select: vi.fn(), upsert: vi.fn(), adminRpc: vi.fn(), deleteEq: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   const run = (validate: (input: unknown) => unknown) => (handler: (input: unknown) => unknown) =>
-    (input?: { data: unknown }) => handler({ data: validate(input?.data), context: { userId: "admin-id", supabase: { rpc: mocks.rpc } } });
+    (input?: { data: unknown }) => handler({ data: validate(input?.data), context: { userId: adminId, supabase: { rpc: mocks.rpc } } });
   return { middleware: () => ({ handler: run((x) => x), inputValidator: (validate: (input: unknown) => unknown) => ({ handler: run(validate) }) }) };
 } }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {
   auth: { admin: { listUsers: mocks.listUsers, getUserById: mocks.getUserById } },
-  from: () => ({ select: () => ({ limit: mocks.select }), upsert: mocks.upsert }),
+  rpc: mocks.adminRpc,
+  from: () => ({ select: () => ({ limit: mocks.select }), upsert: mocks.upsert, delete: () => ({ eq: mocks.deleteEq }) }),
 } }));
-import { listRegistrations, updateRegistration } from "@/lib/registrations.functions";
-import { loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, registrationStatus, shouldShowRegistrationStatus, type Registration } from "@/lib/registrations";
+import { hideRegistration, listRegistrations, restoreRegistration, updateRegistration } from "@/lib/registrations.functions";
+import { duplicateRegistrations, loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, registrationStatus, shouldShowRegistrationStatus, type Registration } from "@/lib/registrations";
 import { machineSkills } from "@/lib/technician-skills";
 
 const id = "d409995c-64bc-49b8-84cc-83020fbc6da9";
 const incomplete: Registration = { id, created_at: "2026-12-07T11:00:00Z", email: null, login_phone: "0695316024", full_name: "سعيد بوكام",
-  city: null, phone: null, account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [], signup_source: null };
+  city: null, phone: null, account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [], signup_source: null, hidden: false };
 const edit = { id, full_name: "سعيد بوكام", city: "فاس", phone: "0695316024", account_type: "seeker" as const, profession: "بارستا", experience_years: 2, is_available: true, skills: [] };
 
 it("prepares a manual email reminder addressed to an incomplete email registrant", () => {
@@ -64,6 +66,60 @@ beforeEach(() => {
   mocks.select.mockResolvedValue({ data: [], error: null });
   mocks.getUserById.mockResolvedValue({ data: { user: { id } }, error: null });
   mocks.upsert.mockResolvedValue({ error: null });
+  mocks.adminRpc.mockResolvedValue({ data: false, error: null });
+  mocks.deleteEq.mockResolvedValue({ error: null });
+});
+
+it("leaves hidden accounts out of the counters", () => {
+  const owner = { ...incomplete, account_type: "owner" as const, city: "فاس", phone: "0695316024" };
+  const rows: Registration[] = [owner, { ...owner, id: "2", hidden: true }, { ...incomplete, id: "3", account_type: "seeker", hidden: true }, { ...incomplete, id: "4" }];
+  expect(registrationCounts(rows)).toEqual({ total: 2, owners: 1, seekers: 0, unspecified: 1, complete: 1, incomplete: 1 });
+});
+
+it("flags accounts sharing a phone in any format, whether visible or hidden", () => {
+  const a = { ...incomplete, id: "a", login_phone: "0695316024" };
+  const b = { ...incomplete, id: "b", login_phone: null, phone: "+212 695-316024", email: "b@example.com", hidden: true };
+  const c = { ...incomplete, id: "c", login_phone: null, phone: "00212611111111" };
+  const found = duplicateRegistrations([a, b, c]);
+  expect(found.get("a")?.map((row) => row.id)).toEqual(["b"]);
+  expect(found.get("b")?.map((row) => row.id)).toEqual(["a"]);
+  expect(found.has("c")).toBe(false);
+});
+
+it("flags accounts sharing a real email, ignoring case and synthetic phone addresses", () => {
+  const a = { ...incomplete, id: "a", login_phone: null, email: "Said@Example.com" };
+  const b = { ...incomplete, id: "b", login_phone: null, email: " said@example.com " };
+  const c = { ...incomplete, id: "c", login_phone: null, email: "212600000000@phone.kahwaty.online" };
+  const d = { ...incomplete, id: "d", login_phone: null, email: "212600000000@PHONE.kahwaty.online" };
+  const e = { ...incomplete, id: "e", login_phone: null, email: null, phone: "06" };
+  const f = { ...incomplete, id: "f", login_phone: null, email: null, phone: "06" };
+  const found = duplicateRegistrations([a, b, c, d, e, f]);
+  expect(found.get("a")?.map((row) => row.id)).toEqual(["b"]);
+  expect([...found.keys()].sort()).toEqual(["a", "b"]);
+});
+
+it("marks hidden accounts in the admin list", async () => {
+  mocks.select.mockResolvedValueOnce({ data: [], error: null }).mockResolvedValueOnce({ data: [{ user_id: id }], error: null });
+  const { registrations } = await listRegistrations();
+  expect(registrations[0]).toMatchObject({ id, hidden: true });
+});
+
+it("hides and restores another member's account without deleting anything", async () => {
+  await hideRegistration({ data: { id } });
+  expect(mocks.upsert.mock.calls[0]?.[0]).toEqual({ user_id: id, hidden_by: adminId });
+  await restoreRegistration({ data: { id } });
+  expect(mocks.deleteEq).toHaveBeenCalledWith("user_id", id);
+});
+
+it("refuses to hide the admin's own account, another admin, or for a non-admin", async () => {
+  await expect(hideRegistration({ data: { id: adminId } })).rejects.toThrow("ما تقدرش تخبي الحساب ديالك.");
+  mocks.adminRpc.mockResolvedValue({ data: true, error: null });
+  await expect(hideRegistration({ data: { id } })).rejects.toThrow("ما يمكنش تخبي حساب ديال مدير.");
+  mocks.rpc.mockResolvedValue({ data: false });
+  await expect(hideRegistration({ data: { id } })).rejects.toThrow("هاد الصفحة خاصة بالمدير.");
+  await expect(restoreRegistration({ data: { id } })).rejects.toThrow("هاد الصفحة خاصة بالمدير.");
+  expect(mocks.upsert).not.toHaveBeenCalled();
+  expect(mocks.deleteEq).not.toHaveBeenCalled();
 });
 
 it("lists an account even when its profile was never filled in", async () => {

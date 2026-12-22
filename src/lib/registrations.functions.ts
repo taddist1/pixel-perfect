@@ -26,6 +26,9 @@ export const listRegistrations = createServerFn({ method: "GET" })
     const { data: profiles, error } = await supabaseAdmin.from("profiles")
       .select("id,full_name,city,phone,account_type,profession,experience_years,avatar_url,is_available,skills,signup_source").limit(20000);
     if (error) throw new Error("تعذر تحميل التسجيلات.");
+    const { data: hiddenRows, error: hiddenError } = await supabaseAdmin.from("hidden_accounts").select("user_id").limit(20000);
+    if (hiddenError) throw new Error("تعذر تحميل التسجيلات.");
+    const hidden = new Set((hiddenRows ?? []).map((row) => row.user_id));
     const byId = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
     const registrations = users.map((user): Registration => {
       const profile = byId.get(user.id);
@@ -45,6 +48,7 @@ export const listRegistrations = createServerFn({ method: "GET" })
         is_available: profile?.is_available ?? true,
         skills: profile?.skills ?? [],
         signup_source: profile?.signup_source ?? null,
+        hidden: hidden.has(user.id),
       };
     }).sort((a, b) => b.created_at.localeCompare(a.created_at));
     return { registrations };
@@ -75,5 +79,37 @@ export const updateRegistration = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.from("profiles")
       .upsert({ ...data, updated_at: new Date().toISOString() }, { onConflict: "id" });
     if (error) throw new Error("ما تحفظش التعديل. عاود المحاولة.");
+    return { ok: true };
+  });
+
+const accountSchema = z.object({ id: z.string().uuid() });
+
+/** Hide a duplicate account from the public site. Nothing is deleted; restoreRegistration undoes it. */
+export const hideRegistration = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => accountSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const auth = context as unknown as AuthContext;
+    await assertAdmin(auth);
+    if (data.id === auth.userId) throw new Error("ما تقدرش تخبي الحساب ديالك.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: targetIsAdmin, error: roleError } = await supabaseAdmin.rpc("has_role", { _user_id: data.id, _role: "admin" });
+    if (roleError) throw new Error("ما تخباش الحساب. عاود المحاولة.");
+    if (targetIsAdmin) throw new Error("ما يمكنش تخبي حساب ديال مدير.");
+    const { error } = await supabaseAdmin.from("hidden_accounts")
+      .upsert({ user_id: data.id, hidden_by: auth.userId }, { onConflict: "user_id", ignoreDuplicates: true });
+    if (error) throw new Error(error.code === "23503" ? "هاد الحساب ما عندوش ملف باش يتخبى." : "ما تخباش الحساب. عاود المحاولة.");
+    return { ok: true };
+  });
+
+/** Bring a hidden account, its store listings and its job offers back to the public site. */
+export const restoreRegistration = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => accountSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context as unknown as AuthContext);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("hidden_accounts").delete().eq("user_id", data.id);
+    if (error) throw new Error("ما رجعش الحساب. عاود المحاولة.");
     return { ok: true };
   });

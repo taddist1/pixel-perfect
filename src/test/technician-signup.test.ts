@@ -39,7 +39,7 @@ it("opens WhatsApp with the platform number and the requested message", () => {
 
 it("counts technician-page sign-ups separately from the general sign-up", () => {
   const base: Registration = { id: "1", created_at: "2026-12-16T00:00:00Z", email: null, login_phone: null, full_name: null, city: null, phone: null,
-    account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [], signup_source: null };
+    account_type: null, profession: null, experience_years: null, avatar_url: null, is_available: true, skills: [], signup_source: null, hidden: false };
   const rows = [
     base,
     { ...base, profession: "بارستا", city: "فاس" },

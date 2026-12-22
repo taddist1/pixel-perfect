@@ -168,6 +168,40 @@ export type Database = {
         }
         Relationships: []
       }
+      hidden_accounts: {
+        Row: {
+          hidden_at: string
+          hidden_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          hidden_at?: string
+          hidden_by?: string | null
+          user_id: string
+        }
+        Update: {
+          hidden_at?: string
+          hidden_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hidden_accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hidden_accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_seekers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_request_notice_events: {
         Row: {
           created_at: string
@@ -1293,6 +1327,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_account_hidden: { Args: { _user_id: string }; Returns: boolean }
       open_service_calls: {
         Args: Record<PropertyKey, never>
         Returns: {
