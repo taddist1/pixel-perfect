@@ -281,6 +281,27 @@
       "when": 1798409867584,
       "tag": "0039_souk_new_machines",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798415111865,
+      "tag": "0040_souk_coffee_products",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798415126784,
+      "tag": "0041_souk_coffee_photo_policy_fix",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798415525712,
+      "tag": "0042_souk_coffee_access_seekers_only",
+      "breakpoints": true
     }
   ]
 }

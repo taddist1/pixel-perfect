@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Search, ShieldCheck, Wrench } from "lucide-react";
 import { AddListingButton } from "@/components/souk/AddListingButton";
+import { CoffeeSection } from "@/components/souk/CoffeeSection";
 import { ListingCard } from "@/components/souk/ListingCard";
 import { NewListingCard } from "@/components/souk/NewListingCard";
 import { SoukHeader } from "@/components/souk/SoukHeader";
@@ -11,6 +12,8 @@ import { SoukRulesLink } from "@/components/souk/SoukRules";
 import { readLocalPreference } from "@/lib/browser-storage";
 import { OTHER_BRAND, brandsFor, conditionLabels, conditions, isCondition, isKind, isSellerType, knownBrands, sellerLabels, sellerTypes, type SellerType, type SoukCondition, type SoukKind } from "@/lib/souk";
 import { SOUK_PAGE_SIZE, fetchSoukListings, type SoukFilters } from "@/lib/souk-queries";
+import { isCoffeeKind, soukSectionLabels, soukSections, type CoffeeKind } from "@/lib/souk-coffee";
+import { useCoffeeAccess } from "@/lib/souk-coffee-queries";
 import { fetchNewListings } from "@/lib/souk-new-queries";
 import { useCities } from "@/lib/use-cities";
 
@@ -18,7 +21,7 @@ const T = "سوق الماكينات المستعملة — قهوتي";
 const D = "ماكينات قهوة وطحانات مستعملة للبيع فالمغرب من التقنيين وأصحاب المشاريع. شوف التصاور والثمن وتواصل مع البائع فالواتساب.";
 const ALL = "all";
 
-type Search = { sec?: "new"; tab?: SoukKind; city?: string; brand?: string; min?: number; max?: number; cond?: SoukCondition; seller?: SellerType; q?: string };
+type Search = { sec?: "new" | "coffee"; ck?: CoffeeKind; tab?: SoukKind; city?: string; brand?: string; min?: number; max?: number; cond?: SoukCondition; seller?: SellerType; q?: string };
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim().slice(0, 60) : undefined);
 const price = (value: unknown) => {
   const n = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
@@ -31,7 +34,8 @@ export const Route = createFileRoute("/souk/")({
     const city = text(search["city"]); const brand = text(search["brand"]); const q = text(search["q"]);
     const min = price(search["min"]); const max = price(search["max"]);
     return {
-      ...(search["sec"] === "new" ? { sec: "new" as const } : {}),
+      ...(search["sec"] === "new" ? { sec: "new" as const } : search["sec"] === "coffee" ? { sec: "coffee" as const } : {}),
+      ...(isCoffeeKind(search["ck"]) ? { ck: search["ck"] } : {}),
       ...(isKind(search["tab"]) ? { tab: search["tab"] } : {}),
       ...(city ? { city } : {}), ...(brand ? { brand } : {}), ...(q ? { q } : {}),
       ...(min != null ? { min } : {}), ...(max != null ? { max } : {}),
@@ -69,6 +73,9 @@ function Souk() {
     navigate({ to: ".", search: (prev) => Object.fromEntries(Object.entries({ ...prev, ...patch }).filter(([, v]) => v !== undefined && v !== "")) as Search, replace: true });
 
   const isNew = search.sec === "new";
+  const isCoffee = search.sec === "coffee";
+  const coffeeAccess = useCoffeeAccess();
+  const sections = soukSections(coffeeAccess === "allowed");
   const city = search.city === ALL ? undefined : search.city ?? (savedCity && cities.includes(savedCity) ? savedCity : undefined);
   const filters: SoukFilters = { kind: search.tab, city, brand: search.brand, min: search.min, max: search.max, condition: search.cond, seller: search.seller, q: search.q };
   const query = useInfiniteQuery({
@@ -79,7 +86,7 @@ function Souk() {
       const loaded = pages.reduce((sum, page) => sum + page.rows.length, 0);
       return last.rows.length === SOUK_PAGE_SIZE && loaded < last.count ? loaded : undefined;
     },
-    enabled: ready && !isNew,
+    enabled: ready && !isNew && !isCoffee,
   });
   const fresh = useQuery({ queryKey: ["souk", "new", search.tab ?? "all"], queryFn: () => fetchNewListings(search.tab), enabled: isNew });
   const rows = query.data?.pages.flatMap((page) => page.rows) ?? [];
@@ -97,32 +104,38 @@ function Souk() {
       </SoukHeader>
 
       <main className="mx-auto max-w-3xl px-4 py-5">
-        <div role="tablist" aria-label="قسم المتجر" className="grid grid-cols-2 gap-2 rounded-2xl border bg-card p-1.5">
-          {([[undefined, "مستعمل"], ["new", "جديد"]] as const).map(([value, label]) => (
-            <button key={label} role="tab" aria-selected={search.sec === value} onClick={() => set({ sec: value })}
-              className={`rounded-xl py-2.5 text-lg font-black ${search.sec === value ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{label}</button>
-          ))}
+        <div role="tablist" aria-label="قسم المتجر" className={`grid gap-2 rounded-2xl border bg-card p-1.5 ${sections.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+          {sections.map((section) => {
+            const value = section === "used" ? undefined : section;
+            return (
+              <button key={section} role="tab" aria-selected={search.sec === value} onClick={() => set({ sec: value })}
+                className={`rounded-xl px-1 py-2.5 font-black ${sections.length === 3 ? "text-sm sm:text-lg" : "text-lg"} ${search.sec === value ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{soukSectionLabels[section]}</button>
+            );
+          })}
         </div>
 
-        <h1 className="mt-4 text-2xl font-black">{isNew ? "آلات جديدة" : "سوق الماكينات المستعملة"}</h1>
-        {isNew ? <p className="mt-1 text-sm text-muted-foreground">ماكينات وطحانات جديدة من شركات التوزيع. بلا ثمن فالصفحة: طلب عرض ثمن نيشان من الشركة فالواتساب.</p> : <>
+        <h1 className="mt-4 text-2xl font-black">{isCoffee ? "منتوجات القهوة" : isNew ? "آلات جديدة" : "سوق الماكينات المستعملة"}</h1>
+        {isCoffee ? <p className="mt-1 text-sm text-muted-foreground">قهوة حبوب ومطحونة وكبسولات من شركات التوزيع. قسم خاص بالموزعين والتقنيين. بلا ثمن فالصفحة: الثمن بالتراضي فالواتساب.</p> : isNew ? <p className="mt-1 text-sm text-muted-foreground">ماكينات وطحانات جديدة من شركات التوزيع. بلا ثمن فالصفحة: طلب عرض ثمن نيشان من الشركة فالواتساب.</p> : <>
         <p className="mt-1 text-sm text-muted-foreground">ماكينات وطحانات مستعملة من التقنيين وأصحاب المشاريع والمستخدمين</p>
         <p className="mt-1 text-sm">الإعلانات كتراجعها إدارة قهوتي · <SoukRulesLink /></p>
         </>}
 
-        {!isNew && <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 rounded-2xl border border-primary/30 bg-secondary px-4 py-3 text-sm font-bold text-primary">
+        {!isNew && !isCoffee && <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 rounded-2xl border border-primary/30 bg-secondary px-4 py-3 text-sm font-bold text-primary">
           <span className="flex items-center gap-1.5"><ShieldCheck aria-hidden="true" className="size-4 shrink-0" />كل بائع مصنف وعندو حساب</span>
           <span className="flex items-center gap-1.5"><Wrench aria-hidden="true" className="size-4 shrink-0" />الضمانة على مسؤولية البائع</span>
         </div>}
 
-        <div role="tablist" aria-label="نوع الإعلان" className="mt-4 flex flex-wrap gap-2">
+        {!isCoffee && <div role="tablist" aria-label="نوع الإعلان" className="mt-4 flex flex-wrap gap-2">
           {([[undefined, "الكل"], ["machine", "ماكينات القهوة"], ["grinder", "طحانات"]] as const).map(([value, label]) => (
             <button key={label} role="tab" aria-selected={search.tab === value} onClick={() => set({ tab: value, brand: undefined })}
               className={`rounded-full border px-5 py-2 font-black ${search.tab === value ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{label}</button>
           ))}
-        </div>
+        </div>}
 
-        {isNew ? (
+        {isCoffee ? (
+          <CoffeeSection access={coffeeAccess} kind={search.ck} city={search.city === ALL ? undefined : search.city} cities={cities}
+            onKind={(ck) => set({ ck })} onCity={(value) => set({ city: value })} />
+        ) : isNew ? (
           fresh.isError ? <p role="alert" className="mt-6 rounded-2xl border bg-card p-8 text-center">تعذر تحميل الإعلانات. عاود المحاولة بعد قليل.</p>
           : fresh.isPending ? <p className="mt-6 p-8 text-center text-muted-foreground">جاري التحميل…</p>
           : fresh.data.length === 0 ? <p className="mt-6 rounded-2xl border bg-card p-8 text-center font-bold">ما كاين حتى آلة جديدة معروضة دابا.</p>
@@ -180,7 +193,7 @@ function Souk() {
           )}
         </>}
       </main>
-      {!isNew && <AddListingButton />}
+      {!isNew && !isCoffee && <AddListingButton />}
     </div>
   );
 }

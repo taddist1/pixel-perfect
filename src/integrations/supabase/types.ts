@@ -844,6 +844,69 @@ export type Database = {
         }
         Relationships: []
       }
+      souk_coffee_products: {
+        Row: {
+          company_id: string
+          created_at: string
+          description: string
+          id: string
+          is_active: boolean
+          kind: string
+          min_order: string
+          name: string
+          origin: string
+          photos: string[]
+          quantity: string
+          quote_click_count: number
+          roast: string | null
+          updated_at: string
+          view_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          kind: string
+          min_order: string
+          name: string
+          origin?: string
+          photos?: string[]
+          quantity: string
+          quote_click_count?: number
+          roast?: string | null
+          updated_at?: string
+          view_count?: number
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          kind?: string
+          min_order?: string
+          name?: string
+          origin?: string
+          photos?: string[]
+          quantity?: string
+          quote_click_count?: number
+          roast?: string | null
+          updated_at?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "souk_coffee_products_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "souk_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       souk_companies: {
         Row: {
           city: string
@@ -1352,6 +1415,35 @@ export type Database = {
           },
         ]
       }
+      souk_coffee_public_products: {
+        Row: {
+          company_city: string | null
+          company_id: string | null
+          company_name: string | null
+          company_shows_phone: boolean | null
+          created_at: string | null
+          description: string | null
+          id: string | null
+          kind: string | null
+          min_order: string | null
+          name: string | null
+          origin: string | null
+          photos: string[] | null
+          quantity: string | null
+          roast: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "souk_coffee_products_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "souk_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       souk_new_public_listings: {
         Row: {
           brand: string | null
@@ -1429,6 +1521,10 @@ export type Database = {
         Args: { _action: string; _id: string; _reason: string }
         Returns: boolean
       }
+      can_see_coffee_products: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       claim_quote_request_slot: {
         Args: { _client_key: string; _phone_key: string; _request_id: string }
         Returns: string
@@ -1468,7 +1564,9 @@ export type Database = {
         }
         Returns: string[]
       }
+      record_coffee_product_view: { Args: { _id: string }; Returns: undefined }
       record_new_listing_view: { Args: { _id: string }; Returns: undefined }
+      request_coffee_product_quote: { Args: { _id: string }; Returns: string }
       request_listing_review: { Args: { _id: string }; Returns: string }
       request_new_listing_quote: { Args: { _id: string }; Returns: string }
       reveal_listing_phone: { Args: { _listing_id: string }; Returns: string }

@@ -1,20 +1,25 @@
 User-agent: Googlebot
 Allow: /
 Disallow: /emergency/track/
+Disallow: /souk/coffee/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /emergency/track/
+Disallow: /souk/coffee/
 
 User-agent: Twitterbot
 Allow: /
 Disallow: /emergency/track/
+Disallow: /souk/coffee/
 
 User-agent: facebookexternalhit
 Allow: /
 Disallow: /emergency/track/
+Disallow: /souk/coffee/
 
 User-agent: *
 Allow: /
 Disallow: /emergency/track/
+Disallow: /souk/coffee/
 Sitemap: https://kahwaty.online/sitemap.xml

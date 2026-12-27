@@ -40,6 +40,7 @@ import { Route as AuthenticatedAdminVideosRouteImport } from './routes/_authenti
 import { Route as AuthenticatedSoukNewRouteImport } from './routes/_authenticated/souk.new'
 import { Route as EmergencyTrackTokenRouteImport } from './routes/emergency_.track.$token'
 import { Route as SoukBrandNewIdRouteImport } from './routes/souk.brand-new.$id'
+import { Route as SoukCoffeeIdRouteImport } from './routes/souk.coffee.$id'
 import { Route as SoukSellerIdRouteImport } from './routes/souk.seller.$id'
 import { Route as ApiAdminMediaAiVideoRouteImport } from './routes/api/admin/media/ai-video'
 import { Route as ApiPublicMediaAiVideoRouteImport } from './routes/api/public/media/ai-video'
@@ -212,6 +213,11 @@ const SoukBrandNewIdRoute = SoukBrandNewIdRouteImport.update({
   path: '/souk/brand-new/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SoukCoffeeIdRoute = SoukCoffeeIdRouteImport.update({
+  id: '/souk/coffee/$id',
+  path: '/souk/coffee/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SoukSellerIdRoute = SoukSellerIdRouteImport.update({
   id: '/souk/seller/$id',
   path: '/souk/seller/$id',
@@ -300,6 +306,7 @@ export interface FileRoutesByFullPath {
   '/souk/new': typeof AuthenticatedSoukNewRoute
   '/emergency/track/$token': typeof EmergencyTrackTokenRoute
   '/souk/brand-new/$id': typeof SoukBrandNewIdRoute
+  '/souk/coffee/$id': typeof SoukCoffeeIdRoute
   '/souk/seller/$id': typeof SoukSellerIdRoute
   '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
@@ -342,6 +349,7 @@ export interface FileRoutesByTo {
   '/souk/new': typeof AuthenticatedSoukNewRoute
   '/emergency/track/$token': typeof EmergencyTrackTokenRoute
   '/souk/brand-new/$id': typeof SoukBrandNewIdRoute
+  '/souk/coffee/$id': typeof SoukCoffeeIdRoute
   '/souk/seller/$id': typeof SoukSellerIdRoute
   '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
@@ -386,6 +394,7 @@ export interface FileRoutesById {
   '/_authenticated/souk/new': typeof AuthenticatedSoukNewRoute
   '/emergency_/track/$token': typeof EmergencyTrackTokenRoute
   '/souk/brand-new/$id': typeof SoukBrandNewIdRoute
+  '/souk/coffee/$id': typeof SoukCoffeeIdRoute
   '/souk/seller/$id': typeof SoukSellerIdRoute
   '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
@@ -430,6 +439,7 @@ export interface FileRouteTypes {
     | '/souk/new'
     | '/emergency/track/$token'
     | '/souk/brand-new/$id'
+    | '/souk/coffee/$id'
     | '/souk/seller/$id'
     | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
@@ -472,6 +482,7 @@ export interface FileRouteTypes {
     | '/souk/new'
     | '/emergency/track/$token'
     | '/souk/brand-new/$id'
+    | '/souk/coffee/$id'
     | '/souk/seller/$id'
     | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
@@ -515,6 +526,7 @@ export interface FileRouteTypes {
     | '/_authenticated/souk/new'
     | '/emergency_/track/$token'
     | '/souk/brand-new/$id'
+    | '/souk/coffee/$id'
     | '/souk/seller/$id'
     | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
@@ -550,6 +562,7 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   EmergencyTrackTokenRoute: typeof EmergencyTrackTokenRoute
   SoukBrandNewIdRoute: typeof SoukBrandNewIdRoute
+  SoukCoffeeIdRoute: typeof SoukCoffeeIdRoute
   SoukSellerIdRoute: typeof SoukSellerIdRoute
   ApiAdminMediaAiVideoRoute: typeof ApiAdminMediaAiVideoRoute
   ApiPublicMediaAiVideoRoute: typeof ApiPublicMediaAiVideoRoute
@@ -781,6 +794,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SoukBrandNewIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/souk/coffee/$id': {
+      id: '/souk/coffee/$id'
+      path: '/souk/coffee/$id'
+      fullPath: '/souk/coffee/$id'
+      preLoaderRoute: typeof SoukCoffeeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/souk/seller/$id': {
       id: '/souk/seller/$id'
       path: '/souk/seller/$id'
@@ -905,6 +925,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   EmergencyTrackTokenRoute: EmergencyTrackTokenRoute,
   SoukBrandNewIdRoute: SoukBrandNewIdRoute,
+  SoukCoffeeIdRoute: SoukCoffeeIdRoute,
   SoukSellerIdRoute: SoukSellerIdRoute,
   ApiAdminMediaAiVideoRoute: ApiAdminMediaAiVideoRoute,
   ApiPublicMediaAiVideoRoute: ApiPublicMediaAiVideoRoute,
