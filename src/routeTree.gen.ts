@@ -39,6 +39,7 @@ import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminVideosRouteImport } from './routes/_authenticated/admin.videos'
 import { Route as AuthenticatedSoukNewRouteImport } from './routes/_authenticated/souk.new'
 import { Route as EmergencyTrackTokenRouteImport } from './routes/emergency_.track.$token'
+import { Route as SoukBrandNewIdRouteImport } from './routes/souk.brand-new.$id'
 import { Route as SoukSellerIdRouteImport } from './routes/souk.seller.$id'
 import { Route as ApiAdminMediaAiVideoRouteImport } from './routes/api/admin/media/ai-video'
 import { Route as ApiPublicMediaAiVideoRouteImport } from './routes/api/public/media/ai-video'
@@ -46,6 +47,7 @@ import { Route as ApiPublicMediaArticleImageRouteImport } from './routes/api/pub
 import { Route as ApiPublicMediaEducationalVideoRouteImport } from './routes/api/public/media/educational-video'
 import { Route as ApiPublicMediaProductPhotoRouteImport } from './routes/api/public/media/product-photo'
 import { Route as ApiPublicMediaSeekerAvatarRouteImport } from './routes/api/public/media/seeker-avatar'
+import { Route as ApiPublicMediaSoukNewPhotoRouteImport } from './routes/api/public/media/souk-new-photo'
 import { Route as ApiPublicMediaSoukPhotoRouteImport } from './routes/api/public/media/souk-photo'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -205,6 +207,11 @@ const EmergencyTrackTokenRoute = EmergencyTrackTokenRouteImport.update({
   path: '/emergency/track/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SoukBrandNewIdRoute = SoukBrandNewIdRouteImport.update({
+  id: '/souk/brand-new/$id',
+  path: '/souk/brand-new/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SoukSellerIdRoute = SoukSellerIdRouteImport.update({
   id: '/souk/seller/$id',
   path: '/souk/seller/$id',
@@ -242,6 +249,12 @@ const ApiPublicMediaSeekerAvatarRoute =
   ApiPublicMediaSeekerAvatarRouteImport.update({
     id: '/api/public/media/seeker-avatar',
     path: '/api/public/media/seeker-avatar',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicMediaSoukNewPhotoRoute =
+  ApiPublicMediaSoukNewPhotoRouteImport.update({
+    id: '/api/public/media/souk-new-photo',
+    path: '/api/public/media/souk-new-photo',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicMediaSoukPhotoRoute = ApiPublicMediaSoukPhotoRouteImport.update({
@@ -286,6 +299,7 @@ export interface FileRoutesByFullPath {
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/souk/new': typeof AuthenticatedSoukNewRoute
   '/emergency/track/$token': typeof EmergencyTrackTokenRoute
+  '/souk/brand-new/$id': typeof SoukBrandNewIdRoute
   '/souk/seller/$id': typeof SoukSellerIdRoute
   '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
@@ -293,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
   '/api/public/media/product-photo': typeof ApiPublicMediaProductPhotoRoute
   '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
+  '/api/public/media/souk-new-photo': typeof ApiPublicMediaSoukNewPhotoRoute
   '/api/public/media/souk-photo': typeof ApiPublicMediaSoukPhotoRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -326,6 +341,7 @@ export interface FileRoutesByTo {
   '/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/souk/new': typeof AuthenticatedSoukNewRoute
   '/emergency/track/$token': typeof EmergencyTrackTokenRoute
+  '/souk/brand-new/$id': typeof SoukBrandNewIdRoute
   '/souk/seller/$id': typeof SoukSellerIdRoute
   '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
@@ -333,6 +349,7 @@ export interface FileRoutesByTo {
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
   '/api/public/media/product-photo': typeof ApiPublicMediaProductPhotoRoute
   '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
+  '/api/public/media/souk-new-photo': typeof ApiPublicMediaSoukNewPhotoRoute
   '/api/public/media/souk-photo': typeof ApiPublicMediaSoukPhotoRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -368,6 +385,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/videos': typeof AuthenticatedAdminVideosRoute
   '/_authenticated/souk/new': typeof AuthenticatedSoukNewRoute
   '/emergency_/track/$token': typeof EmergencyTrackTokenRoute
+  '/souk/brand-new/$id': typeof SoukBrandNewIdRoute
   '/souk/seller/$id': typeof SoukSellerIdRoute
   '/api/admin/media/ai-video': typeof ApiAdminMediaAiVideoRoute
   '/api/public/media/ai-video': typeof ApiPublicMediaAiVideoRoute
@@ -375,6 +393,7 @@ export interface FileRoutesById {
   '/api/public/media/educational-video': typeof ApiPublicMediaEducationalVideoRoute
   '/api/public/media/product-photo': typeof ApiPublicMediaProductPhotoRoute
   '/api/public/media/seeker-avatar': typeof ApiPublicMediaSeekerAvatarRoute
+  '/api/public/media/souk-new-photo': typeof ApiPublicMediaSoukNewPhotoRoute
   '/api/public/media/souk-photo': typeof ApiPublicMediaSoukPhotoRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -410,6 +429,7 @@ export interface FileRouteTypes {
     | '/admin/videos'
     | '/souk/new'
     | '/emergency/track/$token'
+    | '/souk/brand-new/$id'
     | '/souk/seller/$id'
     | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
@@ -417,6 +437,7 @@ export interface FileRouteTypes {
     | '/api/public/media/educational-video'
     | '/api/public/media/product-photo'
     | '/api/public/media/seeker-avatar'
+    | '/api/public/media/souk-new-photo'
     | '/api/public/media/souk-photo'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
@@ -450,6 +471,7 @@ export interface FileRouteTypes {
     | '/admin/videos'
     | '/souk/new'
     | '/emergency/track/$token'
+    | '/souk/brand-new/$id'
     | '/souk/seller/$id'
     | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
@@ -457,6 +479,7 @@ export interface FileRouteTypes {
     | '/api/public/media/educational-video'
     | '/api/public/media/product-photo'
     | '/api/public/media/seeker-avatar'
+    | '/api/public/media/souk-new-photo'
     | '/api/public/media/souk-photo'
     | '/lovable/email/transactional/preview'
   id:
@@ -491,6 +514,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/videos'
     | '/_authenticated/souk/new'
     | '/emergency_/track/$token'
+    | '/souk/brand-new/$id'
     | '/souk/seller/$id'
     | '/api/admin/media/ai-video'
     | '/api/public/media/ai-video'
@@ -498,6 +522,7 @@ export interface FileRouteTypes {
     | '/api/public/media/educational-video'
     | '/api/public/media/product-photo'
     | '/api/public/media/seeker-avatar'
+    | '/api/public/media/souk-new-photo'
     | '/api/public/media/souk-photo'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -524,6 +549,7 @@ export interface RootRouteChildren {
   SoukIndexRoute: typeof SoukIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   EmergencyTrackTokenRoute: typeof EmergencyTrackTokenRoute
+  SoukBrandNewIdRoute: typeof SoukBrandNewIdRoute
   SoukSellerIdRoute: typeof SoukSellerIdRoute
   ApiAdminMediaAiVideoRoute: typeof ApiAdminMediaAiVideoRoute
   ApiPublicMediaAiVideoRoute: typeof ApiPublicMediaAiVideoRoute
@@ -531,6 +557,7 @@ export interface RootRouteChildren {
   ApiPublicMediaEducationalVideoRoute: typeof ApiPublicMediaEducationalVideoRoute
   ApiPublicMediaProductPhotoRoute: typeof ApiPublicMediaProductPhotoRoute
   ApiPublicMediaSeekerAvatarRoute: typeof ApiPublicMediaSeekerAvatarRoute
+  ApiPublicMediaSoukNewPhotoRoute: typeof ApiPublicMediaSoukNewPhotoRoute
   ApiPublicMediaSoukPhotoRoute: typeof ApiPublicMediaSoukPhotoRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -747,6 +774,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmergencyTrackTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/souk/brand-new/$id': {
+      id: '/souk/brand-new/$id'
+      path: '/souk/brand-new/$id'
+      fullPath: '/souk/brand-new/$id'
+      preLoaderRoute: typeof SoukBrandNewIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/souk/seller/$id': {
       id: '/souk/seller/$id'
       path: '/souk/seller/$id'
@@ -794,6 +828,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/media/seeker-avatar'
       fullPath: '/api/public/media/seeker-avatar'
       preLoaderRoute: typeof ApiPublicMediaSeekerAvatarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/media/souk-new-photo': {
+      id: '/api/public/media/souk-new-photo'
+      path: '/api/public/media/souk-new-photo'
+      fullPath: '/api/public/media/souk-new-photo'
+      preLoaderRoute: typeof ApiPublicMediaSoukNewPhotoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/media/souk-photo': {
@@ -863,6 +904,7 @@ const rootRouteChildren: RootRouteChildren = {
   SoukIndexRoute: SoukIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   EmergencyTrackTokenRoute: EmergencyTrackTokenRoute,
+  SoukBrandNewIdRoute: SoukBrandNewIdRoute,
   SoukSellerIdRoute: SoukSellerIdRoute,
   ApiAdminMediaAiVideoRoute: ApiAdminMediaAiVideoRoute,
   ApiPublicMediaAiVideoRoute: ApiPublicMediaAiVideoRoute,
@@ -870,6 +912,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMediaEducationalVideoRoute: ApiPublicMediaEducationalVideoRoute,
   ApiPublicMediaProductPhotoRoute: ApiPublicMediaProductPhotoRoute,
   ApiPublicMediaSeekerAvatarRoute: ApiPublicMediaSeekerAvatarRoute,
+  ApiPublicMediaSoukNewPhotoRoute: ApiPublicMediaSoukNewPhotoRoute,
   ApiPublicMediaSoukPhotoRoute: ApiPublicMediaSoukPhotoRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }

@@ -86,6 +86,20 @@ export const Route = createFileRoute("/sitemap.xml")({
           }
         }
 
+        // Brand-new machines of subscribed companies -> /souk/brand-new/$id pages.
+        const newRoute = router.routesById["/souk/brand-new/$id"];
+        if (isSitemapRouteIncluded(newRoute)) {
+          const { createPublicClient } = await import("@/lib/supabase-public.server");
+          const { data, error } = await createPublicClient().from("souk_new_public_listings").select("id, updated_at").order("id").limit(1000);
+          if (error) throw error;
+          for (const row of data) {
+            if (!row.id) continue;
+            const location = router.buildLocation({ to: "/souk/brand-new/$id", params: { id: row.id }, search: () => ({}), hash: "" });
+            const path = sitemapPathForLocation(router, location, "/souk/brand-new/$id");
+            if (path) entries.push({ path, ...(row.updated_at ? { lastmod: row.updated_at } : {}) });
+          }
+        }
+
         // Admin-managed cities -> /cities/$city pages.
         const cityRoute = router.routesById["/cities/$city"];
         if (isSitemapRouteIncluded(cityRoute)) {

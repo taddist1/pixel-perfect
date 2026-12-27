@@ -274,6 +274,13 @@
       "when": 1797933384280,
       "tag": "0038_hidden_accounts_tighten_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798409867584,
+      "tag": "0039_souk_new_machines",
+      "breakpoints": true
     }
   ]
 }

@@ -3,3 +3,4 @@
 - `ensure_profile_reminder()` alone decides and writes incomplete-profile reminders; `profile_missing_fields` mirrors `missingRegistrationFields` (shared samples in `src/test/notices-rules.sql`), so counts and text never come from the browser.
 - Hidden-listing review requests live in `souk_review_requests` via `request_listing_review`; only `admin_moderate_listing` changes visibility.
 - `hidden_accounts` (admin-only) hides accounts; every public read of profiles, listings or jobs excludes them in the database via `is_account_hidden()`.
+- Brand-new machines live in `souk_companies` / `souk_new_listings` (admin-only RLS), separate from used `souk_listings`; the public reads only `souk_new_public_listings`, which owns the subscription window, and the company number comes only from `request_new_listing_quote`.

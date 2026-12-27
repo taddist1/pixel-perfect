@@ -33,3 +33,10 @@ Notices, profile reminders, review requests, store rules
 - [x] Tests (203), database rule checks, phone-size check (hidden listing and review reply simulated; profile check call stubbed so no real reminder was spent)
 - [ ] Admin side tried by an admin account: the new switch and the badge in the "السوق" tab (waits on the owner; my sign-in is not an admin)
 
+
+New machines section (تبويب "جديد")
+- [x] Companies, new-machine listings, admin-only rules, 10 active per company, subscription window, private counters
+- [x] "مستعمل" / "جديد" tabs, card, detail page, "طلب عرض ثمن" to WhatsApp, sitemap
+- [x] Admin tab "آلات جديدة" in moderation (companies, listings, counters)
+- [x] Tests, database rule checks, phone-size check as a visitor (temporary test rows, removed)
+- [ ] Admin tab tried by an admin account, with a real photo upload (waits on the owner; my sign-in is not an admin)

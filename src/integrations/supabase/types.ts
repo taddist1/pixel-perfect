@@ -844,6 +844,43 @@ export type Database = {
         }
         Relationships: []
       }
+      souk_companies: {
+        Row: {
+          city: string
+          created_at: string
+          id: string
+          name: string
+          show_phone: boolean
+          sub_end: string
+          sub_start: string
+          updated_at: string
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          created_at?: string
+          id?: string
+          name: string
+          show_phone?: boolean
+          sub_end: string
+          sub_start: string
+          updated_at?: string
+          whatsapp: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          id?: string
+          name?: string
+          show_phone?: boolean
+          sub_end?: string
+          sub_start?: string
+          updated_at?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
       souk_listing_creations: {
         Row: {
           created_at: string
@@ -935,6 +972,63 @@ export type Database = {
             columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "public_seekers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      souk_new_listings: {
+        Row: {
+          brand: string
+          company_id: string
+          created_at: string
+          description: string
+          groups: number | null
+          id: string
+          is_active: boolean
+          kind: string
+          model: string
+          photos: string[]
+          quote_click_count: number
+          updated_at: string
+          view_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          brand: string
+          company_id: string
+          created_at?: string
+          description?: string
+          groups?: number | null
+          id?: string
+          is_active?: boolean
+          kind: string
+          model?: string
+          photos?: string[]
+          quote_click_count?: number
+          updated_at?: string
+          view_count?: number
+        }
+        Update: {
+          brand?: string
+          company_id?: string
+          created_at?: string
+          description?: string
+          groups?: number | null
+          id?: string
+          is_active?: boolean
+          kind?: string
+          model?: string
+          photos?: string[]
+          quote_click_count?: number
+          updated_at?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "souk_new_listings_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "souk_companies"
             referencedColumns: ["id"]
           },
         ]
@@ -1258,6 +1352,33 @@ export type Database = {
           },
         ]
       }
+      souk_new_public_listings: {
+        Row: {
+          brand: string | null
+          company_city: string | null
+          company_id: string | null
+          company_name: string | null
+          company_shows_phone: boolean | null
+          created_at: string | null
+          description: string | null
+          groups: number | null
+          id: string | null
+          kind: string | null
+          model: string | null
+          photos: string[] | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "souk_new_listings_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "souk_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       souk_public_listings: {
         Row: {
           brand: string | null
@@ -1347,7 +1468,9 @@ export type Database = {
         }
         Returns: string[]
       }
+      record_new_listing_view: { Args: { _id: string }; Returns: undefined }
       request_listing_review: { Args: { _id: string }; Returns: string }
+      request_new_listing_quote: { Args: { _id: string }; Returns: string }
       reveal_listing_phone: { Args: { _listing_id: string }; Returns: string }
       reveal_seeker_phone: { Args: { _seeker_id: string }; Returns: string }
       seeker_trust_stats: {
