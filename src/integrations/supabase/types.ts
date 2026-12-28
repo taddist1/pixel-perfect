@@ -1544,7 +1544,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_account_hidden: { Args: { _user_id: string }; Returns: boolean }
       open_service_calls: {
         Args: Record<PropertyKey, never>
         Returns: {

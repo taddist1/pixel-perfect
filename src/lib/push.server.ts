@@ -1,8 +1,11 @@
 import { isAllowedPushEndpoint } from "@/lib/push-endpoint";
 import { jobRequestNotice } from "@/lib/job-request-notice";
 
+/** Limits a flush to the notices one database row just created (used by signed-out callers). */
+export type PushScope = { url: string; body: string; createdAt: string };
+
 /** Sends phone/browser push for queued notifications (created by database triggers). */
-export async function sendQueuedPush(): Promise<{ sent: number }> {
+export async function sendQueuedPush(only?: PushScope): Promise<{ sent: number }> {
   const jwk = process.env["VAPID_PRIVATE_JWK"];
   if (!jwk) return { sent: 0 };
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -10,10 +13,12 @@ export async function sendQueuedPush(): Promise<{ sent: number }> {
 
   const since = new Date(Date.now() - 864e5).toISOString();
   // Claim atomically: a notification is taken by exactly one call, so parallel calls never send it twice.
-  const { data: queued } = await supabaseAdmin
+  const claim = supabaseAdmin
     .from("notifications").update({ pushed_at: new Date().toISOString() })
-    .is("pushed_at", null).gt("created_at", since)
-    .select("id,user_id,title,body,url");
+    .is("pushed_at", null).gt("created_at", since);
+  const { data: queued } = await (only
+    ? claim.eq("url", only.url).eq("body", only.body).eq("created_at", only.createdAt)
+    : claim).select("id,user_id,title,body,url");
   if (!queued?.length) return { sent: 0 };
 
   const userIds = [...new Set(queued.map((n) => n.user_id))];
@@ -37,7 +42,9 @@ export async function sendQueuedPush(): Promise<{ sent: number }> {
           dead.push(s.id);
           continue;
         }
-        const r = await fetch(req.endpoint, { method: "POST", headers: req.headers, body: req.body, redirect: "error" });
+        const r = await fetch(req.endpoint, { method: "POST", headers: req.headers, body: req.body, redirect: "manual" });
+        // A push provider never redirects; a 3xx is a failure, not a delivery.
+        if (r.status >= 300 && r.status < 400) continue;
         if (r.status === 404 || r.status === 410) dead.push(s.id);
         else if (r.ok) sent++;
       } catch (e) {

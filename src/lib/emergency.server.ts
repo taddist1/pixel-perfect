@@ -32,13 +32,14 @@ export async function createGuestCall(input: { city: string; phone: string; desc
   if (slot !== "ok") return { ok: false, error: GUEST_LIMIT_MESSAGE };
 
   const token = [...crypto.getRandomValues(new Uint8Array(32))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-  const { error } = await supabaseAdmin.from("service_calls").insert({
+  const { data: created, error } = await supabaseAdmin.from("service_calls").insert({
     owner_id: null, owner_name: input.name, city: input.city, phone: `+212${input.phone}`,
     description: input.description, guest_token_hash: await tokenHash(token),
-  });
-  if (error) return { ok: false, error: "تعذر إرسال الطلب. عاود المحاولة." };
+  }).select("created_at").single();
+  if (error || !created) return { ok: false, error: "تعذر إرسال الطلب. عاود المحاولة." };
   const { sendQueuedPush } = await import("@/lib/push.server");
-  await sendQueuedPush().catch(() => {});
+  // A visitor's request sends only its own alerts (same transaction, so same timestamp), never other members' queue.
+  await sendQueuedPush({ url: "/emergency", body: input.description, createdAt: created.created_at }).catch(() => {});
   return { ok: true, token };
 }
 

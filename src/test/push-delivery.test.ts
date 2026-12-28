@@ -48,7 +48,11 @@ it("blocks redirects even from an allowed push provider", async () => {
   mocks.build.mockResolvedValue({ endpoint: mocks.endpoint, headers: {}, body: "payload" });
 
   await expect(flushPush()).resolves.toEqual({ sent: 1 });
-  expect(mocks.fetch).toHaveBeenCalledWith(mocks.endpoint, expect.objectContaining({ redirect: "error" }));
+  expect(mocks.fetch).toHaveBeenCalledWith(mocks.endpoint, expect.objectContaining({ redirect: "manual" }));
+
+  mocks.fetch.mockResolvedValue({ ok: false, status: 302 });
+  await expect(flushPush()).resolves.toEqual({ sent: 0 });
+  expect(mocks.deleteIn).not.toHaveBeenCalled();
 });
 
 it("never sends a sender's name, request text or reply from an old account notification", async () => {

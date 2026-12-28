@@ -51,7 +51,7 @@ BEGIN
   IF n = 0 THEN RAISE EXCEPTION 'hidden owner lost their own jobs'; END IF;
   DELETE FROM public.hidden_accounts WHERE user_id = job_owner;
   RESET ROLE;
-  IF NOT public.is_account_hidden(job_owner) THEN RAISE EXCEPTION 'member un-hid themselves'; END IF;
+  IF NOT private.is_account_hidden(job_owner) THEN RAISE EXCEPTION 'member un-hid themselves'; END IF;
 
   PERFORM set_config('request.jwt.claims', json_build_object('sub', seller, 'role', 'authenticated')::text, true);
   SET LOCAL ROLE authenticated;
