@@ -16,7 +16,16 @@ export type Registration = {
   signup_source: string | null;
   /** Hidden by an admin from the public site; the account itself is untouched. */
   hidden: boolean;
+  /** Approved by an admin for emergency calls and the coffee-products section. */
+  verified?: boolean;
 };
+
+/** Technician or distributor accounts that still wait for an admin's approval (hidden accounts are left out). */
+export function awaitsVerification(row: Registration): boolean {
+  if (row.hidden || row.verified || row.account_type !== "seeker") return false;
+  const profession = row.profession?.trim() ?? "";
+  return profession.includes("تقني") || profession === "موزع القهوة" || profession === "موزّع القهوة" || row.skills.includes("صيانة الآلات");
+}
 
 /** Count visible registered accounts independently from table search and filters; hidden accounts are left out. */
 export function registrationCounts(all: Registration[]) {

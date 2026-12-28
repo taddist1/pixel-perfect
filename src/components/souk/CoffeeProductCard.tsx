@@ -10,6 +10,7 @@ export function CoffeeRestricted({ access }: { access: CoffeeAccess }) {
   return (
     <div className="mt-6 rounded-2xl border bg-card p-8 text-center">
       <p className="text-lg font-black">{COFFEE_RESTRICTED}</p>
+      {access !== "guest" && <p className="mt-2 text-sm text-muted-foreground">إلا كنتي موزع ولا تقني، تسنى حتى تعتمد إدارة قهوتي الحساب ديالك.</p>}
       {access === "guest"
         ? <a href={`/auth?next=${encodeURIComponent("/souk?sec=coffee")}`} className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground">دخل لحسابك</a>
         : <Link to="/souk" className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground">رجع للمتجر</Link>}

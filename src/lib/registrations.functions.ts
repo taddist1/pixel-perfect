@@ -29,6 +29,9 @@ export const listRegistrations = createServerFn({ method: "GET" })
     const { data: hiddenRows, error: hiddenError } = await supabaseAdmin.from("hidden_accounts").select("user_id").limit(20000);
     if (hiddenError) throw new Error("تعذر تحميل التسجيلات.");
     const hidden = new Set((hiddenRows ?? []).map((row) => row.user_id));
+    const { data: verifiedRows, error: verifiedError } = await supabaseAdmin.from("verified_accounts").select("user_id").limit(20000);
+    if (verifiedError) throw new Error("تعذر تحميل التسجيلات.");
+    const verified = new Set((verifiedRows ?? []).map((row) => row.user_id));
     const byId = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
     const registrations = users.map((user): Registration => {
       const profile = byId.get(user.id);
@@ -49,6 +52,7 @@ export const listRegistrations = createServerFn({ method: "GET" })
         skills: profile?.skills ?? [],
         signup_source: profile?.signup_source ?? null,
         hidden: hidden.has(user.id),
+        verified: verified.has(user.id),
       };
     }).sort((a, b) => b.created_at.localeCompare(a.created_at));
     return { registrations };
@@ -113,5 +117,33 @@ export const restoreRegistration = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("hidden_accounts").delete().eq("user_id", data.id);
     if (error) throw new Error("ما رجعش الحساب. عاود المحاولة.");
+    return { ok: true };
+  });
+
+/** Approve (or withdraw approval of) a professional for emergency calls and the coffee-products section. */
+export const setRegistrationVerified = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ id: z.string().uuid(), verified: z.boolean() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const auth = context as unknown as AuthContext;
+    await assertAdmin(auth);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (!data.verified) {
+      const { error } = await supabaseAdmin.from("verified_accounts").delete().eq("user_id", data.id);
+      if (error) throw new Error("ما تحيّدش الاعتماد. عاود المحاولة.");
+      return { ok: true };
+    }
+    const { data: profile, error: profileError } = await supabaseAdmin.from("profiles").select("account_type").eq("id", data.id).maybeSingle();
+    if (profileError) throw new Error("ما تعتمدش الحساب. عاود المحاولة.");
+    if (profile?.account_type !== "seeker") throw new Error("الاعتماد خاص بحسابات التقنيين والموزعين.");
+    const { data: added, error } = await supabaseAdmin.from("verified_accounts")
+      .upsert({ user_id: data.id, verified_by: auth.userId }, { onConflict: "user_id", ignoreDuplicates: true }).select("user_id");
+    if (error) throw new Error("ما تعتمدش الحساب. عاود المحاولة.");
+    if (added?.length) {
+      await supabaseAdmin.from("notifications").insert({
+        user_id: data.id, title: "تم اعتماد الحساب ديالك ✅",
+        body: "إدارة قهوتي تأكدات من الحساب ديالك. دابا تقدر تستافد من الخدمات الخاصة بالمهنيين.", url: "/account",
+      });
+    }
     return { ok: true };
   });

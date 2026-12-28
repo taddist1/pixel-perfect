@@ -16,6 +16,7 @@ BEGIN
   IF admin_id IS NULL OR distributor IS NULL OR technician IS NULL OR owner_acc IS NULL OR barista IS NULL THEN
     RAISE EXCEPTION 'TEST SETUP: need an admin, a distributor, a technician, an owner and a barista (% % % % %)', admin_id, distributor, technician, owner_acc, barista;
   END IF;
+  INSERT INTO public.verified_accounts (user_id) VALUES (distributor), (technician) ON CONFLICT DO NOTHING; -- approval rules: verified-accounts.sql
   SELECT count(*) INTO used_before FROM public.souk_public_listings;
   SELECT count(*) INTO new_before FROM public.souk_new_public_listings;
 

@@ -29,7 +29,7 @@ export const Route = createFileRoute("/emergency")({
 
 type Call = { id: string; owner_id: string | null; owner_name: string; city: string; phone: string; description: string; status: string; taker_id: string | null; taker_name: string | null; taker_phone: string | null; created_at: string };
 type OpenCall = { id: string; city: string; description: string; created_at: string; requester_first_name: string };
-type Me = { id: string; account_type: string | null; city: string | null; phone: string | null; full_name: string | null };
+type Me = { id: string; account_type: string | null; city: string | null; phone: string | null; full_name: string | null; verified: boolean };
 
 function Emergency() {
   const cities = useCities();
@@ -52,8 +52,11 @@ function Emergency() {
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return setMe(null);
       signedIn = true;
-      const { data: p } = await supabase.from("profiles").select("account_type,city,phone,full_name").eq("id", data.user.id).maybeSingle();
-      setMe({ id: data.user.id, account_type: p?.account_type ?? null, city: p?.city ?? null, phone: p?.phone ?? null, full_name: p?.full_name ?? null });
+      const [{ data: p }, { data: v }] = await Promise.all([
+        supabase.from("profiles").select("account_type,city,phone,full_name").eq("id", data.user.id).maybeSingle(),
+        supabase.from("verified_accounts").select("user_id").eq("user_id", data.user.id).maybeSingle(),
+      ]);
+      setMe({ verified: !!v, id: data.user.id, account_type: p?.account_type ?? null, city: p?.city ?? null, phone: p?.phone ?? null, full_name: p?.full_name ?? null });
       setCity(p?.city ?? cities[0] ?? ""); setPhone(p?.phone ?? "");
       load();
     });
@@ -126,7 +129,10 @@ function Emergency() {
           </>
         )}
 
-        {me?.account_type === "seeker" && (
+        {me?.account_type === "seeker" && !me.verified && taken.length === 0 && (
+          <p className="rounded-2xl border bg-card p-5 text-sm leading-7">الحساب ديالك باقي ما تأكداتش منو إدارة قهوتي. ملي يتعتمد غادي يوصلك إشعار، ومن بعد تقدر تشوف طلبات الطوارئ وتقبلهم.</p>
+        )}
+        {me?.account_type === "seeker" && (me.verified || taken.length > 0) && (
           <>
             <h2 className="text-xl font-black">طلبات مفتوحة فـ {me.city ?? "مدينتك"}</h2>
             {open.length === 0 ? <p className="text-sm text-muted-foreground">ما كاين حتى طلب عاجل دابا. غادي يوصلك إشعار ملي يطلع واحد.</p> : open.map((c) => (

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fragment, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Eye, EyeOff, Mail, MessageCircle, Pencil, Search } from "lucide-react";
+import { BadgeCheck, Eye, EyeOff, Mail, MessageCircle, Pencil, Search } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
@@ -10,8 +10,8 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@
 import { professions } from "@/lib/constants";
 import { useCities } from "@/lib/use-cities";
 import { profileFollowupUrl } from "@/lib/profile-followup";
-import { duplicateRegistrations, matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, signupSourceCounts, type Registration } from "@/lib/registrations";
-import { hideRegistration, listRegistrations, restoreRegistration, updateRegistration } from "@/lib/registrations.functions";
+import { awaitsVerification, duplicateRegistrations, matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, signupSourceCounts, type Registration } from "@/lib/registrations";
+import { hideRegistration, listRegistrations, restoreRegistration, setRegistrationVerified, updateRegistration } from "@/lib/registrations.functions";
 import { TechnicianSkills } from "@/components/TechnicianSkills";
 import { isMachineSkill, isTechnician } from "@/lib/technician-skills";
 import { TECHNICIAN_SOURCE } from "@/lib/technician-signup";
@@ -40,6 +40,7 @@ function Registrations() {
   const [source, setSource] = useState("all");
   const [editing, setEditing] = useState<string | null>(null);
   const [onlyHidden, setOnlyHidden] = useState(false);
+  const [onlyAwaiting, setOnlyAwaiting] = useState(false);
   const all = data?.registrations ?? [];
   const visible = useMemo(() => all.filter((row) => !row.hidden), [all]);
   const hiddenCount = all.length - visible.length;
@@ -47,10 +48,12 @@ function Registrations() {
   const sources = useMemo(() => signupSourceCounts(visible, TECHNICIAN_SOURCE), [visible]);
   const duplicates = useMemo(() => duplicateRegistrations(all), [all]);
   const showingHidden = onlyHidden && hiddenCount > 0;
+  const awaitingCount = useMemo(() => all.filter(awaitsVerification).length, [all]);
   const shown = all.filter((row) => row.hidden === showingHidden && matchesRegistration(row, query)
     && (accountType === "all" || (accountType === "unspecified" ? row.account_type === null : row.account_type === accountType))
     && (source === "all" || (source === "general" ? !row.signup_source : row.signup_source === source))
-    && (!onlyIncomplete || missingRegistrationFields(row).length));
+    && (!onlyIncomplete || missingRegistrationFields(row).length)
+    && (!onlyAwaiting || awaitsVerification(row)));
 
   return (
     <div className="min-h-screen">
@@ -115,6 +118,10 @@ function Registrations() {
               <label className="flex items-center gap-2 text-sm font-bold">
                 <input type="checkbox" checked={showingHidden} disabled={hiddenCount === 0} onChange={(e) => setOnlyHidden(e.target.checked)} className="h-4 w-4" />
                 الحسابات المخفية ({hiddenCount})
+              </label>
+              <label className="flex items-center gap-2 text-sm font-bold">
+                <input type="checkbox" checked={onlyAwaiting} onChange={(e) => setOnlyAwaiting(e.target.checked)} className="h-4 w-4" />
+                كيتسناو الاعتماد ({awaitingCount})
               </label>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">{shown.length} من {showingHidden ? hiddenCount : visible.length} {showingHidden ? "حساب مخفي" : "مسجل"}</p>
@@ -204,6 +211,35 @@ function HideAccount({ row }: { row: Registration }) {
   );
 }
 
+/** Approval opens emergency calls and the coffee-products section to a technician or distributor. */
+function VerifyAccount({ row }: { row: Registration }) {
+  const queryClient = useQueryClient();
+  const setVerified = useServerFn(setRegistrationVerified);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  async function toggle() {
+    setBusy(true);
+    setMsg("");
+    try {
+      await setVerified({ data: { id: row.id, verified: !row.verified } });
+      await queryClient.invalidateQueries({ queryKey: registrationsKey });
+    } catch (error) {
+      setMsg(error instanceof Error && error.message ? error.message : "ما نجحاتش العملية. عاود المحاولة.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <Button size="sm" variant={row.verified ? "outline" : "default"} disabled={busy} onClick={() => void toggle()}
+        aria-label={`${row.verified ? "حيّد الاعتماد" : "اعتمد الحساب"} — ${row.full_name || "بدون اسم"}`}>
+        <BadgeCheck aria-hidden="true" /> {busy ? "لحظة…" : row.verified ? "حيّد الاعتماد" : "اعتمد الحساب"}
+      </Button>
+      {msg && <p role="alert" className="text-xs font-bold text-destructive">{msg}</p>}
+    </>
+  );
+}
+
 function RegistrationRow({ row, number, duplicates, open, onToggle, onSaved }: { row: Registration; number: number; duplicates: Registration[]; open: boolean; onToggle: () => void; onSaved: () => void }) {
   const duplicateNames = duplicates.map((other) => `${accountLabel(other)}${other.hidden ? " (مخفي)" : ""}`).join("، ");
   const missing = missingRegistrationFields(row);
@@ -218,6 +254,8 @@ function RegistrationRow({ row, number, duplicates, open, onToggle, onSaved }: {
         <TableCell className="min-w-36 max-w-48 break-words font-bold">
           {row.full_name?.trim() || "بدون اسم"}
           {row.hidden && <span className="ms-2 inline-block rounded-full bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground">مخفي</span>}
+          {row.verified && <span className="ms-2 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">معتمد ✓</span>}
+          {awaitsVerification(row) && <span className="ms-2 inline-block rounded-full border px-2 py-0.5 text-xs font-bold">كيتسنى الاعتماد</span>}
           {duplicates.length > 0 && (
             <span title={`نفس الهاتف أو الإيميل مع: ${duplicateNames}`} aria-label={`مكرر؟ نفس الهاتف أو الإيميل مع: ${duplicateNames}`}
               className="ms-2 inline-block cursor-help rounded-full border border-destructive px-2 py-0.5 text-xs font-bold text-destructive">مكرر؟</span>
@@ -245,6 +283,7 @@ function RegistrationRow({ row, number, duplicates, open, onToggle, onSaved }: {
             {email && <Button asChild size="sm" variant="outline">
               <a href={email} aria-label={`طلب إكمال الملف بالإيميل — ${row.full_name || "صاحب الملف"}`}><Mail aria-hidden="true" /> إيميل لإكمال الملف</a>
             </Button>}
+            {row.account_type === "seeker" && !row.hidden && <VerifyAccount row={row} />}
             <HideAccount row={row} />
           </div>
         </TableCell>

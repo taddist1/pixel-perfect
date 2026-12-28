@@ -13,7 +13,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {
   from: () => ({ select: () => ({ limit: mocks.select, eq: () => ({ eq: () => ({ maybeSingle: mocks.targetRole }) }) }), upsert: mocks.upsert, delete: () => ({ eq: mocks.deleteEq }) }),
 } }));
 import { hideRegistration, listRegistrations, restoreRegistration, updateRegistration } from "@/lib/registrations.functions";
-import { duplicateRegistrations, loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, registrationStatus, shouldShowRegistrationStatus, type Registration } from "@/lib/registrations";
+import { awaitsVerification, duplicateRegistrations, loginPhoneFromEmail, matchesRegistration, missingRegistrationFields, registrationCounts, registrationFollowupEmailUrl, registrationStatus, shouldShowRegistrationStatus, type Registration } from "@/lib/registrations";
 import { machineSkills } from "@/lib/technician-skills";
 
 const id = "d409995c-64bc-49b8-84cc-83020fbc6da9";
@@ -166,4 +166,15 @@ it("tells a registrant instantly whether registration succeeded or what is missi
   const done = registrationStatus({ ...incomplete, account_type: "seeker", city: "فاس", phone: "0695316024", profession: "بارستا", experience_years: 2, skills: ["لاتيه آرت"], avatar_url: "a/b.jpg" });
   expect(done).toMatchObject({ complete: true, missing: [] });
   expect(done.message).toContain("تمت عملية التسجيل بنجاح");
+});
+
+it("lists only unapproved technicians and distributors as waiting for approval", () => {
+  const seeker: Registration = { ...incomplete, account_type: "seeker", profession: "تقني آلات القهوة" };
+  expect(awaitsVerification(seeker)).toBe(true);
+  expect(awaitsVerification({ ...seeker, profession: "موزع القهوة" })).toBe(true);
+  expect(awaitsVerification({ ...seeker, profession: "بارستا", skills: ["صيانة الآلات"] })).toBe(true);
+  expect(awaitsVerification({ ...seeker, verified: true })).toBe(false);
+  expect(awaitsVerification({ ...seeker, hidden: true })).toBe(false);
+  expect(awaitsVerification({ ...seeker, profession: "بارستا" })).toBe(false);
+  expect(awaitsVerification({ ...seeker, account_type: "owner" })).toBe(false);
 });

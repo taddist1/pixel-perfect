@@ -27,6 +27,7 @@ BEGIN
 
   -- A guest request needs no account, and a technician can accept it.
   SELECT id INTO tech FROM profiles WHERE account_type = 'seeker' AND city IS NOT NULL LIMIT 1;
+  INSERT INTO verified_accounts (user_id) VALUES (tech) ON CONFLICT DO NOTHING; -- only approved accounts take calls (verified-accounts.sql)
   INSERT INTO service_calls (owner_id, owner_name, city, phone, description, guest_token_hash)
     SELECT NULL, 'ضيف تجربة', city, '+212612345678', 'تجربة طلب زائر', 'test-hash-1' FROM profiles WHERE id = tech
     RETURNING id INTO cid;

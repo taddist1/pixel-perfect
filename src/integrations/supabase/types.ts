@@ -1266,6 +1266,40 @@ export type Database = {
         }
         Relationships: []
       }
+      verified_accounts: {
+        Row: {
+          user_id: string
+          verified_at: string
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          user_id: string
+          verified_at?: string
+          verified_by?: string | null
+        }
+        Update: {
+          user_id?: string
+          verified_at?: string
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verified_accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "verified_accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_seekers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       whatsapp_quote_requests: {
         Row: {
           business_name: string

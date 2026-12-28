@@ -323,6 +323,13 @@
       "when": 1798417205309,
       "tag": "0045_hidden_accounts_server_only_insert",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798417523881,
+      "tag": "0046_verified_accounts",
+      "breakpoints": true
     }
   ]
 }
