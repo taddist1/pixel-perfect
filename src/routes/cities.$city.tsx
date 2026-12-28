@@ -99,7 +99,7 @@ function CityPage() {
       ...crit,
       comment: rvComment.trim(),
     });
-    if (error) return setRvMsg(error.code === "23505" ? "سبق ليك قيّمتي هاد الكفاءة." : "ما يمكنش — التقييم كيتقبل غير من بعد خدمة مقبولة.");
+    if (error) return setRvMsg(error.code === "23505" ? "سبق ليك قيّمتي هاد الكفاءة." : error.message.includes("same_person") ? "ما يمكنش تقيّم حساب عندو نفس رقم الهاتف ديالك." : "ما يمكنش — التقييم كيتقبل غير من بعد خدمة مقبولة.");
     setRvMsg("تم نشر التقييم ✓");
     setRvComment("");
     const { data } = await supabase.from("reviews").select(REVIEW_SELECT).eq("public_seekers.city", city).order("created_at", { ascending: false });

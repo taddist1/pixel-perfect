@@ -87,5 +87,17 @@ BEGIN
   RESET ROLE;
   IF EXISTS (SELECT 1 FROM public.reviews WHERE author_id = owner AND seeker_id = seeker AND created_at = old) THEN RAISE EXCEPTION 'review saved with a chosen date'; END IF;
 
+  -- New reviews only: the same person (same phone on both accounts) cannot review themselves.
+  DELETE FROM public.reviews WHERE author_id = owner AND seeker_id = seeker;
+  UPDATE public.profiles SET phone = '0611223344' WHERE id = owner;
+  UPDATE public.profiles SET phone = '+212 611-223344' WHERE id = seeker;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', owner, 'role', 'authenticated')::text, true);
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    INSERT INTO public.reviews (seeker_id, author_id, author_name, author_type, rating, comment) VALUES (seeker, owner, 'test', 'owner', 5, 'self review');
+    RAISE EXCEPTION 'same person reviewed themselves';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'same_person' THEN RAISE; END IF; END;
+  RESET ROLE;
+
   RAISE EXCEPTION 'security hardening: all checks passed (rolled back)';
 END $$;
