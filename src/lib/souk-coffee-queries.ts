@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { COFFEE_PRODUCT_COLUMNS, isCoffeePhoto, type CoffeeKind, type CoffeeProduct } from "@/lib/souk-coffee";
-import { managedPhotoUrls } from "@/lib/souk-photos";
+import { getCoffeePhotoLinks } from "@/lib/souk-coffee.functions";
 
 export type CoffeeAccess = "loading" | "guest" | "denied" | "allowed";
 
@@ -48,8 +48,15 @@ export async function fetchCoffeeProduct(id: string) {
   return { product, photos: product.photos.flatMap((path) => (urls[path] ? [urls[path]] : [])) };
 }
 
-/** Short-lived private links; storage hands them only to accounts that can read the product. */
-export const coffeePhotoUrls = (paths: string[]) => managedPhotoUrls(paths);
+/** Short-lived private links; the server hands them only to accounts that can read the product. */
+export async function coffeePhotoUrls(paths: string[]): Promise<Record<string, string>> {
+  if (!paths.length) return {};
+  try {
+    return (await getCoffeePhotoLinks({ data: { paths } })).urls;
+  } catch {
+    return {};
+  }
+}
 
 /** Counts the press and returns the company's number, or null when it may not be shown. */
 export async function requestCoffeeQuotePhone(productId: string): Promise<string | null> {

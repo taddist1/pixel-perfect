@@ -302,6 +302,13 @@
       "when": 1798415525712,
       "tag": "0042_souk_coffee_access_seekers_only",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798416460917,
+      "tag": "0043_souk_photos_read_owner_bound",
+      "breakpoints": true
     }
   ]
 }

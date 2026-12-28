@@ -87,7 +87,8 @@ BEGIN
     SELECT count(*) INTO n FROM public.souk_companies;
     IF n <> 0 THEN RAISE EXCEPTION 'TEST FAILED: allowed account reads the companies table (numbers)'; END IF;
     SELECT count(*) INTO n FROM storage.objects WHERE bucket_id = 'souk-photos' AND name = first_photo;
-    IF n <> 1 THEN RAISE EXCEPTION 'TEST FAILED: allowed account cannot read the photo'; END IF;
+    -- Files are never read straight from storage; the server signs links after checking the product.
+    IF n <> 0 THEN RAISE EXCEPTION 'TEST FAILED: member reads the stored photo directly'; END IF;
     phone := public.request_coffee_product_quote(first_id);
     IF phone IS DISTINCT FROM '212600000002' THEN RAISE EXCEPTION 'TEST FAILED: quote phone %', phone; END IF;
     PERFORM public.record_coffee_product_view(first_id);
