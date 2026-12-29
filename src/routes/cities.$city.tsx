@@ -14,6 +14,7 @@ import { isCoffeeDistributor, type DistributorProfile } from "@/lib/distributor-
 import { DistributorProfileSummary } from "@/components/DistributorProfile";
 import { QuoteRequestButton } from "@/components/QuoteRequest";
 import { keepProfessionSkills } from "@/lib/profession-skills";
+import { isReviewWaiting, reviewOpensAt, reviewWaitMessage } from "@/lib/review-wait";
 
 export const Route = createFileRoute("/cities/$city")({
   staticData: { sitemap: true },
@@ -54,6 +55,7 @@ function CityPage() {
   const [myAccountType, setMyAccountType] = useState<string | null>(null);
   const [rvSeeker, setRvSeeker] = useState("");
   const [eligible, setEligible] = useState<string[]>([]);
+  const [acceptedAt, setAcceptedAt] = useState<Record<string, string | null>>({});
   const [crit, setCrit] = useState<Record<CriterionKey, number>>({ quality: 5, commitment: 5, communication: 5, professionalism: 5 });
   const [rvComment, setRvComment] = useState("");
   const [rvMsg, setRvMsg] = useState("");
@@ -78,8 +80,16 @@ function CityPage() {
 
   useEffect(() => {
     if (!user || myAccountType !== "owner") return;
-    supabase.from("job_requests").select("seeker_id").eq("owner_id", user.id).eq("status", "accepted").then(({ data }) => {
+    supabase.from("job_requests").select("seeker_id,replied_at").eq("owner_id", user.id).eq("status", "accepted").then(({ data }) => {
       const ids = [...new Set((data ?? []).map((r) => r.seeker_id))];
+      // Earliest acceptance per person: the 24-hour wait counts from it.
+      const times: Record<string, string | null> = {};
+      for (const r of data ?? []) {
+        const cur = times[r.seeker_id];
+        if (r.replied_at && (!cur || r.replied_at < cur)) times[r.seeker_id] = r.replied_at;
+        else if (cur === undefined) times[r.seeker_id] = null;
+      }
+      setAcceptedAt(times);
       setEligible(ids);
       setRvSeeker((cur) => (ids.includes(cur) ? cur : ids.find((id) => seekers.some((s) => s.id === id)) ?? ""));
     });
@@ -99,6 +109,7 @@ function CityPage() {
       ...crit,
       comment: rvComment.trim(),
     });
+    if (error?.message.includes("review_too_early")) return setRvMsg(reviewWaitMessage(error.details ? new Date(error.details) : null));
     if (error) return setRvMsg(error.code === "23505" ? "سبق ليك قيّمتي هاد الكفاءة." : error.message.includes("same_person") ? "ما يمكنش تقيّم حساب عندو نفس رقم الهاتف ديالك." : "ما يمكنش — التقييم كيتقبل غير من بعد خدمة مقبولة.");
     setRvMsg("تم نشر التقييم ✓");
     setRvComment("");
@@ -106,6 +117,7 @@ function CityPage() {
     setReviews((data ?? []) as unknown as Review[]);
   }
 
+  const reviewWaiting = rvSeeker !== "" && isReviewWaiting(acceptedAt[rvSeeker], Date.now());
   const filteredSeekers = seekers.filter((seeker) => matchesMachine(seeker.skills, seeker.profession, machineGroup, machineBrand));
   const tabs: [typeof tab, string, number | string][] = [
     ["seekers", "الكفاءات", seekers.length],
@@ -206,7 +218,7 @@ function CityPage() {
             {myAccountType === "owner" && (eligible.some((id) => seekers.some((s) => s.id === id)) ? (
               <form onSubmit={submitReview} className="rounded-2xl border bg-card p-5">
                 <h2 className="font-black">أضف تقييم موثّق 👇</h2>
-                <p className="mt-1 text-xs text-muted-foreground">تقييم واحد لكل كفاءة، وغير من بعد خدمة مقبولة.</p>
+                <p className="mt-1 text-xs text-muted-foreground">تقييم واحد لكل كفاءة، و24 ساعة من بعد ما تقبل الطلب ديالك.</p>
                 <select value={rvSeeker} onChange={(e) => setRvSeeker(e.target.value)} className="mt-3 w-full rounded-xl border bg-card px-4 py-3">
                   {seekers.filter((s) => eligible.includes(s.id)).map((s) => <option key={s.id} value={s.id}>{s.full_name ?? "بدون اسم"}</option>)}
                 </select>
@@ -222,7 +234,8 @@ function CityPage() {
                 </div>
                 <textarea value={rvComment} onChange={(e) => setRvComment(e.target.value)} maxLength={500} placeholder="شنو رأيك فالخدمة؟" rows={3}
                   className="mt-3 w-full rounded-xl border bg-card px-4 py-3" />
-                <button className="mt-3 rounded-full bg-primary px-6 py-2 font-bold text-primary-foreground">نشر التقييم</button>
+                {reviewWaiting && <p data-testid="review-wait" className="mt-3 rounded-xl border bg-secondary/60 px-4 py-3 text-sm font-bold">{reviewWaitMessage(reviewOpensAt(acceptedAt[rvSeeker]))}</p>}
+                <button disabled={reviewWaiting} className="mt-3 rounded-full bg-primary px-6 py-2 font-bold text-primary-foreground disabled:opacity-50">نشر التقييم</button>
                 {rvMsg && <span className="ms-3 text-sm">{rvMsg}</span>}
               </form>
             ) : (

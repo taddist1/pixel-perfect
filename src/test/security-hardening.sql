@@ -79,7 +79,29 @@ BEGIN
   RESET ROLE;
   IF EXISTS (SELECT 1 FROM public.souk_reports WHERE reporter_id = seeker AND created_at = old) THEN RAISE EXCEPTION 'report saved with a chosen date'; END IF;
 
-  -- Owner reviews after the accepted request: the date is the real one.
+  -- The seeker cannot move the answer time, and the owner cannot review before 24 hours have passed.
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', seeker, 'role', 'authenticated')::text, true);
+  SET LOCAL ROLE authenticated;
+  UPDATE public.job_requests SET replied_at = old WHERE id = rid;
+  RESET ROLE;
+  IF EXISTS (SELECT 1 FROM public.job_requests WHERE id = rid AND replied_at = old) THEN RAISE EXCEPTION 'member chose the answer time'; END IF;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', owner, 'role', 'authenticated')::text, true);
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    INSERT INTO public.reviews (seeker_id, author_id, author_name, author_type, rating, comment) VALUES (seeker, owner, 'test', 'owner', 5, 'too early');
+    RAISE EXCEPTION 'review accepted before 24 hours';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'review_too_early' THEN RAISE; END IF; END;
+  RESET ROLE;
+  UPDATE public.job_requests SET replied_at = now() - interval '23 hours 59 minutes' WHERE id = rid;
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    INSERT INTO public.reviews (seeker_id, author_id, author_name, author_type, rating, comment) VALUES (seeker, owner, 'test', 'owner', 5, 'still early');
+    RAISE EXCEPTION 'review accepted one minute early';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'review_too_early' THEN RAISE; END IF; END;
+  RESET ROLE;
+  UPDATE public.job_requests SET replied_at = now() - interval '24 hours 1 minute' WHERE id = rid;
+
+  -- Owner reviews after the wait: the date is the real one.
   PERFORM set_config('request.jwt.claims', json_build_object('sub', owner, 'role', 'authenticated')::text, true);
   SET LOCAL ROLE authenticated;
   INSERT INTO public.reviews (seeker_id, author_id, author_name, author_type, rating, comment, created_at)
