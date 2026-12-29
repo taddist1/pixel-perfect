@@ -1,8 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
 import { moroccoToday, newListingErrorMessage, newListingPhotoUrl, normalizeCompanyWhatsapp, quoteWhatsappText, subscriptionState } from "@/lib/souk-new";
 import { SOUK_RULES } from "@/lib/souk";
+import { recordNewListingView } from "@/lib/souk-new-queries";
 
 const company = { sub_start: "2026-12-01", sub_end: "2026-12-31" };
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  sessionStorage.clear();
+});
 
 describe("brand-new machines", () => {
   it("shows a company's listings only from the start date through the end date", () => {
@@ -46,5 +55,16 @@ describe("brand-new machines", () => {
 
   it("keeps 'used only' as a rule of the used section", () => {
     expect(SOUK_RULES).toContain("ماكينات وطحانات القهوة المستعملة فقط");
+  });
+
+  it("sends the view-count request once per listing and browser session", () => {
+    const then = vi.fn();
+    rpc.mockReturnValue({ then });
+    recordNewListingView("listing-1");
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("record_new_listing_view", { _id: "listing-1" });
+    expect(then).toHaveBeenCalledTimes(1);
+    recordNewListingView("listing-1");
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(then).toHaveBeenCalledTimes(1);
   });
 });

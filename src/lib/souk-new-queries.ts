@@ -25,5 +25,6 @@ export function recordNewListingView(listingId: string) {
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, "1");
   } catch { /* storage blocked: still count the view */ }
-  void supabase.rpc("record_new_listing_view", { _id: listingId });
+  // The request is sent only once it is awaited or chained.
+  void supabase.rpc("record_new_listing_view", { _id: listingId }).then(() => undefined);
 }
