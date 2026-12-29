@@ -1614,6 +1614,7 @@ export type Database = {
         }[]
       }
       souk_short_name: { Args: { _name: string }; Returns: string }
+      souk_store_counts: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       account_type: "owner" | "seeker"

@@ -60,9 +60,11 @@ export interface SitemapEntry {
 }
 
 function isSafeSitemapPath(pathname: string): boolean {
-  if (!pathname.startsWith("/") || pathname.startsWith("//") || /[?#\\]/.test(pathname)) return false;
+  if (!pathname.startsWith("/") || pathname.startsWith("//") || /[#\\]/.test(pathname)) return false;
   try {
-    return decodeURI(new URL(pathname, "https://sitemap.invalid").pathname) === decodeURI(pathname);
+    const url = new URL(pathname, "https://sitemap.invalid");
+    const pathOnly = pathname.split("?", 1)[0] ?? "";
+    return url.origin === "https://sitemap.invalid" && decodeURI(url.pathname) === decodeURI(pathOnly);
   } catch {
     return false;
   }

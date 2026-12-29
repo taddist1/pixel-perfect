@@ -337,6 +337,13 @@
       "when": 1798417772743,
       "tag": "0047_reviews_no_self_review",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798502949365,
+      "tag": "0048_souk_store_counts",
+      "breakpoints": true
     }
   ]
 }

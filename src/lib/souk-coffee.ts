@@ -32,13 +32,6 @@ export function canSeeCoffee(viewer: { signedIn: boolean; isAdmin?: boolean; acc
   return viewer.accountType === "seeker" && (COFFEE_PROFESSIONS as readonly string[]).includes((viewer.profession ?? "").trim());
 }
 
-export type SoukSection = "used" | "new" | "coffee";
-export const soukSectionLabels: Record<SoukSection, string> = { used: "مستعمل", new: "جديد", coffee: "منتوجات القهوة" };
-/** The coffee tab is offered only to those allowed to open it. */
-export function soukSections(coffeeAllowed: boolean): SoukSection[] {
-  return coffeeAllowed ? ["used", "new", "coffee"] : ["used", "new"];
-}
-
 /** True only for a photo stored in this product's own folder. */
 export function isCoffeePhoto(productId: string, path: string): boolean {
   return listingPhotoName(COFFEE_PHOTO_OWNER, productId, path) !== null;

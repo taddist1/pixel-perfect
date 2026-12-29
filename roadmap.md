@@ -40,3 +40,9 @@ New machines section (تبويب "جديد")
 - [x] Admin tab "آلات جديدة" in moderation (companies, listings, counters)
 - [x] Tests, database rule checks, phone-size check as a visitor (temporary test rows, removed)
 - [ ] Admin tab tried by an admin account, with a real photo upload (waits on the owner; my sign-in is not an admin)
+
+Souk marketplace gateway
+- [x] Single store registry with used, new, coffee, parts, equipment and software
+- [x] Portal cards, public numeric counters, old section URLs and back links
+- [x] Homepage market card and sitemap entries
+- [x] Browser checks for guest, café owner, distributor, technician and admin visibility (role responses simulated; no account data changed)

@@ -20,6 +20,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         }
         const router = await getRouterInstance();
         const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path }));
+        if (isSitemapRouteIncluded(router.routesById["/souk/"])) entries.push({ path: "/souk?sec=used" });
 
         // Static blog articles (code-backed collection).
         const blogRoute = router.routesById["/blog/$slug"];

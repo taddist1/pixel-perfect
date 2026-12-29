@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COFFEE_RESTRICTED, canSeeCoffee, coffeeErrorMessage, coffeeKindLabels, coffeeKinds, coffeeWhatsappText, isCoffeeKind, isCoffeePhoto, roastLabels, soukSections } from "@/lib/souk-coffee";
+import { COFFEE_RESTRICTED, canSeeCoffee, coffeeErrorMessage, coffeeKindLabels, coffeeKinds, coffeeWhatsappText, isCoffeeKind, isCoffeePhoto, roastLabels } from "@/lib/souk-coffee";
 
 describe("coffee products section", () => {
   it("is open to coffee distributors and machine technicians", () => {
@@ -17,11 +17,6 @@ describe("coffee products section", () => {
 
   it("is open to admins whatever their profession", () => {
     expect(canSeeCoffee({ signedIn: true, isAdmin: true, profession: null })).toBe(true);
-  });
-
-  it("shows the third tab only to allowed accounts, after 'مستعمل' and 'جديد'", () => {
-    expect(soukSections(true)).toEqual(["used", "new", "coffee"]);
-    expect(soukSections(false)).toEqual(["used", "new"]);
   });
 
   it("tells everyone else the section is for distributors and technicians", () => {

@@ -2,13 +2,11 @@ import { MemberBell } from "@/components/JobAlerts";
 import { siteUrl } from "@/lib/site";
 import { useCities } from "@/lib/use-cities";
 import { readLocalPreference, writeLocalPreference } from "@/lib/browser-storage";
-import { fetchLatestListings } from "@/lib/souk-queries";
-import { formatPrice, listingPhotoUrl, listingTitle } from "@/lib/souk";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { openJobsQueryOptions } from "@/lib/jobs-query";
-import { BookOpen, BriefcaseBusiness, ChevronLeft, Coffee, MapPin, Menu, Play, UserRoundSearch, Wrench, X } from "lucide-react";
+import { BookOpen, BriefcaseBusiness, ChevronLeft, Coffee, MapPin, Menu, Play, ShoppingBag, UserRoundSearch, Wrench, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { youtubeThumbnail } from "@/lib/youtube";
 import { homeProfessionSections, matchesProfessionGroup, professionGroups, type ProfessionGroup } from "@/lib/profession-groups";
@@ -35,30 +33,18 @@ export const Route = createFileRoute("/")({
 });
 
 
-/** Shown only once the store has listings. */
-function LatestListings() {
-  const { data } = useQuery({ queryKey: ["souk", "latest"], queryFn: () => fetchLatestListings(6) });
-  if (!data?.length) return null;
+function MarketplaceCard() {
   return (
     <section className="mx-auto max-w-7xl px-5 pt-14 lg:px-8">
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <h2 className="text-2xl font-black md:text-3xl">آخر الماكينات المستعملة</h2>
-        <Link to="/souk" className="inline-flex shrink-0 items-center gap-1 font-black text-primary">شوف السوق كامل <ChevronLeft className="size-4" /></Link>
-      </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-        {data.map((listing) => {
-          const photo = listingPhotoUrl(listing, listing.photos[0]);
-          return (
-            <Link key={listing.id} to="/souk/$id" params={{ id: listing.id }} className="overflow-hidden rounded-lg border border-border bg-card">
-              {photo && <img src={photo} alt={`${listingTitle(listing)} ${listing.brand}`} loading="lazy" decoding="async" width={320} height={240} className="aspect-[4/3] w-full object-cover" />}
-              <div className="p-3">
-                <p className="truncate text-sm font-bold">{listingTitle(listing)}</p>
-                <p className="font-black text-primary"><bdi dir="ltr" className="whitespace-nowrap">{formatPrice(listing.price_mad)}</bdi> <span className="text-xs">درهم</span></p>
-                <p className="truncate text-xs text-muted-foreground">{listing.city}</p>
-              </div>
-            </Link>
-          );
-        })}
+      <div className="flex flex-col gap-5 rounded-2xl border border-primary/20 bg-secondary p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-4">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><ShoppingBag aria-hidden="true" className="size-6" /></span>
+          <div>
+            <h2 className="text-2xl font-black md:text-3xl">السوق</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">آلات مستعملة وجديدة، وقريبا قطع الغيار والتجهيزات</p>
+          </div>
+        </div>
+        <Button asChild className="shrink-0"><Link to="/souk">دخل للسوق <ChevronLeft aria-hidden="true" /></Link></Button>
       </div>
     </section>
   );
@@ -193,7 +179,7 @@ function Index() {
         </div>
       </section>
 
-      <LatestListings />
+      <MarketplaceCard />
 
       <section className="mx-auto max-w-7xl px-5 pb-16 pt-20 lg:px-8">
         <div className="mb-8 flex items-end justify-between gap-4">
