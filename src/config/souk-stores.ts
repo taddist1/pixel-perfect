@@ -41,7 +41,7 @@ export const soukStores = [
     icon: Coffee,
     description: "قهوة حبوب ومطحونة وكبسولات من شركات التوزيع.",
     href: "/souk?sec=coffee",
-    status: "soon",
+    status: "active",
     audience: "pros_only",
   },
   {

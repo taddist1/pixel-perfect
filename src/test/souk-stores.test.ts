@@ -19,6 +19,9 @@ describe("souk store portal", () => {
     expect(canOpenSoukStore({ status: "active" }, 1)).toBe(true);
     expect(canOpenSoukStore({ status: "active" }, 0)).toBe(false);
     expect(canOpenSoukStore({ status: "soon" }, 4)).toBe(false);
+    const coffee = soukStores.find((store) => store.key === "coffee");
+    if (!coffee) throw new Error("coffee store missing");
+    expect(canOpenSoukStore(coffee, 1)).toBe(true);
   });
 
   it("shows pros_only stores only to accounts allowed by the coffee access check", () => {
