@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import heroImage from "@/assets/qahwati-barista-hero.jpg";
 
 const T = "قهوتي — منصة توظيف وخدمات المقاهي والمطاعم في المغرب";
-const D = "اعثر على بارستا، نادل أو تقني إصلاح آلات القهوة في مدينتك. تسجيل مجاني 100% في كل مدن المغرب.";
+const D = "قهوتي، منصة مغربية للتوظيف فالمقاهي والمطاعم: لقى باريستا، نادل، طباخ ولا تقني آلات القهوة فمدينتك.";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -27,6 +27,7 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: D },
       { property: "og:type", content: "website" }, { property: "og:url", content: siteUrl("/") },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:description", content: D },
     ],
   }),
   component: Index,
