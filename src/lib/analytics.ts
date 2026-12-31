@@ -13,11 +13,13 @@ declare global {
 
 let loaded = false;
 let lastPagePath: string | undefined;
+let lastPixelPagePath: string | undefined;
 const PUBLIC_HOSTS = new Set(["kahwaty.online", "www.kahwaty.online", "kawaty-pro.lovable.app"]);
 
 export function hasConsent() {
   try {
-    return !!localStorage.getItem(CONSENT_KEY);
+    const value = localStorage.getItem(CONSENT_KEY);
+    return !!value && value !== "denied";
   } catch {
     return false;
   }
@@ -29,7 +31,7 @@ const META_PIXEL_ID = "29593007480324635";
 let pixelLoaded = false;
 
 function initMetaPixel() {
-  if (pixelLoaded || !PUBLIC_HOSTS.has(window.location.hostname)) return;
+  if (pixelLoaded || !hasConsent() || !PUBLIC_HOSTS.has(window.location.hostname)) return;
   pixelLoaded = true;
   const n = function (...args: unknown[]) {
     if (n.callMethod) n.callMethod(...args);
@@ -79,7 +81,10 @@ export function initAnalytics() {
 }
 
 export function trackPageView(path: string) {
-  if (typeof window !== "undefined" && pixelLoaded && lastPagePath !== path) window.fbq?.("track", "PageView");
+  if (typeof window !== "undefined" && pixelLoaded && hasConsent() && lastPixelPagePath !== path) {
+    window.fbq?.("track", "PageView");
+    lastPixelPagePath = path;
+  }
   if (typeof window === "undefined" || !loaded || !window.gtag || lastPagePath === path) return;
   lastPagePath = path;
   window.gtag("event", "page_view", {
@@ -94,7 +99,7 @@ export function trackSignUp(method: "email" | "phone", source?: string) {
   initAnalytics();
   if (typeof window === "undefined") return;
   // Only landing-page sign-ups report to the ad pixel, so ad results stay separate from general sign-ups.
-  if (source && pixelLoaded) window.fbq?.("track", "CompleteRegistration", { content_name: source });
+  if (source && pixelLoaded && hasConsent()) window.fbq?.("track", "CompleteRegistration", { content_name: source });
   if (!loaded) return;
   window.gtag?.("event", "sign_up", source ? { method, source } : { method });
 }
@@ -102,7 +107,7 @@ export function trackSignUp(method: "email" | "phone", source?: string) {
 export function trackTechnicianWhatsapp() {
   initAnalytics();
   if (typeof window === "undefined") return;
-  if (pixelLoaded) window.fbq?.("track", "Contact", { content_name: "technician_landing" });
+  if (pixelLoaded && hasConsent()) window.fbq?.("track", "Contact", { content_name: "technician_landing" });
   if (loaded) window.gtag?.("event", "technician_whatsapp_click");
 }
 

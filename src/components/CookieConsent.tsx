@@ -27,12 +27,22 @@ export function CookieConsent() {
 
   function accept() {
     try {
-      localStorage.setItem(KEY, new Date().toISOString());
+      localStorage.setItem(KEY, "granted");
     } catch {
       /* storage unavailable */
     }
     setShow(false);
     initAnalytics();
+    trackPageView(pathname);
+  }
+
+  function reject() {
+    try {
+      localStorage.setItem(KEY, "denied");
+    } catch {
+      /* storage unavailable */
+    }
+    setShow(false);
   }
 
   if (!show) return null;
@@ -42,15 +52,23 @@ export function CookieConsent() {
       <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 px-5 py-3 text-center sm:flex-row sm:text-start">
         <Cookie className="hidden size-5 shrink-0 text-primary sm:block" aria-hidden="true" />
         <p className="text-xs leading-6 sm:text-sm">
-          نستخدم ملفات تعريف الارتباط لتحسين تجربتك. بالاستمرار في التصفح، فإنك توافق على{" "}
-          <Link to="/privacy" className="font-bold text-primary underline">سياسة الخصوصية</Link> الخاصة بنا.
+          كنستعملو الكوكيز باش نقيسو الزيارات (Google Analytics) والإشهارات ديالنا ففيسبوك (Meta). تقدر توافق ولا ترفض.{" "}
+          <Link to="/privacy" className="font-bold text-primary underline">سياسة الخصوصية</Link>
         </p>
-        <button
-          onClick={accept}
-          className="shrink-0 rounded-xl bg-primary px-6 py-2 text-sm font-black text-primary-foreground transition hover:bg-primary/90"
-        >
-          موافق
-        </button>
+        <div className="flex shrink-0 gap-2">
+          <button
+            onClick={reject}
+            className="w-24 rounded-xl border-2 border-primary px-6 py-2 text-sm font-black text-primary transition hover:bg-primary/10"
+          >
+            رفض
+          </button>
+          <button
+            onClick={accept}
+            className="w-24 rounded-xl border-2 border-primary bg-primary px-6 py-2 text-sm font-black text-primary-foreground transition hover:bg-primary/90"
+          >
+            موافق
+          </button>
+        </div>
       </div>
     </div>
   );

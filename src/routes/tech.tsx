@@ -30,6 +30,14 @@ export const Route = createFileRoute("/tech")({
 
 const benefits = ["زبناء جداد فمدينتك", "التسجيل مجاني", "المقاهي كيتواصلو معاك مباشرة"];
 
+function SignupDataConsent() {
+  return (
+    <p className="text-xs leading-5 text-muted-foreground">
+      بإنشاء حسابك، كتوافق على معالجة معطياتك (الاسم، الهاتف، المدينة، المهنة) من طرف منصة <span translate="no" className="notranslate">قهوتي</span> باش نربطوك بأصحاب المقاهي والمطاعم. معطياتك مخزنة عند مزود تقني فألمانيا وأمريكا. تقدر تطلب الولوج لمعطياتك ولا تصحيحها ولا حذفها عبر kahwaty.online@gmail.com. شوف <Link to="/privacy" className="font-bold text-primary underline">سياسة الخصوصية</Link>.
+    </p>
+  );
+}
+
 function TechnicianLanding() {
   const nav = useNavigate();
   const cities = useCities();
@@ -198,6 +206,7 @@ function TechnicianLanding() {
             <button disabled={busy} className="w-full rounded-xl bg-primary py-4 text-lg font-black text-primary-foreground disabled:opacity-60">
               {busy ? "جاري التسجيل…" : pending ? "عاود الحفظ" : "سجّل مجاناً"}
             </button>
+            <SignupDataConsent />
             {msg && <p role="status" className="text-center text-sm font-bold">{msg}</p>}
             {registered && <Link to="/auth" className="block rounded-xl border-2 border-primary py-3 text-center font-bold text-primary">دخل لحسابك</Link>}
           </form>

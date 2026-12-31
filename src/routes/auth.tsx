@@ -33,6 +33,14 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+function SignupDataConsent() {
+  return (
+    <p className="text-xs leading-5 text-muted-foreground">
+      بإنشاء حسابك، كتوافق على معالجة معطياتك (الاسم، الهاتف، المدينة، المهنة) من طرف منصة <span translate="no" className="notranslate">قهوتي</span> باش نربطوك بأصحاب المقاهي والمطاعم. معطياتك مخزنة عند مزود تقني فألمانيا وأمريكا. تقدر تطلب الولوج لمعطياتك ولا تصحيحها ولا حذفها عبر kahwaty.online@gmail.com. شوف <Link to="/privacy" className="font-bold text-primary underline">سياسة الخصوصية</Link>.
+    </p>
+  );
+}
+
 function AuthPage() {
   const nav = useNavigate();
   const { next: rawNext, mode: requestedMode } = Route.useSearch();
@@ -161,6 +169,13 @@ function AuthPage() {
         <h1 className="mt-4 text-2xl font-black">{forgot ? "استرجاع كلمة السر" : mode === "in" ? "تسجيل الدخول" : "إنشاء حساب مجاني"}</h1>
         {!forgot && <>
         <button onClick={google} className="mt-6 w-full rounded-xl border-2 py-3 font-bold">المتابعة بحساب Google</button>
+        {mode === "up" ? (
+          <div className="mt-2"><SignupDataConsent /></div>
+        ) : (
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
+            بالمتابعة بـ Google لأول مرة، كتوافق على <Link to="/privacy" className="font-bold text-primary underline">سياسة الخصوصية</Link>.
+          </p>
+        )}
         <div className="my-5 text-center text-sm text-muted-foreground">أو</div>
         <div className="mb-4 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => { setMethod("email"); setMsg(""); }} className={methodBtn("email")}>✉️ بالبريد</button>
@@ -176,6 +191,7 @@ function AuthPage() {
               <button disabled={busy} className="w-full rounded-xl bg-primary py-3 font-black text-primary-foreground disabled:opacity-60">
                 {forgot ? (busy ? "جاري الإرسال…" : "إرسال رابط الاسترجاع") : mode === "in" ? "دخول" : "إنشاء الحساب"}
               </button>
+              {mode === "up" && <SignupDataConsent />}
             </>
           ) : (
             <>
@@ -196,6 +212,7 @@ function AuthPage() {
               <button disabled={busy} className="w-full rounded-xl bg-primary py-3 font-black text-primary-foreground disabled:opacity-60">
                 {mode === "in" ? "دخول" : "إنشاء الحساب"}
               </button>
+              {mode === "up" && <SignupDataConsent />}
             </>
           )}
         </form>

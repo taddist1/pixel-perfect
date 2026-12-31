@@ -9,8 +9,11 @@ beforeEach(() => {
   vi.stubEnv("VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY", "G-FSH6HY17ER");
   localStorage.clear();
   document.head.querySelectorAll('script[src*="googletagmanager"]').forEach((script) => script.remove());
+  document.head.querySelectorAll('script[src*="connect.facebook.net"]').forEach((script) => script.remove());
   window.dataLayer = [];
   delete window.gtag;
+  delete window.fbq;
+  delete window._fbq;
   vi.stubGlobal("location", { hostname: "kahwaty.online", origin: "https://kahwaty.online" });
 });
 
@@ -47,6 +50,26 @@ describe("Analytics accuracy", () => {
     initAnalytics();
     expect(commands()).toContainEqual(["consent", "update", { analytics_storage: "granted" }]);
     expect(commands().filter(([name]) => name === "event")).toHaveLength(1);
+  });
+
+  it.each([null, "denied"])("does not load Meta Pixel without consent (%s)", async (value) => {
+    const { CONSENT_KEY, initAnalytics, trackPageView, trackSignUp, trackTechnicianWhatsapp } = await import("./analytics");
+    if (value) localStorage.setItem(CONSENT_KEY, value);
+    initAnalytics();
+    trackPageView("/");
+    trackSignUp("phone", "tech");
+    trackTechnicianWhatsapp();
+    expect(document.head.querySelectorAll('script[src*="connect.facebook.net"]')).toHaveLength(0);
+    expect(window.fbq).toBeUndefined();
+  });
+
+  it.each(["granted", "2026-12-31T00:00:00.000Z"])("loads Meta Pixel and sends the current PageView after consent (%s)", async (value) => {
+    const { CONSENT_KEY, initAnalytics, trackPageView } = await import("./analytics");
+    localStorage.setItem(CONSENT_KEY, value);
+    initAnalytics();
+    trackPageView("/");
+    expect(document.head.querySelectorAll('script[src*="connect.facebook.net"]')).toHaveLength(1);
+    expect(window.fbq?.queue).toContainEqual(["track", "PageView"]);
   });
 
   it.each(["localhost", "id-preview--example.lovable.app"])("excludes %s from live reports", async (hostname) => {
